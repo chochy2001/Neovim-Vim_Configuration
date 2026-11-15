@@ -4,11 +4,14 @@ Voz = energía > -50 dBFS (ventanas de 20 ms, huecos < 0.35 s rellenados) Y sola
 (así los clics de teclado no cuentan y las alucinaciones de Whisper en silencio tampoco).
 Se conserva cada tramo con 0.18 s antes y 0.28 s después; tramos separados < 0.45 s se unen.
 Salida: 03-analisis/edicion/habla-parte-N.json. Uso: .venv/bin/python -I mascara_voz.py"""
+import os as _os, json as _json   # configuración del curso (04-davinci/curso.json), revisión 2026-11-14
+_CURSO = _os.environ.get("CURSO_BASE") or _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+_CFG = _json.load(open(_CURSO + "/04-davinci/curso.json")); PARTES = [int(k) for k in _CFG["partes"]]; NOMBRES = {int(k): v for k, v in _CFG["partes"].items()}
 import json, os, subprocess
 import numpy as np
-BASE = os.path.expanduser("~/Movies/Capdesis-Curso-Vim")
+BASE = (_CURSO + "")
 TH, HOP, FILL, PRE, POST, MERGE = -50.0, 0.02, 0.35, 0.18, 0.28, 0.45
-for p in range(1, 6):
+for p in PARTES:
     b = subprocess.run(["ffmpeg", "-v", "error", "-i", f"{BASE}/03-analisis/audio/parte-{p}.wav", "-f", "s16le", "-ac", "1", "-ar", "16000", "-"], capture_output=True).stdout
     a = np.frombuffer(b, np.int16).astype(float) / 32768; n = int(HOP * 16000)
     w = a[:len(a) // n * n].reshape(-1, n); db = 20 * np.log10(np.sqrt((w ** 2).mean(1)) + 1e-9); dur = len(a) / 16000

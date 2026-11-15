@@ -3,12 +3,15 @@
  - animaciones Fusion: cada tarjeta a 1.0 s, 1.9 s y 3.5 s
 Además mide en cada muestra de teclas que la caja negra vieja NO aparezca (fracción de negro puro en su zona, con el zoom de ese fotograma).
 Salida: 03-analisis/verificacion/capas/parte-N-teclas.jpg, parte-N-animaciones.jpg y capas.json. Uso: .venv/bin/python -I verificar_capas.py"""
+import os as _os, json as _json   # configuración del curso (04-davinci/curso.json), revisión 2026-11-14
+_CURSO = _os.environ.get("CURSO_BASE") or _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+_CFG = _json.load(open(_CURSO + "/04-davinci/curso.json")); PARTES = [int(k) for k in _CFG["partes"]]; NOMBRES = {int(k): v for k, v in _CFG["partes"].items()}
 import json, os, subprocess
 import numpy as np
 import os
-_EST = json.load(open(os.path.expanduser("~/Movies/Capdesis-Curso-Vim/04-davinci/estructura.json"))); PRE_S = _EST['pre'] / 60   # intro 4 s + lista 5 s (plan_estructura.py)
-BASE = os.path.expanduser("~/Movies/Capdesis-Curso-Vim"); OUT = f"{BASE}/03-analisis/verificacion/capas"; os.makedirs(OUT, exist_ok=True)
-NAMES = {1: "01-modos-y-movimientos", 2: "02-insertar-pegar-y-buscar", 3: "03-buscar-caracteres-y-borrar", 4: "04-objetos-de-texto", 5: "05-ventanas-y-lineas"}
+_EST = json.load(open((_CURSO + "/04-davinci/estructura.json"))); PRE_S = _EST['pre'] / 60   # intro 4 s + lista 5 s (plan_estructura.py)
+BASE = (_CURSO + ""); OUT = f"{BASE}/03-analisis/verificacion/capas"; os.makedirs(OUT, exist_ok=True)
+NAMES = dict(NOMBRES)
 items = json.load(open(f"{BASE}/04-davinci/items-timeline.json")); tp = json.load(open(f"{BASE}/04-davinci/teclas-plan.json"))
 an = json.load(open(f"{BASE}/04-davinci/animaciones-plan.json"))
 POS = {"A": (3, 704, 411, 818), "B": (303, 957, 769, 1075)}
@@ -33,11 +36,13 @@ for p, n in NAMES.items():
     def zoom_at(rec):
         for s, e, r, z, a in rows:
             if r <= rec < r + e - s: return z or [1.0, 0.0, 0.0]
+    CAJAS_CRUDO = {}
+    for c_ in json.load(open(f"{BASE}/03-analisis/teclas/cajas-parte-{p}.json")): CAJAS_CRUDO.setdefault(round(c_[0] * 2), []).append(c_[1:5])
     tr = [t for t in tp[str(p)]["tramos"] if t["rec_fin"] - t["rec_ini"] >= 40]
     pick = [tr[int(i * (len(tr) - 1) / 11)] for i in range(12)]
     zoomed = [t for t in tr if zoom_at((t["rec_ini"] + t["rec_fin"]) // 2)[0] > 1.05]
     pick += zoomed[:: max(1, len(zoomed) // 6)][:6]
-    imgs, labs, caja = [], [], []
+    imgs, labs, caja = [], [], []; n_crudo = 0; n_esper = 0; n_fuera = 0   # cajas del crudo medidas / presentes en los instantes muestreados
     for t in pick:
         rec = (t["rec_ini"] + t["rec_fin"]) // 2; im = frame(f, rec / 60 + PRE_S); s, pan, tilt = zoom_at(rec)
         x0, y0, x1, y1 = POS.get(t["pos"], POS["A"])
@@ -45,6 +50,15 @@ for p, n in NAMES.items():
         X0, X1 = (x0 - 960) * s + 960 + pan, (x1 - 960) * s + 960 + pan; Y0, Y1 = (y0 - 540) * s + 540 - tilt, (y1 - 540) * s + 540 - tilt
         xa, xb, ya, yb = int(max(0, X0)), int(min(1920, X1)), int(max(0, Y0)), int(min(1080, Y1))
         blk = float((im[ya:yb, xa:xb].mean(2) < 8).mean()) if xb > xa and yb > ya else 0.0
+        # además: toda caja detectada en el CRUDO en ese instante (cajas-parte-N.json, 2 fps), no solo las zonas fijas POS
+        # (la parte 1 tuvo otra caja en (600,400)-(1070,520)); revisión 2026-11-14
+        src = next((s_ + rec - r_ for s_, e_, r_, z_, a_ in rows if r_ <= rec < r_ + e_ - s_), None)
+        n_esper += len(CAJAS_CRUDO.get(round(src / 60 * 2)) or []) if src is not None else 0
+        for bx in (CAJAS_CRUDO.get(round(src / 60 * 2)) or []) if src is not None else []:
+            X0, X1 = (bx[0] - 960) * s + 960 + pan, (bx[2] - 960) * s + 960 + pan; Y0, Y1 = (bx[1] - 540) * s + 540 - tilt, (bx[3] - 540) * s + 540 - tilt
+            xa, xb, ya, yb = int(max(0, X0)), int(min(1920, X1)), int(max(0, Y0)), int(min(1080, Y1))
+            if xb > xa and yb > ya: blk = max(blk, float((im[ya:yb, xa:xb].mean(2) < 8).mean())); n_crudo += 1
+            else: n_fuera += 1   # el zoom la deja fuera del cuadro: no se puede ver
         # la tecla nueva debe VERSE en el final en ese instante (detecta capas viejas en caché de Resolve, E34)
         ax0, ay0, ax1, ay1 = (16, 728, 260, 800) if t["pos"] == "A" else (380, 984, 692, 1052)
         blanco = float((im[ay0:ay1, ax0:ax1].min(2) > 225).mean())
@@ -73,6 +87,6 @@ for p, n in NAMES.items():
             dpar = float(np.abs(med - np.array(ref)).max()) if ref else None
             break
     rep[str(p)] = {"error_color_logo_medio": round(dlogo, 2), "error_color_parche_max": dpar, "muestras_teclas": caja, "max_negro_caja_vieja": max(c["negro_puro_en_caja_vieja"] for c in caja),
-                   "teclas_no_visibles": sum(1 for c in caja if c["tecla_visible"] < 0.04), "animaciones": len(an[str(p)])}
-    print(p, "color logo", round(dlogo, 2), "color parche", dpar, "muestras", len(caja), "max negro en caja vieja", rep[str(p)]["max_negro_caja_vieja"], flush=True)
+                   "teclas_no_visibles": sum(1 for c in caja if c["tecla_visible"] < 0.04), "cajas_crudo_medidas": n_crudo, "cajas_crudo_fuera_de_cuadro": n_fuera, "cajas_crudo_en_muestras": n_esper, "cajas_crudo_en_archivo": len(CAJAS_CRUDO), "animaciones": len(an[str(p)])}
+    print(p, "cajas del crudo medidas", n_crudo, "color logo", round(dlogo, 2), "color parche", dpar, "muestras", len(caja), "max negro en caja vieja", rep[str(p)]["max_negro_caja_vieja"], flush=True)
 json.dump(rep, open(f"{OUT}/capas.json", "w"), indent=1)

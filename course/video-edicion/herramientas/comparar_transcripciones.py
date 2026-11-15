@@ -1,7 +1,10 @@
 """Compara la transcripción original con la del export (paso 8c). Uso: comparar_transcripciones.py <parte> <export.json>"""
+import os as _os, json as _json   # configuración del curso (04-davinci/curso.json), revisión 2026-11-14
+_CURSO = _os.environ.get("CURSO_BASE") or _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+_CFG = _json.load(open(_CURSO + "/04-davinci/curso.json")); PARTES = [int(k) for k in _CFG["partes"]]; NOMBRES = {int(k): v for k, v in _CFG["partes"].items()}
 import difflib, json, os, re, sys, unicodedata
-_EST = json.load(open(os.path.expanduser("~/Movies/Capdesis-Curso-Vim/04-davinci/estructura.json"))); PRE_S = _EST['pre'] / 60   # intro 4 s + lista 5 s (plan_estructura.py)
-BASE = os.path.expanduser("~/Movies/Capdesis-Curso-Vim")
+_EST = json.load(open((_CURSO + "/04-davinci/estructura.json"))); PRE_S = _EST['pre'] / 60   # intro 4 s + lista 5 s (plan_estructura.py)
+BASE = (_CURSO + "")
 p, exp_json = int(sys.argv[1]), sys.argv[2]
 def norm(s):
     s = unicodedata.normalize("NFD", s.lower()); s = "".join(c for c in s if unicodedata.category(c) != "Mn")

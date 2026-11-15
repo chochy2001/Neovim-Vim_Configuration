@@ -1,11 +1,14 @@
 """Para cada comando escrito que se vio en el crudo (linea_comandos_visual), lee con OCR el VIDEO FINAL en ese instante:
 el comando debe leerse (con el zoom). Además comprueba que la columna de números de línea se vea (dígitos a la izquierda).
 Salida: 03-analisis/verificacion/capas/zoom-comandos.json. Uso: python3 -I verificar_zoom_comandos.py"""
+import os as _os, json as _json   # configuración del curso (04-davinci/curso.json), revisión 2026-11-14
+_CURSO = _os.environ.get("CURSO_BASE") or _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+_CFG = _json.load(open(_CURSO + "/04-davinci/curso.json")); PARTES = [int(k) for k in _CFG["partes"]]; NOMBRES = {int(k): v for k, v in _CFG["partes"].items()}
 import json, os, re, subprocess
-BASE = os.path.expanduser("~/Movies/Capdesis-Curso-Vim"); H = f"{BASE}/03-analisis/herramientas"; OUT = f"{BASE}/03-analisis/verificacion/capas/zoomcmd"
+BASE = (_CURSO + ""); H = f"{BASE}/03-analisis/herramientas"; OUT = f"{BASE}/03-analisis/verificacion/capas/zoomcmd"
 os.makedirs(OUT, exist_ok=True)
 E = json.load(open(f"{BASE}/04-davinci/estructura.json")); it = json.load(open(f"{BASE}/04-davinci/items-timeline.json")); PRE = E["pre"] / 60
-NAMES = {1: "01-modos-y-movimientos", 2: "02-insertar-pegar-y-buscar", 3: "03-buscar-caracteres-y-borrar", 4: "04-objetos-de-texto", 5: "05-ventanas-y-lineas"}
+NAMES = dict(NOMBRES)
 res, imgs, meta = {}, [], {}
 # texto de referencia corregido a ojo cuando el OCR del CRUDO se equivocó (con evidencia). No da OK: el final debe leerse igual.
 REVC = json.load(open(f"{BASE}/03-analisis/edicion/comandos-revisados.json")) if os.path.exists(f"{BASE}/03-analisis/edicion/comandos-revisados.json") else {}

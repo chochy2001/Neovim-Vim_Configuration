@@ -1,8 +1,11 @@
 """Combina la lectura por plantillas (leer_teclas.py) y la de Vision (ocr_teclas.swift) en un texto final por recorte,
 validado con una gramática de nombres de tecla. Lo que no valida se marca y no se muestra.
 Salida: 03-analisis/teclas/teclas-final.json {ruta_png: {"tokens": [...], "fuente", "valido"}}"""
+import os as _os, json as _json   # configuración del curso (04-davinci/curso.json), revisión 2026-11-14
+_CURSO = _os.environ.get("CURSO_BASE") or _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+_CFG = _json.load(open(_CURSO + "/04-davinci/curso.json")); PARTES = [int(k) for k in _CFG["partes"]]; NOMBRES = {int(k): v for k, v in _CFG["partes"].items()}
 import json, os, re, difflib
-B = os.path.expanduser("~/Movies/Capdesis-Curso-Vim/03-analisis/teclas")
+B = (_CURSO + "/03-analisis/teclas")
 r = json.load(open(f"{B}/lectura.json"))
 VOC = ["L Shift", "R Shift", "L Ctrl", "R Ctrl", "L Alt", "R Alt", "Backspace", "Space", "Enter", "Esc", "Tab", "Up", "Down", "Left", "Right",
        "Delete", "Insert", "Home", "End", "PageUp", "PageDown", "L Win", "R Win", "Caps Lock", "Apps", "PrintScreen"] + [f"Numpad {i}" for i in range(10)] + [f"F{i}" for i in range(1, 13)]

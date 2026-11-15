@@ -6,7 +6,7 @@
 #  - tarjeta de 3 s para clips de YouTube
 # Ajustar por curso: rectángulos de PATCH_* (medidos en fotogramas del crudo) y colores de fondo.
 set -euo pipefail
-B=~/Movies/Capdesis-Curso-Vim
+B="$(cd "${CURSO_BASE:-$(dirname "$0")/../..}" && pwd)"   # carpeta del curso (curso.json)
 O=$B/04-davinci/overlays; T=$B/04-davinci/titulos; mkdir -p "$O" "$T"
 LOGO_SRC=~/Documents/Apps/capdesis-academy/web/public/images/logo/capdesis_logo.png
 cp -n "$LOGO_SRC" "$O/capdesis_logo_original.png" || true

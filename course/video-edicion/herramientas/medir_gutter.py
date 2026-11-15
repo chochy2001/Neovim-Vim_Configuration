@@ -2,10 +2,13 @@
 Divisor = columna casi constante en vertical con salto de brillo respecto a la de al lado (x 200-1000).
 Los zooms no pueden recortar a la derecha de este borde (pedido del operador: siempre ver los números de línea).
 Salida: 03-analisis/edicion/gutter-parte-N.json {"paso": 5, "x": [...]} (None si no se detecta)."""
+import os as _os, json as _json   # configuración del curso (04-davinci/curso.json), revisión 2026-11-14
+_CURSO = _os.environ.get("CURSO_BASE") or _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+_CFG = _json.load(open(_CURSO + "/04-davinci/curso.json")); PARTES = [int(k) for k in _CFG["partes"]]; NOMBRES = {int(k): v for k, v in _CFG["partes"].items()}
 import json, os, subprocess
 import numpy as np
-BASE = os.path.expanduser("~/Movies/Capdesis-Curso-Vim"); W, H = 1000, 780
-for p in range(1, 6):
+BASE = (_CURSO + ""); W, H = 1000, 780
+for p in PARTES:
     pr = subprocess.Popen(["ffmpeg", "-v", "error", "-i", f"{BASE}/01-crudo/.por-numero/parte {p}.mp4", "-vf", "fps=0.2,crop=1000:780:0:120,format=gray", "-f", "rawvideo", "-"], stdout=subprocess.PIPE)
     xs = []
     while True:

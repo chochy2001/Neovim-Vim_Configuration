@@ -5,9 +5,12 @@ entrada deslizando + fundido, pulsación de teclas, resaltado de lo que se borra
 (bloque en modo normal, barra en modo insertar) y salida. Línea de tiempo aparte: "Animaciones Fusion".
 Uso (env de Resolve, SIN -I): python3 animaciones_fusion.py [ids...]
 -> 04-davinci/animaciones/render/fusion-todas.mov + indice-render.json (inicio de cada tarjeta) ; luego cortar_animaciones.py"""
+import os as _os, json as _json   # configuración del curso (04-davinci/curso.json), revisión 2026-11-14
+_CURSO = _os.environ.get("CURSO_BASE") or _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+_CFG = _json.load(open(_CURSO + "/04-davinci/curso.json")); PARTES = [int(k) for k in _CFG["partes"]]; NOMBRES = {int(k): v for k, v in _CFG["partes"].items()}
 import json, os, sys, time, shutil
 import DaVinciResolveScript as dvr
-BASE = os.path.expanduser("~/Movies/Capdesis-Curso-Vim"); AN = f"{BASE}/04-davinci/animaciones"
+BASE = (_CURSO + ""); AN = f"{BASE}/04-davinci/animaciones"
 V2 = "--v2" in sys.argv; ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
 plan = [c for v in json.load(open(f"{AN}/plan-v2.json" if V2 else f"{AN}/plan-base.json")).values() for c in v]
 CAPAS = f"{AN}/" + json.load(open(f"{BASE}/04-davinci/estructura.json")).get("capas_tarjetas", "capas-v2") if V2 else f"{AN}/capas"   # carpeta versionada (E34)

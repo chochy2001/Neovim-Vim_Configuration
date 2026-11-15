@@ -1,8 +1,11 @@
 """Corta fusion-todas.mov (render de Deliver con alfa) en un clip qtrle por tarjeta y escribe 04-davinci/animaciones-plan.json
 (lo usa resolve_externo.py para la pista V5). Verifica que cada clip tenga 300 fotogramas, imagen a mitad y nada al inicio/fin.
 Uso: python3 -I cortar_animaciones.py"""
+import os as _os, json as _json   # configuración del curso (04-davinci/curso.json), revisión 2026-11-14
+_CURSO = _os.environ.get("CURSO_BASE") or _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+_CFG = _json.load(open(_CURSO + "/04-davinci/curso.json")); PARTES = [int(k) for k in _CFG["partes"]]; NOMBRES = {int(k): v for k, v in _CFG["partes"].items()}
 import json, os, subprocess, sys
-BASE = os.path.expanduser("~/Movies/Capdesis-Curso-Vim"); AN = f"{BASE}/04-davinci/animaciones"
+BASE = (_CURSO + ""); AN = f"{BASE}/04-davinci/animaciones"
 V2 = "--v2" in sys.argv; ARGS = [a for a in sys.argv[1:] if not a.startswith("--")]
 idx = json.load(open(f"{AN}/indice-render{'-v2' if V2 else ''}.json")); plan = json.load(open(f"{AN}/plan-v2.json" if V2 else f"{AN}/plan-base.json"))
 SRC = f"{AN}/render/fusion-todas{'-v2' if V2 else ''}.mov"; OUT = f"{AN}/" + (ARGS[0] if ARGS else "clips"); os.makedirs(OUT, exist_ok=True)   # carpeta nueva por versión   # carpeta nueva por versión: Resolve cachea archivos con el mismo nombre

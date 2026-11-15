@@ -3,9 +3,12 @@ Uso: env de Resolve + python3 resolve_externo.py 1 2 3 4 5
 Por parte: monta A1/V1/V2/V3/V4/V5 si falta (V2 = privacidad + parche de la caja de teclas vieja, con el zoom de V1;
 V4 = visor de teclas nuevo SIN zoom; V5 = animaciones Fusion renderizadas, SIN zoom), aplica zoom (ZoomX/ZoomY/Pan/Tilt) a TODOS los clips de V1 y V2
 (1.0/0/0 en los que no llevan zoom), CDL en V1, Voice Isolation 25 en A1, guarda y verifica leyendo de vuelta."""
+import os as _os, json as _json   # configuración del curso (04-davinci/curso.json), revisión 2026-11-14
+_CURSO = _os.environ.get("CURSO_BASE") or _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+_CFG = _json.load(open(_CURSO + "/04-davinci/curso.json")); PARTES = [int(k) for k in _CFG["partes"]]; NOMBRES = {int(k): v for k, v in _CFG["partes"].items()}
 import json, os, sys, time
 import DaVinciResolveScript as dvr
-BASE = os.path.expanduser("~/Movies/Capdesis-Curso-Vim")
+BASE = (_CURSO + "")
 ALL = json.load(open(f"{BASE}/04-davinci/items-timeline.json"))
 CDL = {"NodeIndex": "1", "Slope": "1.04 1.04 1.04", "Offset": "-0.01 -0.01 -0.01", "Power": "1.0 1.0 1.0", "Saturation": "1.08"}
 resolve = dvr.scriptapp("Resolve"); pm = resolve.GetProjectManager(); project = pm.GetCurrentProject(); mp = project.GetMediaPool()
@@ -27,8 +30,9 @@ def _full(folder):
 _full(root)
 ov = {k: find(root, f"privacidad-{n}.mov") for k, n in [("as", "androidstudio"), ("vs", "vscode"), ("br", "navegador")]}
 logo = find(root, "logo-capdesis.mov")
-INTRO = 240; OUTRO = 240                      # 4 s de intro y 4 s de cierre (con cortinilla)
 EST = json.load(open(f"{BASE}/04-davinci/estructura.json")); LISTA = EST["lista"]; PRE = EST["pre"]   # + 5 s de lista "En esta parte" (Fusion)
+INTRO = EST["intro"]; OUTRO = EST["outro"]    # 4 s de intro y 4 s de cierre (con cortinilla); antes fijos en 240 (revisión 2026-11-14)
+assert PRE == INTRO + LISTA, f"estructura.json incoherente: pre {PRE} != intro {INTRO} + lista {LISTA}"
 MUSICA = f"{BASE}/04-davinci/titulos/musica-fondo-90s.wav"
 # versión de las capas regeneradas: Resolve sigue usando la versión vieja si se regenera un archivo con la MISMA ruta (E34)
 CAPA_VER = EST.get("capa_ver", "r2")

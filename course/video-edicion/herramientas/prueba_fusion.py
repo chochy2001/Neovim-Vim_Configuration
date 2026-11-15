@@ -1,7 +1,10 @@
+import os as _os, json as _json   # configuración del curso (04-davinci/curso.json), revisión 2026-11-14
+_CURSO = _os.environ.get("CURSO_BASE") or _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+_CFG = _json.load(open(_CURSO + "/04-davinci/curso.json")); PARTES = [int(k) for k in _CFG["partes"]]; NOMBRES = {int(k): v for k, v in _CFG["partes"].items()}
 import os, time
 import DaVinciResolveScript as dvr
 r = dvr.scriptapp("Resolve"); pm = r.GetProjectManager(); p = pm.GetCurrentProject(); mp = p.GetMediaPool()
-OUT = os.path.expanduser("~/Movies/Capdesis-Curso-Vim/04-davinci/animaciones/prueba")
+OUT = (_CURSO + "/04-davinci/animaciones/prueba")
 tl = mp.CreateEmptyTimeline("Prueba Fusion " + time.strftime("%H%M%S")); p.SetCurrentTimeline(tl)
 print("gen dur setting", p.GetSetting("timelineFrameRate"))
 it = tl.InsertFusionCompositionIntoTimeline()

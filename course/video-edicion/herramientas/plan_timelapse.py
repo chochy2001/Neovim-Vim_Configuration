@@ -3,9 +3,12 @@ Se ejecuta DESPUÉS de un primer render: mide silencios >= 8 s en editado/ y los
 2x si el silencio dura < 20 s, 3x si dura más; deja 1 s a velocidad normal en cada extremo.
 ANTES de aceptarlo, mirar una hoja de fotogramas de cada tramo: si no pasa nada útil, mejor cortar.
 Uso: python3 -I plan_timelapse.py  -> 04-davinci/timelapse-plan.json (luego items_timeline.py y montaje de nuevo)"""
+import os as _os, json as _json   # configuración del curso (04-davinci/curso.json), revisión 2026-11-14
+_CURSO = _os.environ.get("CURSO_BASE") or _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+_CFG = _json.load(open(_CURSO + "/04-davinci/curso.json")); PARTES = [int(k) for k in _CFG["partes"]]; NOMBRES = {int(k): v for k, v in _CFG["partes"].items()}
 import json, os, re, subprocess
-BASE = os.path.expanduser("~/Movies/Capdesis-Curso-Vim")
-NAMES = {1: "01-modos-y-movimientos", 2: "02-insertar-pegar-y-buscar", 3: "03-buscar-caracteres-y-borrar", 4: "04-objetos-de-texto", 5: "05-ventanas-y-lineas"}
+BASE = (_CURSO + "")
+NAMES = dict(NOMBRES)
 it = json.load(open(f"{BASE}/04-davinci/items-timeline.json"))
 out = {str(p): [] for p in NAMES}
 for p, n in NAMES.items():

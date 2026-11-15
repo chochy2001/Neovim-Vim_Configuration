@@ -1,9 +1,12 @@
 """Lee el texto de cada recorte de la caja de teclas con plantillas de glifos (fuente monoespaciada blanca sobre negro).
 Las plantillas salen de los recortes que Vision (ocr_teclas.swift) leyó y cuyo número de glifos coincide.
 Salida: 03-analisis/teclas/lectura.json {ruta_png: {"texto", "ocr", "dist_max", "coincide"}}"""
+import os as _os, json as _json   # configuración del curso (04-davinci/curso.json), revisión 2026-11-14
+_CURSO = _os.environ.get("CURSO_BASE") or _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+_CFG = _json.load(open(_CURSO + "/04-davinci/curso.json")); PARTES = [int(k) for k in _CFG["partes"]]; NOMBRES = {int(k): v for k, v in _CFG["partes"].items()}
 import json, glob, os, re, subprocess
 import numpy as np
-BASE = os.path.expanduser("~/Movies/Capdesis-Curso-Vim/03-analisis/teclas")
+BASE = (_CURSO + "/03-analisis/teclas")
 def load(png):
     b = subprocess.run(["ffmpeg", "-v", "error", "-i", png, "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True).stdout
     w, h = map(int, subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=width,height", "-of", "csv=p=0", png], capture_output=True, text=True).stdout.strip().split(","))

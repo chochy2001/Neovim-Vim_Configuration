@@ -4,8 +4,11 @@
   04-davinci/teclas-plan.json            tramos mostrados (para verificar)
 Entradas: items-timeline.json, 03-analisis/teclas/parte-N/{A,B}/estados.json, teclas-final.json, color-parche.json.
 Uso: python3 -I generar_capas_teclas.py [partes...]"""
+import os as _os, json as _json   # configuración del curso (04-davinci/curso.json), revisión 2026-11-14
+_CURSO = _os.environ.get("CURSO_BASE") or _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+_CFG = _json.load(open(_CURSO + "/04-davinci/curso.json")); PARTES = [int(k) for k in _CFG["partes"]]; NOMBRES = {int(k): v for k, v in _CFG["partes"].items()}
 import json, os, subprocess, sys, hashlib
-BASE = os.path.expanduser("~/Movies/Capdesis-Curso-Vim"); H = f"{BASE}/03-analisis/herramientas"
+BASE = (_CURSO + ""); H = f"{BASE}/03-analisis/herramientas"
 T = f"{BASE}/03-analisis/teclas"; O = f"{BASE}/04-davinci/overlays"; W = f"{O}/teclas-png"; os.makedirs(W, exist_ok=True)
 items = json.load(open(f"{BASE}/04-davinci/items-timeline.json"))
 fin = json.load(open(f"{T}/teclas-final.json")); col = json.load(open(f"{T}/color-parche.json"))
@@ -61,7 +64,7 @@ def encode(runs, out):
             fh.write(f"file '{sg}'\n")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", lst, "-c", "copy", out], check=True)
 plan = json.load(open(f"{BASE}/04-davinci/teclas-plan.json")) if os.path.exists(f"{BASE}/04-davinci/teclas-plan.json") else {}
-for p in [int(x) for x in sys.argv[1:]] or [1, 2, 3, 4, 5]:
+for p in [int(x) for x in sys.argv[1:]] or PARTES:
     d = items[str(p)]; N = d["total_frames"]
     out_src, app_of = [None] * N, [None] * N
     for s, e, r, z, a in d["video"]:

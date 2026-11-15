@@ -1,13 +1,16 @@
 """Transcribe un video a JSON (palabras con tiempos) y TXT.
 
 Uso:
-  ~/Movies/Capdesis-Curso-Vim/.venv/bin/python -I transcribir.py <video> <salida-sin-extension>
+  <carpeta del curso>/.venv/bin/python -I transcribir.py <video> <salida-sin-extension>
 """
+import os as _os, json as _json   # configuración del curso (04-davinci/curso.json), revisión 2026-11-14
+_CURSO = _os.environ.get("CURSO_BASE") or _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+_CFG = _json.load(open(_CURSO + "/04-davinci/curso.json")); PARTES = [int(k) for k in _CFG["partes"]]; NOMBRES = {int(k): v for k, v in _CFG["partes"].items()}
 import os
 # Modelo de Whisper: si existe la copia local (.modelos/whisper-large-v3-turbo), se usa sin red. Si no, se descarga
 # de Hugging Face en CADA ejecución (~2 min): no queda en ~/.cache. Ver COMO-EDITAR-CURSOS.md E58.
-_ML = os.path.expanduser("~/Movies/Capdesis-Curso-Vim/.modelos/whisper-large-v3-turbo")
-MODELO_WHISPER = _ML if os.path.isfile(f"{_ML}/config.json") else "mlx-community/whisper-large-v3-turbo"
+_ML = (_CURSO + "/.modelos/whisper-large-v3-turbo")
+MODELO_WHISPER = _ML if os.path.isfile(f"{_ML}/config.json") and os.path.isfile(f"{_ML}/weights.safetensors") else "mlx-community/whisper-large-v3-turbo"   # weights solo existe tras verificar su SHA-256
 import json
 import sys
 

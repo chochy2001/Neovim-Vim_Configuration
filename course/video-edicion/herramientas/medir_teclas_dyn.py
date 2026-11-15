@@ -1,9 +1,12 @@
 """Como medir_teclas.py pero siguiendo la caja donde esté (cajas-parte-N.json de buscar_cajas_negras.py, 2 fps):
 la caja de la parte 1 cambia de tamaño y de sitio. Guarda por estado el rectángulo y el color del panel alrededor.
 Salida: 03-analisis/teclas/parte-N/D/estados.json + k-<hash>.png. Uso: .venv/bin/python -I medir_teclas_dyn.py N"""
+import os as _os, json as _json   # configuración del curso (04-davinci/curso.json), revisión 2026-11-14
+_CURSO = _os.environ.get("CURSO_BASE") or _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+_CFG = _json.load(open(_CURSO + "/04-davinci/curso.json")); PARTES = [int(k) for k in _CFG["partes"]]; NOMBRES = {int(k): v for k, v in _CFG["partes"].items()}
 import json, os, subprocess, sys, hashlib
 import numpy as np
-BASE = os.path.expanduser("~/Movies/Capdesis-Curso-Vim"); STEP = 2
+BASE = (_CURSO + ""); STEP = 2
 p = int(sys.argv[1]); out = f"{BASE}/03-analisis/teclas/parte-{p}/D"; os.makedirs(out, exist_ok=True)
 cajas = json.load(open(f"{BASE}/03-analisis/teclas/cajas-parte-{p}.json"))
 by_t = {}

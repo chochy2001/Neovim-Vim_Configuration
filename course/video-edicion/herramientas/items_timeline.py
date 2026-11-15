@@ -1,6 +1,9 @@
 """Convierte el plan de cortes + zooms + zonas de privacidad en items de línea de tiempo (fotogramas a 60 fps)."""
+import os as _os, json as _json   # configuración del curso (04-davinci/curso.json), revisión 2026-11-14
+_CURSO = _os.environ.get("CURSO_BASE") or _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+_CFG = _json.load(open(_CURSO + "/04-davinci/curso.json")); PARTES = [int(k) for k in _CFG["partes"]]; NOMBRES = {int(k): v for k, v in _CFG["partes"].items()}
 import json, os
-BASE = os.path.expanduser("~/Movies/Capdesis-Curso-Vim")
+BASE = (_CURSO + "")
 FPS = 60
 plan = json.load(open(f"{BASE}/03-analisis/edicion/plan-resolve.json"))
 zp = json.load(open(f"{BASE}/03-analisis/frames/zoom-plan.json"))
@@ -180,7 +183,7 @@ def zoom_track(zs, out_src):
                 ch[k + 1] = [t1, nxt[1], nxt[2], nxt[3]]
     return [None if (t is None or abs(t[0] - 1) < 1e-4 and abs(t[1]) < 0.01 and abs(t[2]) < 0.01) else (round(t[0], 4), round(t[1], 2), round(t[2], 2)) for t in track]
 out = {}
-for p in range(1, 6):
+for p in PARTES:
     keep = recortar_por_voz(p, plan[str(p)]["keep_frames"]); zs, descartados = all_zooms(p, keep)
     audio, out_src, rec = [], [], 0
     for k0, k1 in keep:

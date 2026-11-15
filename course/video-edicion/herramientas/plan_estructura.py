@@ -2,15 +2,18 @@
 y las tarjetas de los comandos clave, de 2 en 2, ampliadas) + cierre 4 s. Música suave solo en lista y resumen.
 También los tramos "a cámara" (agentes) sin teclas pulsadas >= 3 s -> ya NO se usa aquí (cara = []): la cara se amplía con un zoom real 2.4x en items_timeline.py (E31, E38).
 Salida: 04-davinci/estructura.json (la leen resolve_externo, finalizar_audio, reporte y verificadores). Uso: python3 -I plan_estructura.py"""
+import os as _os, json as _json   # configuración del curso (04-davinci/curso.json), revisión 2026-11-14
+_CURSO = _os.environ.get("CURSO_BASE") or _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+_CFG = _json.load(open(_CURSO + "/04-davinci/curso.json")); PARTES = [int(k) for k in _CFG["partes"]]; NOMBRES = {int(k): v for k, v in _CFG["partes"].items()}
 import json, os
-BASE = os.path.expanduser("~/Movies/Capdesis-Curso-Vim"); AN = f"{BASE}/04-davinci/animaciones"
+BASE = (_CURSO + ""); AN = f"{BASE}/04-davinci/animaciones"
 INTRO, LISTA, OUTRO, CAB = 240, 300, 240, 50
 items = json.load(open(f"{BASE}/04-davinci/items-timeline.json")); anim = json.load(open(f"{BASE}/04-davinci/animaciones-plan.json"))
 plan2 = json.load(open(f"{AN}/plan-v2.json")); tp = json.load(open(f"{BASE}/04-davinci/teclas-plan.json"))
 CAM = (0, 820, 320, 260); ZC = 1.8; TARGET = (300, 760)                       # webcam en el crudo y dónde queda ampliada
 _prev = json.load(open(f"{BASE}/04-davinci/estructura.json")) if os.path.exists(f"{BASE}/04-davinci/estructura.json") else {}
 est = {"capa_ver": _prev.get("capa_ver", "r2"), "capa_ver_parte": _prev.get("capa_ver_parte", {}), "capas_tarjetas": _prev.get("capas_tarjetas", "capas-v2"), "intro": INTRO, "lista": LISTA, "pre": INTRO + LISTA, "outro": OUTRO, "partes": {}}
-for p in range(1, 6):
+for p in PARTES:
     P = str(p); T = items[P]["total_frames"]; A = json.load(open(f"{BASE}/03-analisis/edicion/analisis-v2-parte-{p}.json"))
     clip = {a["id"]: a for a in anim[P]}; bytit = {}
     for e in plan2[P]:

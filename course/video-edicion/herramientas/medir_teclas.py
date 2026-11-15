@@ -1,9 +1,12 @@
 """Detecta el recuadro de teclas de la grabación (caja negra abajo a la izquierda, herramienta de Windows)
 fotograma a fotograma (cada 2 fotogramas a 60 fps) y guarda un PNG por cada estado distinto del texto.
 Salida: 03-analisis/teclas/parte-N/estados.json + estado-XXXX.png. Uso: .venv/bin/python -I medir_teclas.py N A|B"""
+import os as _os, json as _json   # configuración del curso (04-davinci/curso.json), revisión 2026-11-14
+_CURSO = _os.environ.get("CURSO_BASE") or _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+_CFG = _json.load(open(_CURSO + "/04-davinci/curso.json")); PARTES = [int(k) for k in _CFG["partes"]]; NOMBRES = {int(k): v for k, v in _CFG["partes"].items()}
 import json, os, subprocess, sys, hashlib
 import numpy as np
-BASE = os.path.expanduser("~/Movies/Capdesis-Curso-Vim")
+BASE = (_CURSO + "")
 # Dos posiciones fijas medidas (x0, y0, x1, y1 exclusivos, 1920x1080): A abajo-izquierda (todas las partes), B abajo-centro (parte 1)
 POS = {"A": (3, 704, 411, 818), "B": (303, 957, 769, 1075)}
 STEP = 2

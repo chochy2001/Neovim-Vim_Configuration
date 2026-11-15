@@ -1,8 +1,11 @@
 """Ejecuta cada demo de las animaciones en Neovim real (headless, sin config) y compara texto y cursor.
 Comandos que entran en modo insertar: se escribe un marcador y se mide dónde quedó (punto de inserción).
 Salida: 03-analisis/animaciones/validacion-demos.json"""
+import os as _os, json as _json   # configuración del curso (04-davinci/curso.json), revisión 2026-11-14
+_CURSO = _os.environ.get("CURSO_BASE") or _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+_CFG = _json.load(open(_CURSO + "/04-davinci/curso.json")); PARTES = [int(k) for k in _CFG["partes"]]; NOMBRES = {int(k): v for k, v in _CFG["partes"].items()}
 import json, os, subprocess, tempfile
-BASE = os.path.expanduser("~/Movies/Capdesis-Curso-Vim/03-analisis/animaciones")
+BASE = (_CURSO + "/03-analisis/animaciones")
 INS = {"A", "I", "a", "i", "s", "cw", "ce", "ciw", "o", "O", "cip", "C", "ci(", "ci{", "cc", "S", "ct)", "ct{letra}"}
 # teclas concretas para demos con título genérico (f{letra}...): las usa también la tarjeta
 DEMO_KEYS = {"p3-c01": "Fh", "p3-c05": "fo", "p3-c06": "Th", "p3-c08": "rx", "p3-c16": "dt)", "p3-c18": "df)", "p3-c22": "ct)"}
@@ -23,8 +26,8 @@ def keys_of(m):
 import sys
 V2 = "--v2" in sys.argv          # ronda 2: comandos de analisis-v2-parte-N.json
 res = []
-for p in range(1, 6):
-    src = json.load(open(os.path.expanduser(f"~/Movies/Capdesis-Curso-Vim/03-analisis/edicion/analisis-v2-parte-{p}.json")))["comandos"] if V2 else json.load(open(f"{BASE}/momentos-parte-{p}.json"))
+for p in PARTES:
+    src = json.load(open((_CURSO + f"/03-analisis/edicion/analisis-v2-parte-{p}.json")))["comandos"] if V2 else json.load(open(f"{BASE}/momentos-parte-{p}.json"))
     for m in src:
         d = m.get("demo")
         if not d: continue

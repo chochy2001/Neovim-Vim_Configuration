@@ -1,9 +1,12 @@
 """Localiza la caja negra de teclas en cada momento (2 fps), en la mitad inferior de la pantalla.
 Píxel de caja = negro (<14) o blanco puro (>215). Busca el rectángulo de filas con racha larga de píxeles de caja.
 Salida: 03-analisis/teclas/parte-N/caja.json  [[t, x0, y0, x1, y1] | [t, null]]  en píxeles 1920x1080."""
+import os as _os, json as _json   # configuración del curso (04-davinci/curso.json), revisión 2026-11-14
+_CURSO = _os.environ.get("CURSO_BASE") or _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+_CFG = _json.load(open(_CURSO + "/04-davinci/curso.json")); PARTES = [int(k) for k in _CFG["partes"]]; NOMBRES = {int(k): v for k, v in _CFG["partes"].items()}
 import json, os, subprocess, sys
 import numpy as np
-BASE = os.path.expanduser("~/Movies/Capdesis-Curso-Vim")
+BASE = (_CURSO + "")
 p = int(sys.argv[1]); out = f"{BASE}/03-analisis/teclas/parte-{p}"; os.makedirs(out, exist_ok=True)
 W, H = 960, 270   # mitad inferior a la mitad de resolución
 cmd = ["ffmpeg", "-nostdin", "-v", "error", "-i", f"{BASE}/01-crudo/.por-numero/parte {p}.mp4", "-vf", f"fps=2,crop=1920:540:0:540,scale={W}:{H}:flags=area,format=gray",

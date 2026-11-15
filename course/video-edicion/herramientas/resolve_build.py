@@ -1,10 +1,13 @@
+import os as _os, json as _json   # configuración del curso (04-davinci/curso.json), revisión 2026-11-14
+_CURSO = _os.environ.get("CURSO_BASE") or _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+_CFG = _json.load(open(_CURSO + "/04-davinci/curso.json")); PARTES = [int(k) for k in _CFG["partes"]]; NOMBRES = {int(k): v for k, v in _CFG["partes"].items()}
 # Se ejecuta dentro de Resolve (run_script_unsafe del MCP "DaVinci Resolve"). Definir antes: PARTE (int), FASE y, para "zoom", DESDE/HASTA.
 # FASE: "crudo"   -> línea "Parte N (crudo)" con el clip completo
 #       "base"    -> línea "Parte N": A1 (audio), V1 (video partido en cortes/zooms), V2 (capa de privacidad), V3 (logo)
 #       "zoom"    -> ZoomX/ZoomY/Pan/Tilt en V1 y V2 para las filas [DESDE, HASTA) de items-timeline.json
 #       "acabado" -> corrección de color (CDL) en V1 + Voice Isolation 25 en A1, y guarda el proyecto
 import json, os
-BASE = os.path.expanduser("~/Movies/Capdesis-Curso-Vim")
+BASE = (_CURSO + "")
 data = json.load(open(f"{BASE}/04-davinci/items-timeline.json"))[str(PARTE)]
 CDL = {"NodeIndex": "1", "Slope": "1.04 1.04 1.04", "Offset": "-0.01 -0.01 -0.01", "Power": "1.0 1.0 1.0", "Saturation": "1.08"}
 mp = project.GetMediaPool(); root = mp.GetRootFolder()

@@ -1,14 +1,17 @@
 """Espera los renders de Resolve, normaliza el audio (EBU R128 dos pasadas, -16 LUFS, TP <= -1.5 dBTP)
 copiando el video sin recodificar, y mide antes/después. Uso: python3 -I finalizar_audio.py [partes...]
 (sin partes: las 5; con partes, conserva en finales.json las mediciones de las demás)"""
+import os as _os, json as _json   # configuración del curso (04-davinci/curso.json), revisión 2026-11-14
+_CURSO = _os.environ.get("CURSO_BASE") or _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+_CFG = _json.load(open(_CURSO + "/04-davinci/curso.json")); PARTES = [int(k) for k in _CFG["partes"]]; NOMBRES = {int(k): v for k, v in _CFG["partes"].items()}
 import json, os, re, subprocess, sys, time
-_EST = json.load(open(os.path.expanduser("~/Movies/Capdesis-Curso-Vim/04-davinci/estructura.json"))); PRE_S = _EST['pre'] / 60   # intro 4 s + lista 5 s (plan_estructura.py)
-BASE = os.path.expanduser("~/Movies/Capdesis-Curso-Vim")
+_EST = json.load(open((_CURSO + "/04-davinci/estructura.json"))); PRE_S = _EST['pre'] / 60   # intro 4 s + lista 5 s (plan_estructura.py)
+BASE = (_CURSO + "")
 SRC = f"{BASE}/04-davinci/render-resolve"
 DST = f"{BASE}/editado"
 _ITEMS = json.load(open(f"{BASE}/04-davinci/items-timeline.json"))
-_N = ["01-modos-y-movimientos", "02-insertar-pegar-y-buscar", "03-buscar-caracteres-y-borrar", "04-objetos-de-texto", "05-ventanas-y-lineas"]
-_P = [int(x) for x in sys.argv[1:]] or [1, 2, 3, 4, 5]
+_N = [NOMBRES[k] for k in PARTES]
+_P = [int(x) for x in sys.argv[1:]] or PARTES
 EXP = {n: _ITEMS[str(i + 1)]["total_frames"] for i, n in enumerate(_N) if i + 1 in _P}   # fotogramas del contenido (sin intro/cierre)
 def dur(f):
     r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f], capture_output=True, text=True)

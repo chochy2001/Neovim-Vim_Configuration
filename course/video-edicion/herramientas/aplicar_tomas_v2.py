@@ -1,11 +1,14 @@
 """Valida las tomas malas nuevas (analisis-v2-parte-N.json, de agentes) contra las palabras de Whisper:
 el corte va del inicio de la primera palabra a quitar al final de la última (nunca dentro de una palabra vecina),
 y solo se aplica si el texto quitado coincide con "quitar_texto" (≥ 0.6). Escribe "tomas_malas_aplicables" en el mismo JSON."""
+import os as _os, json as _json   # configuración del curso (04-davinci/curso.json), revisión 2026-11-14
+_CURSO = _os.environ.get("CURSO_BASE") or _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+_CFG = _json.load(open(_CURSO + "/04-davinci/curso.json")); PARTES = [int(k) for k in _CFG["partes"]]; NOMBRES = {int(k): v for k, v in _CFG["partes"].items()}
 import json, os, re, difflib, unicodedata
-BASE = os.path.expanduser("~/Movies/Capdesis-Curso-Vim")
+BASE = (_CURSO + "")
 def norm(s):
     s = unicodedata.normalize("NFD", s.lower()); return " ".join(re.findall(r"\w+", "".join(c for c in s if unicodedata.category(c) != "Mn")))
-for p in range(1, 6):
+for p in PARTES:
     af = f"{BASE}/03-analisis/edicion/analisis-v2-parte-{p}.json"; A = json.load(open(af))
     W = [(w["start"], w["end"], w["w"]) for sg in json.load(open(f"{BASE}/03-analisis/transcripts/parte-{p}.json"))["segments"] for w in sg.get("words") or []]
     ok = []

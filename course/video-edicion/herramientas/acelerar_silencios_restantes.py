@@ -2,8 +2,11 @@
 sube a 6x los tramos ya acelerados que caen dentro y acelera a 3x los trozos a 1x de >=2 s interiores.
 Deja 1 s a velocidad normal en cada borde del silencio. Uso: python3 acelerar_silencios_restantes.py P:ini:fin ...
 (tiempos del export final, en s). Luego items_timeline.py, colocar_logo.py y el montaje."""
+import os as _os, json as _json   # configuración del curso (04-davinci/curso.json), revisión 2026-11-14
+_CURSO = _os.environ.get("CURSO_BASE") or _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+_CFG = _json.load(open(_CURSO + "/04-davinci/curso.json")); PARTES = [int(k) for k in _CFG["partes"]]; NOMBRES = {int(k): v for k, v in _CFG["partes"].items()}
 import json, os, sys
-BASE = os.path.expanduser("~/Movies/Capdesis-Curso-Vim"); FPS = 60
+BASE = (_CURSO + ""); FPS = 60
 it = json.load(open(f"{BASE}/04-davinci/items-timeline.json"))
 tl = json.load(open(f"{BASE}/04-davinci/timelapse-plan.json"))
 for arg in sys.argv[1:]:

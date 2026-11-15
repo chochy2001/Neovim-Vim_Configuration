@@ -3,7 +3,7 @@
 # Logo con sus colores originales (no recolorear, sin halo ni sombra).
 # Iconos: Android Studio y JetBrains salen de los .icns locales (uso nominativo); "Vim" e "IdeaVim" son etiquetas de texto. Texto con CoreText (texto_png.swift).
 set -euo pipefail
-B=~/Movies/Capdesis-Curso-Vim
+B="$(cd "${CURSO_BASE:-$(dirname "$0")/../..}" && pwd)"   # carpeta del curso (curso.json)
 H=$B/03-analisis/herramientas
 T=$B/04-davinci/titulos; mkdir -p "$T"; cd "$T"
 LOGO=$B/04-davinci/overlays/capdesis_logo_original.png

@@ -1,7 +1,10 @@
 """Mide actividad de pantalla en cada item medium (fotogramas cada 0.25 s, 192x108 gris,
 excluye webcam x<44,y>=60 y overlay de teclas). Extrae fotogramas inicio/mitad/fin."""
+import os as _os, json as _json   # configuración del curso (04-davinci/curso.json), revisión 2026-11-14
+_CURSO = _os.environ.get("CURSO_BASE") or _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+_CFG = _json.load(open(_CURSO + "/04-davinci/curso.json")); PARTES = [int(k) for k in _CFG["partes"]]; NOMBRES = {int(k): v for k, v in _CFG["partes"].items()}
 import json, subprocess, sys, os
-BASE = os.path.expanduser("~/Movies/Capdesis-Curso-Vim")
+BASE = (_CURSO + "")
 W, H = 192, 108
 def frames(src, t0, t1, step=0.25):
     cmd = ["ffmpeg", "-v", "error", "-ss", f"{t0:.3f}", "-to", f"{t1:.3f}", "-i", src,

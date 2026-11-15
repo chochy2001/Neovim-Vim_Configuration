@@ -1,11 +1,14 @@
 """Lee con OCR (Vision, local) el texto de cada tarjeta en el VIDEO FINAL y lo compara con el plan, con tildes.
 Detecta: tarjeta vieja usada por error (E26), texto sin tildes (E25), tarjeta ausente.
 Salida: 03-analisis/verificacion/capas/textos-tarjetas.json. Uso: python3 -I verificar_textos_tarjetas.py"""
+import os as _os, json as _json   # configuración del curso (04-davinci/curso.json), revisión 2026-11-14
+_CURSO = _os.environ.get("CURSO_BASE") or _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+_CFG = _json.load(open(_CURSO + "/04-davinci/curso.json")); PARTES = [int(k) for k in _CFG["partes"]]; NOMBRES = {int(k): v for k, v in _CFG["partes"].items()}
 import json, os, subprocess, unicodedata, difflib
-_EST = json.load(open(os.path.expanduser("~/Movies/Capdesis-Curso-Vim/04-davinci/estructura.json"))); PRE_S = _EST['pre'] / 60   # intro 4 s + lista 5 s (plan_estructura.py)
-BASE = os.path.expanduser("~/Movies/Capdesis-Curso-Vim"); H = f"{BASE}/03-analisis/herramientas"; OUT = f"{BASE}/03-analisis/verificacion/capas/ocr"
+_EST = json.load(open((_CURSO + "/04-davinci/estructura.json"))); PRE_S = _EST['pre'] / 60   # intro 4 s + lista 5 s (plan_estructura.py)
+BASE = (_CURSO + ""); H = f"{BASE}/03-analisis/herramientas"; OUT = f"{BASE}/03-analisis/verificacion/capas/ocr"
 os.makedirs(OUT, exist_ok=True)
-NAMES = {1: "01-modos-y-movimientos", 2: "02-insertar-pegar-y-buscar", 3: "03-buscar-caracteres-y-borrar", 4: "04-objetos-de-texto", 5: "05-ventanas-y-lineas"}
+NAMES = dict(NOMBRES)
 plan = json.load(open(f"{BASE}/04-davinci/animaciones/plan-v2.json")); an = json.load(open(f"{BASE}/04-davinci/animaciones-plan.json"))   # ronda 2: todas las tarjetas
 imgs, meta = [], {}
 for p, n in NAMES.items():
@@ -27,7 +30,9 @@ for k, c in meta.items():
     ratio = difflib.SequenceMatcher(a=want.lower(), b=txt.lower()).find_longest_match(0, len(want), 0, len(txt)).size / len(want)
     ok_sin = sin(want).lower() in sin(txt).lower()
     estado = "OK" if ok_exact else ("SIN_TILDES_O_DISTINTO" if ok_sin else "NO_ENCONTRADO")
-    if estado != "OK" and REV.get(c["id"], {}).get("texto") == want: estado = "OK"; res_nota = REV[c["id"]]["evidencia"]
+    # revisada a ojo: solo vale si la tarjeta NO cambió desde la revisión (mismo texto pedido y mismo OCR que se vio); revisión 2026-11-14
+    rv = REV.get(c["id"], {})
+    if estado != "OK" and rv.get("texto") == want and rv.get("ocr_visto") == txt: estado = "OK"; res_nota = rv["evidencia"]
     res[c["id"]] = {"esperado": want, "ocr": txt, "estado": estado, "coincidencia": round(ratio, 2)}
     # etiqueta CORRECCIÓN: solo en las tarjetas con corrige_audio (revisadas a mano, E44)
     tiene = "CORRECCION" in sin(txt).upper(); quiere = bool(c.get("corrige_audio"))

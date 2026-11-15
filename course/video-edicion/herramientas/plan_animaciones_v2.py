@@ -5,9 +5,12 @@
 - Marcas: la primera mención de cada marca en la parte (o si pasaron > 120 s); insignia de 3 s.
 - Textos con tildes obligatorias (E25). Demos solo si validaron en Neovim (validacion-demos-v2.json).
 Salida: 04-davinci/animaciones/plan-v2.json. Uso: .venv/bin/python -I plan_animaciones_v2.py"""
+import os as _os, json as _json   # configuración del curso (04-davinci/curso.json), revisión 2026-11-14
+_CURSO = _os.environ.get("CURSO_BASE") or _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+_CFG = _json.load(open(_CURSO + "/04-davinci/curso.json")); PARTES = [int(k) for k in _CFG["partes"]]; NOMBRES = {int(k): v for k, v in _CFG["partes"].items()}
 import json, os, re, subprocess
 import numpy as np
-BASE = os.path.expanduser("~/Movies/Capdesis-Curso-Vim"); E = f"{BASE}/03-analisis/edicion"
+BASE = (_CURSO + ""); E = f"{BASE}/03-analisis/edicion"
 items = json.load(open(f"{BASE}/04-davinci/items-timeline.json"))
 val = {v["id"]: v for v in json.load(open(f"{BASE}/03-analisis/animaciones/validacion-demos-v2.json"))}
 INS = {"A", "I", "a", "i", "s", "cw", "ce", "ciw", "o", "O", "cip", "C", "ci(", "ci{", "cc", "S", "ct)", "ct{letra}"}
@@ -19,7 +22,7 @@ LOGOP = json.load(open(f"{BASE}/04-davinci/logo-plan.json"))
 MARCA_C = [(700, 24), (1100, 24), (700, 140)]; MW, MH = 520, 104
 def overlap(a, b): return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
 out = {}
-for p in range(1, 6):
+for p in PARTES:
     A = json.load(open(f"{E}/analisis-v2-parte-{p}.json")); au = items[str(p)]["audio"]; rows = items[str(p)]["video"]; total = items[str(p)]["total_frames"]
     mal = [(c["id"], w) for c in A["comandos"] for w in re.findall(r"\w+", c["texto"].lower()) if w in SIN]
     if mal: raise SystemExit(f"TEXTO SIN TILDES: {mal}")

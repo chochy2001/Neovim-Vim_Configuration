@@ -7,9 +7,12 @@ Criterio por paso de 0.2 s (384x216 en gris):
     (descarta scroll y cambios de pantalla completa);
   - eventos a menos de 1.5 s se agrupan si caben en la ventana de zoom; si no, se abre otro grupo;
   - zoom = grupo de >= 2.5 s (se alarga 1.2 s tras el último evento), centrado en la caja del grupo."""
+import os as _os, json as _json   # configuración del curso (04-davinci/curso.json), revisión 2026-11-14
+_CURSO = _os.environ.get("CURSO_BASE") or _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+_CFG = _json.load(open(_CURSO + "/04-davinci/curso.json")); PARTES = [int(k) for k in _CFG["partes"]]; NOMBRES = {int(k): v for k, v in _CFG["partes"].items()}
 import json, os, subprocess
 import numpy as np
-BASE = os.path.expanduser("~/Movies/Capdesis-Curso-Vim")
+BASE = (_CURSO + "")
 W, H, FPS_S = 384, 216, 5
 SX = 1920 / W
 S = 1.25; ZW, ZH = 1920 / S, 1080 / S; MARGIN = 40
@@ -26,7 +29,7 @@ def window(cx, cy):
     cx = min(max(cx, ZW / 2), 1920 - ZW / 2); cy = min(max(cy, ZH / 2), 1080 - ZH / 2)
     return cx, cy, (cx - ZW / 2 + MARGIN, cy - ZH / 2 + MARGIN, cx + ZW / 2 - MARGIN, cy + ZH / 2 - MARGIN)
 out = {}
-for p in range(1, 6):
+for p in PARTES:
     events, prev = [], None
     for i, f in enumerate(frames(f"{BASE}/01-crudo/.por-numero/parte {p}.mp4")):
         if prev is not None:

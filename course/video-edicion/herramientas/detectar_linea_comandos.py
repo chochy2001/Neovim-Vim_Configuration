@@ -2,11 +2,14 @@
 y≈1000-1040) para que el zoom vaya a lo que se VE, no a lo que se dice (la revisión vio zooms sin el comando escrito).
 5 fps; OCR (Vision) solo cuando la franja cambia. Texto que empieza por ':' o '/'.
 Salida: clave "linea_comandos_visual" en analisis-v2-parte-N.json: [{t_ini, t_fin, texto, x, y}]. Uso: .venv/bin/python -I detectar_linea_comandos.py [N...]"""
+import os as _os, json as _json   # configuración del curso (04-davinci/curso.json), revisión 2026-11-14
+_CURSO = _os.environ.get("CURSO_BASE") or _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+_CFG = _json.load(open(_CURSO + "/04-davinci/curso.json")); PARTES = [int(k) for k in _CFG["partes"]]; NOMBRES = {int(k): v for k, v in _CFG["partes"].items()}
 import json, os, subprocess, sys, tempfile
 import numpy as np
-BASE = os.path.expanduser("~/Movies/Capdesis-Curso-Vim"); H = f"{BASE}/03-analisis/herramientas"
+BASE = (_CURSO + ""); H = f"{BASE}/03-analisis/herramientas"
 X0, Y0, W, HH, FPS = 380, 995, 900, 50, 5
-for p in [int(x) for x in sys.argv[1:]] or [1, 2, 3, 4, 5]:
+for p in [int(x) for x in sys.argv[1:]] or PARTES:
     pr = subprocess.Popen(["ffmpeg", "-v", "error", "-i", f"{BASE}/01-crudo/.por-numero/parte {p}.mp4", "-vf", f"fps={FPS},crop={W}:{HH}:{X0}:{Y0},format=gray",
                           "-f", "rawvideo", "-"], stdout=subprocess.PIPE)
     prev, i, todo = None, 0, []

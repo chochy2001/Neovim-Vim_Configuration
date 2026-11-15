@@ -1,13 +1,16 @@
 """Busca TODA caja negra rectangular (negro puro, componente conectado, área > 6000 px a 1080p, rectangularidad > 0.85)
 en cada segundo del crudo, para que la caja de teclas vieja no asome nunca aunque se haya movido o esté tapada a medias.
 Salida: 03-analisis/teclas/cajas-parte-N.json [[t, x0, y0, x1, y1, relleno], ...] (1 fps, coordenadas 1080p)."""
+import os as _os, json as _json   # configuración del curso (04-davinci/curso.json), revisión 2026-11-14
+_CURSO = _os.environ.get("CURSO_BASE") or _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+_CFG = _json.load(open(_CURSO + "/04-davinci/curso.json")); PARTES = [int(k) for k in _CFG["partes"]]; NOMBRES = {int(k): v for k, v in _CFG["partes"].items()}
 import json, os, subprocess, sys
 import numpy as np
 from scipy import ndimage
-BASE = os.path.expanduser("~/Movies/Capdesis-Curso-Vim"); W, H = 960, 540
+BASE = (_CURSO + ""); W, H = 960, 540
 FINAL = "--final" in sys.argv; FALLA = False     # verificación: en el video FINAL no debe quedar ninguna caja de teclas
-NAMES = {1: "01-modos-y-movimientos", 2: "02-insertar-pegar-y-buscar", 3: "03-buscar-caracteres-y-borrar", 4: "04-objetos-de-texto", 5: "05-ventanas-y-lineas"}
-for p in [int(x) for x in sys.argv[1:] if not x.startswith("--")] or [1, 2, 3, 4, 5]:
+NAMES = dict(NOMBRES)
+for p in [int(x) for x in sys.argv[1:] if not x.startswith("--")] or PARTES:
     srcf = f"{BASE}/editado/{NAMES[p]}.mp4" if FINAL else f"{BASE}/01-crudo/.por-numero/parte {p}.mp4"
     pr = subprocess.Popen(["ffmpeg", "-v", "error", "-i", srcf, "-vf", f"fps=2,scale={W}:{H}:flags=neighbor,format=gray", "-f", "rawvideo", "-"], stdout=subprocess.PIPE)
     res, i = [], 0

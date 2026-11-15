@@ -1,0 +1,11 @@
+{
+ "_nota": "Configuración del curso. La leen todos los scripts de 03-analisis/herramientas (carpeta del curso = dos niveles arriba de herramientas/, o la variable CURSO_BASE). Para otro curso: copiar herramientas/ y cambiar este archivo.",
+ "titulo": "Curso de Vim",
+ "partes": {
+  "1": "01-modos-y-movimientos",
+  "2": "02-insertar-pegar-y-buscar",
+  "3": "03-buscar-caracteres-y-borrar",
+  "4": "04-objetos-de-texto",
+  "5": "05-ventanas-y-lineas"
+ }
+}

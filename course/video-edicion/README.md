@@ -15,8 +15,13 @@ Si cambias un script allí, cópialo aquí también.
 
 `datos/` tiene las revisiones hechas a mano que los scripts leen desde `03-analisis/edicion/` del proyecto:
 `correcciones-tarjetas.json` (qué tarjetas llevan CORRECCIÓN, E44) y `comandos-revisados.json` (texto real de un comando
-que el OCR del crudo leyó mal, E46). Para otro curso se empiezan vacíos.
+que el OCR del crudo leyó mal, E46) y `textos-revisados.json` (tarjetas revisadas a ojo, con el OCR que se vio).
+Para otro curso se empiezan vacíos. `curso.json` es el ejemplo de configuración (va en `04-davinci/` del curso).
 
-Reconstrucción completa: sección 2.13 de la guía (`reconstruir_todo.sh clips-vN capas-ver`). Lecciones: E1-E58 y sección 17.
+Reconstrucción completa: sección 2.13 de la guía (`reconstruir_todo.sh clips-vN capas-ver`). Lecciones: E1-E63 y sección 17.
+
+Para otro curso: copiar `herramientas/` a `03-analisis/` del curso nuevo y escribir su `04-davinci/curso.json` (partes y nombres;
+ejemplo en `datos/curso.json`). Los scripts encuentran la carpeta del curso solos. El modelo de Whisper (1.6 GB) no va en el repo:
+se descarga una vez a `.modelos/whisper-large-v3-turbo/` del curso (guía E58 y E60).
 
 Los videos no van en este repositorio: viven en `~/Movies/Capdesis-Curso-Vim/editado/`.

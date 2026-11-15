@@ -1,12 +1,15 @@
 """Renderiza las 5 partes desde Resolve (script externo) y espera a que terminen.
 Pone primero un trabajo de relleno de 5 fotogramas: en Resolve 21.1.0.17 el primer trabajo de cada tanda sale sin video."""
+import os as _os, json as _json   # configuración del curso (04-davinci/curso.json), revisión 2026-11-14
+_CURSO = _os.environ.get("CURSO_BASE") or _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+_CFG = _json.load(open(_CURSO + "/04-davinci/curso.json")); PARTES = [int(k) for k in _CFG["partes"]]; NOMBRES = {int(k): v for k, v in _CFG["partes"].items()}
 import json, os, sys, time
 import DaVinciResolveScript as dvr
-BASE = os.path.expanduser("~/Movies/Capdesis-Curso-Vim")
+BASE = (_CURSO + "")
 OUT = f"{BASE}/04-davinci/render-resolve"
 TMP = f"{BASE}/04-davinci/render-relleno"
 os.makedirs(OUT, exist_ok=True); os.makedirs(TMP, exist_ok=True)
-NAMES = {1: "01-modos-y-movimientos", 2: "02-insertar-pegar-y-buscar", 3: "03-buscar-caracteres-y-borrar", 4: "04-objetos-de-texto", 5: "05-ventanas-y-lineas"}
+NAMES = dict(NOMBRES)
 _P = [int(x) for x in sys.argv[1:]]   # uso: python3 render_final.py [partes...]  (sin partes: las 5)
 if _P: NAMES = {k: v for k, v in NAMES.items() if k in _P}
 for n in NAMES.values():  # no sobrescribir: si ya existe un render previo se aparta con sufijo

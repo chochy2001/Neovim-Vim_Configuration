@@ -1,8 +1,11 @@
 """Genera editado/REPORTE-EDICION.md solo con datos medidos (paso 9). Uso: python3 -I reporte.py"""
+import os as _os, json as _json   # configuración del curso (04-davinci/curso.json), revisión 2026-11-14
+_CURSO = _os.environ.get("CURSO_BASE") or _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+_CFG = _json.load(open(_CURSO + "/04-davinci/curso.json")); PARTES = [int(k) for k in _CFG["partes"]]; NOMBRES = {int(k): v for k, v in _CFG["partes"].items()}
 import json, os, subprocess
-_EST = json.load(open(os.path.expanduser("~/Movies/Capdesis-Curso-Vim/04-davinci/estructura.json"))); PRE_S = _EST['pre'] / 60   # intro 4 s + lista 5 s (plan_estructura.py)
-BASE = os.path.expanduser("~/Movies/Capdesis-Curso-Vim")
-NAMES = {1: "01-modos-y-movimientos", 2: "02-insertar-pegar-y-buscar", 3: "03-buscar-caracteres-y-borrar", 4: "04-objetos-de-texto", 5: "05-ventanas-y-lineas"}
+_EST = json.load(open((_CURSO + "/04-davinci/estructura.json"))); PRE_S = _EST['pre'] / 60   # intro 4 s + lista 5 s (plan_estructura.py)
+BASE = (_CURSO + "")
+NAMES = dict(NOMBRES)
 items = json.load(open(f"{BASE}/04-davinci/items-timeline.json"))
 loud = json.load(open(f"{BASE}/03-analisis/audio/loudness/finales.json"))
 unions = json.load(open(f"{BASE}/03-analisis/verificacion/uniones.json"))
@@ -49,7 +52,10 @@ for p, n in NAMES.items():
         "Sin contenido perdido (ventanas)": all(c["estado"] == "PRESENTE" for c in cand[str(p)]),
         "Montaje leído de vuelta sin fallos": build[f"Parte {p}"]["fallos_set"] == 0 and build[f"Parte {p}"]["muestra_mal"] == 0,
         "Visor de teclas y animaciones montados": len(build[f"Parte {p}"].get("v4_teclas", [])) == 1 and build[f"Parte {p}"]["v5_animaciones"] == build[f"Parte {p}"]["v5_esperadas"],
-        "Caja de teclas vieja tapada (render)": capas[str(p)]["max_negro_caja_vieja"] < 0.25,
+        "Caja de teclas vieja tapada (render)": capas[str(p)]["max_negro_caja_vieja"] < 0.25
+            # toda caja del crudo presente en la muestra se midió o el zoom la dejó fuera del cuadro; y si el crudo tuvo cajas, alguna cayó en la muestra
+            and capas[str(p)]["cajas_crudo_medidas"] + capas[str(p)]["cajas_crudo_fuera_de_cuadro"] == capas[str(p)]["cajas_crudo_en_muestras"]
+            and (capas[str(p)]["cajas_crudo_en_muestras"] > 0 or capas[str(p)]["cajas_crudo_en_archivo"] == 0),
         "Teclas nuevas visibles en su momento (render)": capas[str(p)].get("teclas_no_visibles", 99) == 0,
         "Ninguna caja de teclas en todo el final (2 fps)": len(json.load(open(f"{BASE}/03-analisis/verificacion/capas/cajas-final-parte-{p}.json"))) == 0,
         "Textos de tarjetas = plan, con tildes (OCR del final)": all(v["estado"] == "OK" for k, v in txtt.items() if k.startswith(f"p{p}-")),

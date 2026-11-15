@@ -64,6 +64,8 @@ Para un curso nuevo hay que cambiarla (ver 2.11). Y hay que comprobar los nombre
 export CURSO=~/Movies/Capdesis-Curso-NUEVO
 export H=$CURSO/03-analisis/herramientas
 export PY=$CURSO/.venv/bin/python   # numpy, scipy y mlx_whisper (crear: python3 -m venv .venv && .venv/bin/pip install numpy scipy mlx-whisper)
+# Los scripts encuentran la carpeta del curso solos (dos niveles arriba de herramientas/). CURSO_BASE solo hace falta
+# si se ejecutan desde otra copia de herramientas/:  export CURSO_BASE=$CURSO
 export RESOLVE_SCRIPT_API="/Library/Application Support/Blackmagic Design/DaVinci Resolve/Developer/Scripting"
 export RESOLVE_SCRIPT_LIB="/Applications/DaVinci Resolve/DaVinci Resolve.app/Contents/Libraries/Fusion/fusionscript.so"
 export PYTHONPATH="$RESOLVE_SCRIPT_API/Modules/"
@@ -218,15 +220,15 @@ leyendo la transcripción, sin cruzar cortes ni tramos acelerados). Audio a -14 
 
 | Qué | Dónde | Notas |
 |---|---|---|
-| Carpeta del curso | `BASE` en todos los scripts; `B` en `generar_titulos.sh` | `grep -l "Capdesis-Curso-Vim" $H/*` |
-| Número de partes | lista `[1, 2, 3, 4, 5]` / `range(1, 6)` en 18 scripts (`grep -l "range(1, 6)\|\[1, 2, 3, 4, 5\]" $H/*`); `NAMES` en 12 | Cambiar todos a la vez (pendiente: un único `curso.json`, sección 18) |
-| Nombres de partes | `NAMES` en 12 scripts; `_N` en `finalizar_audio.py`; `TITULOS` en `generar_titulos.sh` | Mismos nombres que en `editado/` |
+| Carpeta del curso | Automática: la de `herramientas/../..` (o `CURSO_BASE`). Desde 2026-11-14 ningún script tiene la ruta fija | Copiar `herramientas/` dentro de `03-analisis/` del curso nuevo |
+| Número y nombres de partes | `04-davinci/curso.json` (`partes`: número → nombre del archivo final). Lo leen los 43 scripts Python (`PARTES`, `NOMBRES`, `NAMES`) y `reconstruir_todo.sh` | Partes numeradas 1..N seguidas (`finalizar_audio.py` usa la posición) |
+| Títulos de cada parte en la intro | `TITULOS` en `generar_titulos.sh` (aún fijo, script de shell) | Mismos temas que `curso.json` |
 | Títulos de intro | `generar_titulos.sh`: "Curso de ...", "Capdesis Academy", "Parte N · tema" | Cierre: `t-cierre1..3` |
 | Herramientas por parte | `HERRAMIENTAS` en `generar_titulos.sh`; iconos `chip-*.png` | Solo apps que salen en la grabación |
 | Apps y zonas de privacidad | `APPS` en `items_timeline.py` y `colocar_logo.py`; `PATCH` en `colocar_logo.py` | Tiempos en segundos. Deben coincidir con los overlays `privacidad-*.mov` |
 | Tomas erróneas y trabas | `WRONG`, `STUTTER`, `NO_UTIL` en `plan_cortes.py` | Tiempos medidos con `energia.py` |
 | Posiciones del logo | `CANDS` y `DEF` en `colocar_logo.py`; `LOGO_DEF` en `resolve_externo.py` | Deben coincidir con el overlay del logo (120 px en 1920x1080) |
-| Duración intro, lista y cierre | `04-davinci/estructura.json` (`intro` 240, `lista` 300, `pre` 540, `outro` 240, `post` por parte); OJO: `INTRO`/`OUTRO` = 240 siguen fijos en `resolve_externo.py:30` y `-t 4` en `generar_titulos.sh` | Cambiar `estructura.json` y esos dos a la vez |
+| Duración intro, lista y cierre | `04-davinci/estructura.json` (`intro` 240, `lista` 300, `pre` 540, `outro` 240, `post` por parte); `resolve_externo.py` los lee de ahí (comprueba `pre = intro + lista`); `-t 4` sigue fijo en `generar_titulos.sh` | Cambiar `estructura.json` y esos dos a la vez |
 | Inicio de la línea | `MarkIn` 216000 en `render_final.py` | Igual al inicio de "Parte 1" (01:00:00:00 a 60 fps) |
 | Tarjeta promo | `titulos/tarjeta-promo-3s.mp4` | 3 s, con la URL de la academia |
 
@@ -259,8 +261,10 @@ Es la receta real con la que salieron los finales de la ronda 2. Antes de lanzar
 1. Transcripción (`transcribir.py`) y máscara de voz (`mascara_voz.py`, `revisar_regiones_sin_palabras.py`).
 2. Análisis por parte con agentes → `03-analisis/edicion/analisis-v2-parte-N.json` (comandos, marcas, lugares, tomas malas, cámara).
    Revisar a mano cada `corrige_audio` y fijarlo en `03-analisis/edicion/correcciones-tarjetas.json` (E44).
-3. `aplicar_tomas_v2.py`, `detectar_linea_comandos.py` (OCR de `:w`, `/texto`), `medir_gutter.py`, `buscar_cajas_negras.py` (crudo).
+3. `detectar_linea_comandos.py` (OCR de `:w`, `/texto`), `medir_gutter.py`, `buscar_cajas_negras.py` (crudo).
 4. Visor de teclas validado (sección 15b) y demos validadas en Neovim (`validar_demos_vim.py --v2`).
+
+Tener también `04-davinci/curso.json` (partes y nombres), el modelo de Whisper en `.modelos/` (E58) y la música (`generar_musica.py --salida 04-davinci/titulos`).
 
 Después, con Resolve abierto en el proyecto:
 
@@ -268,7 +272,7 @@ Después, con Resolve abierto en el proyecto:
 zsh 03-analisis/herramientas/reconstruir_todo.sh clips-v6 v4   # SIEMPRE carpetas nuevas (E34)
 ```
 
-El script hace: items → logo → capas de teclas → plan de tarjetas → capas de tarjetas → composiciones Fusion → **pausa manual**:
+El script hace: tomas malas (`aplicar_tomas_v2`, E59) → items → logo → capas de teclas → plan de tarjetas → capas de tarjetas → composiciones Fusion → **pausa manual**:
 renderizar `fusion-todas-v2.mov` en Deliver (ProRes 4444 con alfa, E19) → clips de animación → estructura → renombrar
 las líneas viejas → montaje → render → audio → los 7 verificadores → reporte.
 
@@ -308,6 +312,7 @@ Todos los scripts están en `03-analisis/herramientas/`.
 | `energia.py` | RMS en ventanas de 20 ms: `python3 -I energia.py <wav> <t0> <t1>` |
 | `revisar_medium_lib.py` | Librería de actividad de pantalla. La usa `plan_cortes.py` |
 | `texto_png.swift` | Texto a PNG con CoreText. Lo llama `generar_titulos.sh` |
+| `generar_musica.py` | Música propia sintetizada con ffmpeg (fondo 90 s, lista, resumen por duración). `.venv/bin/python -I generar_musica.py --salida 04-davinci/titulos` (sin `--salida`: carpeta temporal). Reproduce byte a byte los WAV del curso de Vim |
 | `resolve_build.py` | Dentro de Resolve (MCP, `run_script_unsafe`, límite 60 s). Fases: crudo, base, zoom, acabado |
 
 ### 3.2 Pasos sin script (no archivados en el repo)
@@ -780,7 +785,13 @@ Trampas nuevas:
 - **E55.** Comandos largos (render, Whisper, Fusion, búsqueda de cajas) siempre en segundo plano: en primer plano se cortaron 5 veces a los 600 s. Esperar con notificación, no con `sleep` (se perdieron ~44 min en sondeos).
 - **E56.** Al retomar una sesión cortada ("sigue donde nos quedamos"), primero comprobar qué llegó a ejecutarse (archivos, fechas, líneas en Resolve) antes de relanzar nada.
 - **E57.** Python del sistema y `.venv` no tienen PIL: leer y escribir imágenes con ffmpeg (rawvideo + numpy) o Swift/AppKit.
-- **E58.** Whisper (`mlx-community/whisper-large-v3-turbo`) no queda guardado en `~/.cache/huggingface`: se descarga en CADA ejecución (~2 min y ~1.6 GB de red). Forzar `HF_HUB_OFFLINE=1` rompe el pipeline. `transcribir.py`, `verificar_candidatos.py` y `revisar_regiones_sin_palabras.py` usan `.modelos/whisper-large-v3-turbo/` si existe (sin red); si no, el comportamiento de siempre. Crear esa copia (una descarga) es decisión del operador.
+- **E58.** Whisper (`mlx-community/whisper-large-v3-turbo`) no quedaba guardado en `~/.cache/huggingface` y se descargaba en CADA ejecución (~2.5 min, 1.6 GB). Desde 2026-11-14 está en `.modelos/whisper-large-v3-turbo/` (revisión `a4aaeec`, `weights.safetensors` SHA-256 `951ed3fc…f8a6`, 1 613 977 612 bytes, igual al publicado). `transcribir.py`, `verificar_candidatos.py` y `revisar_regiones_sin_palabras.py` lo usan si existen `config.json` y `weights.safetensors` (este solo se renombra tras comprobar el hash). Medido: mismo texto que el modelo descargado, sin red (`HF_HUB_OFFLINE=1`), 4.3 s en vez de ~2.5 min. `.modelos/` no va al repo (1.6 GB).
+- **E59.** Los datos y el código pueden separarse sin que nadie lo note. `aplicar_tomas_v2.py` se cambió (cortar justo en el límite de palabra en vez de dejar 0.02 s de margen), pero no estaba en `reconstruir_todo.sh` y nunca se volvió a correr. Los finales salieron con el margen viejo (hasta 20 ms de la toma quitada en cada borde; uniones medidas: 0 con voz). Al volver a planificar, el plan da 2-6 fotogramas menos por parte y `reporte.py` lo detecta ("Duración = plan"). Regla: todo script que escribe datos que usa el montaje va en `reconstruir_todo.sh`; un cambio en un planificador = reconstrucción.
+- **E60.** Descargas: la red de casa no llega por IPv6 a la CDN de Hugging Face (CloudFront). `curl -6` da timeout en 15 s y `curl -4` responde en 0.1 s. `huggingface_hub` (Python) intenta IPv6 y se queda en SYN_SENT sin fallar. Descargar con `curl -4` a la revisión fija y comprobar el SHA-256 publicado (`/api/models/<repo>/tree/<rev>`). Dentro del sandbox de Claude Code las conexiones también se bloquean; fuera, el problema es el IPv6.
+- **E61.** Configuración del curso: `04-davinci/curso.json` (partes y nombres) y carpeta del curso = `herramientas/../..` (o `CURSO_BASE`). Con `python3 -I` no se puede importar un módulo común desde `herramientas/` (`-I` no añade la carpeta del script a `sys.path`), así que cada script lleva una cabecera de 3 líneas. Validación: los planificadores y verificadores se corrieron ANTES y DESPUÉS desde el mismo estado y escribieron JSON idénticos byte a byte, con los mismos códigos de salida (`plan_cortes`, `aplicar_tomas_v2`, `items_timeline`, `colocar_logo`, `plan_animaciones_v2`, `plan_estructura`, `verificar_uniones`, `verificar_textos_tarjetas`, `verificar_zoom_comandos`, `reporte`).
+- **E62.** La música de la lista y del resumen se generó a mano durante la ronda 2. Se recuperó del historial en `generar_musica.py` y reproduce los 4 WAV byte a byte (SHA-256 iguales). Regla: nada que use el montaje se genera con comandos sueltos; siempre un script en `herramientas/`.
+- **E63.** Un arnés de comparación con `set -e` se paró en el primer fallo esperado (`reporte.py` = 1) y NO restauró el estado del proyecto. Para cualquier prueba que reescriba datos: copia previa, `trap '...restaurar...' EXIT`, correr todos los pasos aunque uno falle y guardar sus códigos.
+- **E64.** Un control nuevo también da falsos positivos. La revisión independiente pidió exigir que se midieran las cajas del crudo. La primera regla ("medidas == presentes") dio NO APROBADO en las partes 1-3: 4 cajas quedaban fuera del cuadro por el zoom y no se pueden ver. La regla buena es medidas + fuera de cuadro == presentes, y presentes > 0 si el crudo tuvo cajas (1: 13+2/15, 2: 15+1/16, 3: 15+1/16, 4: 18/18, 5: 18/18). Pruebas negativas: una caja sin contar, y búsqueda vacía con cajas en el crudo; las dos dan salida 1. La misma revisión encontró que `reconstruir_todo.sh` creaba la carpeta de logs ANTES del `cd`: lanzado desde otra carpeta, los 8 verificadores habrían "fallado". Regla: cada control nuevo se prueba en el final bueno (no debe fallar) y en un caso malo (debe fallar) antes de fiarse.
 
 ## 16. Cumplimiento de REQUISITOS
 
@@ -983,17 +994,20 @@ Pendientes (no afectan al resultado de Vim; adaptar en el próximo curso):
 - `plan_timelapse.py` se corre sobre un render SIN aceleraciones.
 - `LEEME.md` y `PROMPTS.md` son del arranque y no se usan: la guía es este archivo.
 
-Corregidos el 2026-11-13 (revisión de verificadores, E46): ver E46. Siguen abiertos:
+Corregidos el 2026-11-13 (E46) y el 2026-11-14 (E59-E63):
 
-- Un único `curso.json` (ruta base, partes, nombres, títulos, tiempos de privacidad) en vez de `BASE`/`NAMES`/listas
-  de partes repetidos en ~50 scripts. Hasta entonces, para otro curso: `grep -l "Capdesis-Curso-Vim\|range(1, 6)\|\[1, 2, 3, 4, 5\]" $H/*`.
-- `resolve_externo.py:30` tiene `INTRO`/`OUTRO` = 240 fijos: leerlos de `estructura.json`.
-- `verificar_capas.py` mide la caja vieja en dos zonas fijas (`POS`); la parte 1 tuvo otra caja en (600,400)-(1070,520).
-  La cubre `buscar_cajas_negras.py --final`, que es el control que manda.
-- `verificar_textos_tarjetas.py` da OK fijo a las tarjetas de `textos-revisados.json` (p4-c11, p5-c25, revisadas a mano):
-  si se cambia su texto, quitarlas de ese archivo.
-- `resolve_externo.py` usa `musica-fondo-90s.wav`, `musica-lista.wav` y `musica-resumen-*.wav`, generados a mano con Python
-  durante la ronda 2 (sin script en `herramientas/`).
+- `curso.json` único para partes y nombres; la carpeta del curso sale de la ubicación del script (E61).
+- `resolve_externo.py` lee `INTRO`/`OUTRO` de `estructura.json`.
+- `verificar_capas.py` mide además cada caja detectada en el crudo en ese instante (13-18 por parte), no solo `POS`; `reporte.py` exige que todas estén medidas o fuera de cuadro (E64).
+- `verificar_textos_tarjetas.py`: una tarjeta revisada a ojo solo vale si su OCR es el mismo que se vio al revisar (`ocr_visto`).
+- Música: `generar_musica.py` (E62).
+- `aplicar_tomas_v2.py` ya está en `reconstruir_todo.sh` (E59).
+
+Siguen abiertos:
+
+- `generar_titulos.sh` (`TITULOS`, `HERRAMIENTAS`, "Curso de Vim") y `crear_capas.sh` (`LOGO_SRC` en otro repo) tienen textos del curso.
+- Por curso (se miden de nuevo): `APPS`, `PATCH`, `CANDS` (logo), `WRONG`/`STUTTER`/`NO_UTIL`, `CAM`, tamaño de la caja de teclas.
+- Los finales del curso de Vim usan el margen viejo de tomas malas (+0.02 s, E59); el siguiente render usará el límite exacto.
 - `acelerar_silencios_restantes.py` y `prueba_fusion.py` son de la ronda 1 / pruebas; no forman parte de la receta 2.13.
 
 ---

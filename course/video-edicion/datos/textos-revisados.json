@@ -1,0 +1,12 @@
+{
+ "p4-c11": {
+  "texto": "Borra lo de {} y entra a insertar",
+  "evidencia": "revisado visualmente 2026-11-12 (ocr/p4-c11.png): el texto está bien; Vision lee '{' como 'f'",
+  "ocr_visto": "OBJETO DE TEXTO Lil Borra lo de f} y entra a insertar f{}*c OIS CORRECCIÓN"
+ },
+ "p5-c25": {
+  "texto": "Cambia mayúsculas y minúsculas",
+  "evidencia": "revisado visualmente 2026-11-12 (ocr/p5-c25.png): el texto está bien; Vision devuelve una 'у' cirílica",
+  "ocr_visto": "EDICIÓN ~ Cambia mayúsculas y minúsculas Hola mundo"
+ }
+}

@@ -1,10 +1,13 @@
 """Escucha cada unión de corte en el video final: mide la energía del audio en ±40 ms alrededor del punto de unión.
 Si hay voz justo en la unión (> -40 dBFS a ambos lados), puede haber una palabra cortada -> REVISAR.
 Uso: python3 -I verificar_uniones.py  -> 03-analisis/verificacion/uniones.json"""
+import os as _os, json as _json   # configuración del curso (04-davinci/curso.json), revisión 2026-11-14
+_CURSO = _os.environ.get("CURSO_BASE") or _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+_CFG = _json.load(open(_CURSO + "/04-davinci/curso.json")); PARTES = [int(k) for k in _CFG["partes"]]; NOMBRES = {int(k): v for k, v in _CFG["partes"].items()}
 import json, math, os, struct, subprocess
-_EST = json.load(open(os.path.expanduser("~/Movies/Capdesis-Curso-Vim/04-davinci/estructura.json"))); PRE_S = _EST['pre'] / 60
-BASE = os.path.expanduser("~/Movies/Capdesis-Curso-Vim")
-NAMES = {1: "01-modos-y-movimientos", 2: "02-insertar-pegar-y-buscar", 3: "03-buscar-caracteres-y-borrar", 4: "04-objetos-de-texto", 5: "05-ventanas-y-lineas"}
+_EST = json.load(open((_CURSO + "/04-davinci/estructura.json"))); PRE_S = _EST['pre'] / 60
+BASE = (_CURSO + "")
+NAMES = dict(NOMBRES)
 items = json.load(open(f"{BASE}/04-davinci/items-timeline.json"))
 def db(samples):
     if not samples: return -120.0

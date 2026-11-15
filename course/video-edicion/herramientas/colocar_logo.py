@@ -3,9 +3,12 @@ Para cada 0.5 s del video final calcula, con el zoom de ese instante, qué zona 
 posición candidata y mide la "tinta" (fracción de puntos que se apartan > 30 niveles de la mediana de la zona).
 Las zonas tapadas por privacidad cuentan como vacías. Viterbi con penalización por cambio = el logo no salta.
 Uso: .venv/bin/python -I colocar_logo.py  -> 04-davinci/logo-plan.json"""
+import os as _os, json as _json   # configuración del curso (04-davinci/curso.json), revisión 2026-11-14
+_CURSO = _os.environ.get("CURSO_BASE") or _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+_CFG = _json.load(open(_CURSO + "/04-davinci/curso.json")); PARTES = [int(k) for k in _CFG["partes"]]; NOMBRES = {int(k): v for k, v in _CFG["partes"].items()}
 import json, os, subprocess
 import numpy as np
-BASE = os.path.expanduser("~/Movies/Capdesis-Curso-Vim")
+BASE = (_CURSO + "")
 items = json.load(open(f"{BASE}/04-davinci/items-timeline.json"))
 W, H, SC = 960, 540, 0.5          # fotogramas del original a media resolución
 LOGO = 120                         # caja del logo en el video final (px)
@@ -17,7 +20,7 @@ APPS = {1: [(0, 51.3, "as"), (51.3, 212.8, "vs"), (212.8, 1e9, "as")], 2: [(0, 4
 def app_at(p, t): return next(k for a, b, k in APPS[p] if a <= t < b)
 gy, gx = np.mgrid[0:24, 0:24]; gy = (gy + 0.5) / 24 * LOGO; gx = (gx + 0.5) / 24 * LOGO
 plan = {}
-for p in range(1, 6):
+for p in PARTES:
     src = f"{BASE}/01-crudo/.por-numero/parte {p}.mp4"
     rows = items[str(p)]["video"]; total = items[str(p)]["total_frames"]
     # muestras del video final cada 0.5 s -> (tiempo de origen, zoom)

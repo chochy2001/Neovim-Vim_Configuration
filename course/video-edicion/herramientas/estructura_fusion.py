@@ -1,9 +1,12 @@
 """Pantallas completas en FUSION por parte: "lista" (En esta parte vas a aprender: título + comandos escalonados, 5 s)
 y "resumen" (cabecera del resumen final). Render desde Deliver (ProRes 4444) y corte por parte.
 Uso (env de Resolve, SIN -I): python3 estructura_fusion.py -> 04-davinci/animaciones/estructura/parte-N/{lista,resumen-cabecera}.mov"""
+import os as _os, json as _json   # configuración del curso (04-davinci/curso.json), revisión 2026-11-14
+_CURSO = _os.environ.get("CURSO_BASE") or _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+_CFG = _json.load(open(_CURSO + "/04-davinci/curso.json")); PARTES = [int(k) for k in _CFG["partes"]]; NOMBRES = {int(k): v for k, v in _CFG["partes"].items()}
 import json, os, time, subprocess
 import DaVinciResolveScript as dvr
-BASE = os.path.expanduser("~/Movies/Capdesis-Curso-Vim"); AN = f"{BASE}/04-davinci/animaciones"; FONDO = f"{BASE}/04-davinci/titulos/generadas/fondo-tarjeta.png"
+BASE = (_CURSO + ""); AN = f"{BASE}/04-davinci/animaciones"; FONDO = f"{BASE}/04-davinci/titulos/generadas/fondo-tarjeta.png"
 jobs = json.load(open(f"{AN}/estructura-trabajos.json"))
 r = dvr.scriptapp("Resolve"); pm = r.GetProjectManager(); p = pm.GetCurrentProject(); mp = p.GetMediaPool(); r.OpenPage("edit")
 tl = mp.CreateEmptyTimeline("Estructura Fusion " + time.strftime("%m%d-%H%M%S")); p.SetCurrentTimeline(tl)

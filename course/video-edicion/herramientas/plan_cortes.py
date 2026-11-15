@@ -1,8 +1,11 @@
 """Construye el plan de cortes por parte (pasos 2, 3 y 4) y lo valida contra la transcripción."""
+import os as _os, json as _json   # configuración del curso (04-davinci/curso.json), revisión 2026-11-14
+_CURSO = _os.environ.get("CURSO_BASE") or _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+_CFG = _json.load(open(_CURSO + "/04-davinci/curso.json")); PARTES = [int(k) for k in _CFG["partes"]]; NOMBRES = {int(k): v for k, v in _CFG["partes"].items()}
 import json, os, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from revisar_medium_lib import frames, diff  # noqa
-BASE = os.path.expanduser("~/Movies/Capdesis-Curso-Vim")
+BASE = (_CURSO + "")
 FPS = 60
 NO_UTIL = {"P1-001": "instalación del plugin en VS Code; solo se mueve el ratón y salen notificaciones",
            "P1-002": "VS Code sin cambios, solo aparece la barra de tareas",
@@ -60,7 +63,7 @@ for fjs in sorted(glob.glob(f"{BASE}/03-analisis/edicion/repeticiones-*.json")):
     REPS += json.load(open(fjs))
 
 plan = {}
-for p in range(1, 6):
+for p in PARTES:
     d = json.load(open(f"{BASE}/03-analisis/edicion/parte-{p}.json"))
     src = f"{BASE}/01-crudo/.por-numero/parte {p}.mp4"
     t = json.load(open(f"{BASE}/03-analisis/transcripts/parte-{p}.json"))

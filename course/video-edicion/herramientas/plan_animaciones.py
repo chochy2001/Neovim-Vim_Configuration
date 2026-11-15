@@ -2,9 +2,12 @@
 Entradas: 03-analisis/animaciones/momentos-parte-N.json (elegidos por agentes), validacion-demos.json (Neovim real), items-timeline.json.
 Posición: como el logo, mide la "tinta" bajo cada candidata en el encuadre final (con el zoom) y elige la de menos.
 Salida: 04-davinci/animaciones/plan-base.json. Uso: .venv/bin/python -I plan_animaciones.py"""
+import os as _os, json as _json   # configuración del curso (04-davinci/curso.json), revisión 2026-11-14
+_CURSO = _os.environ.get("CURSO_BASE") or _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+_CFG = _json.load(open(_CURSO + "/04-davinci/curso.json")); PARTES = [int(k) for k in _CFG["partes"]]; NOMBRES = {int(k): v for k, v in _CFG["partes"].items()}
 import json, os, subprocess, difflib
 import numpy as np
-BASE = os.path.expanduser("~/Movies/Capdesis-Curso-Vim"); A = f"{BASE}/03-analisis/animaciones"
+BASE = (_CURSO + ""); A = f"{BASE}/03-analisis/animaciones"
 items = json.load(open(f"{BASE}/04-davinci/items-timeline.json"))
 val = {v["id"]: v for v in json.load(open(f"{A}/validacion-demos.json"))}
 DUR = 300                                     # 5 s: duración de una composición Fusion insertada por la API
@@ -13,7 +16,7 @@ CANDS = [(980, 110), (980, 430), (980, 760), (560, 110), (560, 430)]    # fuera 
 INS = {"A", "I", "a", "i", "s", "cw", "ce", "ciw", "o", "O", "cip"}
 W2, H2, SC = 960, 540, 0.5
 out = {}
-for p in range(1, 6):
+for p in PARTES:
     au = items[str(p)]["audio"]; rows = items[str(p)]["video"]; total = items[str(p)]["total_frames"]
     def to_rec(t):
         f = round(t * 60)

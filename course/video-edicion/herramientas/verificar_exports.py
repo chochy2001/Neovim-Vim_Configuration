@@ -4,10 +4,13 @@ b) transcribe el export (Whisper) -> 03-analisis/verificacion/export-parte-N.{js
 c) compara palabra por palabra con la transcripción original (comparar_transcripciones.py)
 d) 10 fotogramas repartidos + 1 por zoom (mitad) -> 03-analisis/frames/verificacion-exports/ y hojas de contacto
 Uso: .venv/bin/python -I verificar_exports.py [partes...]"""
+import os as _os, json as _json   # configuración del curso (04-davinci/curso.json), revisión 2026-11-14
+_CURSO = _os.environ.get("CURSO_BASE") or _os.path.dirname(_os.path.dirname(_os.path.dirname(_os.path.abspath(__file__))))
+_CFG = _json.load(open(_CURSO + "/04-davinci/curso.json")); PARTES = [int(k) for k in _CFG["partes"]]; NOMBRES = {int(k): v for k, v in _CFG["partes"].items()}
 import json, os, subprocess, sys
-_EST = json.load(open(os.path.expanduser("~/Movies/Capdesis-Curso-Vim/04-davinci/estructura.json"))); PRE_S = _EST['pre'] / 60   # intro 4 s + lista 5 s (plan_estructura.py)
-BASE = os.path.expanduser("~/Movies/Capdesis-Curso-Vim")
-NAMES = {1: "01-modos-y-movimientos", 2: "02-insertar-pegar-y-buscar", 3: "03-buscar-caracteres-y-borrar", 4: "04-objetos-de-texto", 5: "05-ventanas-y-lineas"}
+_EST = json.load(open((_CURSO + "/04-davinci/estructura.json"))); PRE_S = _EST['pre'] / 60   # intro 4 s + lista 5 s (plan_estructura.py)
+BASE = (_CURSO + "")
+NAMES = dict(NOMBRES)
 items = json.load(open(f"{BASE}/04-davinci/items-timeline.json"))
 partes = [int(x) for x in sys.argv[1:]] or list(NAMES)
 os.makedirs(f"{BASE}/03-analisis/verificacion", exist_ok=True)
