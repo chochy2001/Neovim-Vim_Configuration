@@ -53,6 +53,11 @@ function normalCommands(keys) {
 
   const out = [];
   let i = 0;
+  // Visual mode changes what keys mean: an operator acts on the selection and
+  // takes no motion, i/a start a text object and o/O swap the selection ends.
+  // Without this, "VGcone<Esc>" read the typed "o" as a motion and counted it
+  // as the taught `o` command (false positive).
+  let visual = false;
 
   function until(stopSet) {
     while (i < tokens.length && !stopSet.has(tokens[i])) i++;
@@ -61,6 +66,36 @@ function normalCommands(keys) {
 
   while (i < tokens.length) {
     const t = tokens[i++];
+
+    if (t === "v" || t === "V" || t === "<C-v>") {
+      visual = true;
+      out.push(t);
+      continue;
+    }
+    if (t === "<Esc>") visual = false;
+    if (visual) {
+      if ((t === "i" || t === "a") && i < tokens.length) {
+        out.push(t + tokens[i++]); // text object selection: viw, va(
+        continue;
+      }
+      if (t === "o" || t === "O") {
+        out.push("v" + t); // swap selection ends, not an insert
+        continue;
+      }
+      if (t === "d" || t === "y" || t === ">" || t === "<" || t === "x" ||
+          t === "J" || t === "~" || t === "u" || t === "U") {
+        visual = false;
+        out.push(t);
+        continue;
+      }
+      if (t === "c" || t === "s" || t === "S" || t === "C" || t === "R" ||
+          t === "I" || t === "A") {
+        visual = false;
+        out.push(t);
+        until(new Set(["<Esc>"]));
+        continue;
+      }
+    }
 
     // Count: digits 1-9 (0 is the goto-col-0 command, not a count by itself)
     if (t.length === 1 && t >= "1" && t <= "9") {

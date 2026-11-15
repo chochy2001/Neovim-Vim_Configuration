@@ -110,6 +110,7 @@ def normal_commands(keys):
     """
     tokens = re.findall(r"<[^<>]+>|.", keys)
     out, i = [], 0
+    visual = False  # in Visual mode an operator takes no motion (see app.js)
     def until(stop):
         nonlocal i
         while i < len(tokens) and tokens[i] not in stop:
@@ -118,6 +119,29 @@ def normal_commands(keys):
     while i < len(tokens):
         t = tokens[i]
         i += 1
+        if t in ("v", "V", "<C-v>"):
+            visual = True
+            out.append(t)
+            continue
+        if t == "<Esc>":
+            visual = False
+        if visual:
+            if t in ("i", "a") and i < len(tokens):
+                out.append(t + tokens[i])  # text object selection
+                i += 1
+                continue
+            if t in ("o", "O"):
+                out.append("v" + t)  # swap selection ends
+                continue
+            if t in ("d", "y", ">", "<", "x", "J", "~", "u", "U"):
+                visual = False
+                out.append(t)
+                continue
+            if t in ("c", "s", "S", "C", "R", "I", "A"):
+                visual = False
+                out.append(t)
+                until({"<Esc>"})
+                continue
         if t.isdigit() and t != "0" or (t == "0" and out and out[-1].isdigit()):
             out.append("count")
             continue
@@ -169,6 +193,21 @@ LESSON_COMMANDS = {
     "lesson-5": {"/", "?", "n", "N", "*", "#", ":"},
     "lesson-6": {'"', "q", "@"},
 }
+
+
+class VisualTokens(unittest.TestCase):
+    def test_visual_mode_tokens(self):
+        """Visual operators take no motion; i/a are objects; o swaps ends.
+
+        Mirrors normalCommands() in practice/app.js, where the browser test
+        test_no_false_positive_open_below_by_retyping_in_visual covers it.
+        """
+        self.assertEqual(["gg", "V", "G", "c"], normal_commands("ggVGcone<CR>two<Esc>"))
+        self.assertEqual(["v", "iw", "d"], normal_commands("viwd"))
+        self.assertEqual(["v", "l", "vo", "d"], normal_commands("vlod"))
+        self.assertEqual(["V", "j", "d"], normal_commands("Vjd"))
+        self.assertEqual(["o"], normal_commands("otwo<Esc>"))
+        self.assertEqual(["d", "w"], normal_commands("dw"))
 
 
 class Progression(unittest.TestCase):
@@ -591,6 +630,24 @@ class PracticePage(unittest.TestCase):
             page.keyboard.press(key)
         page.locator("#ok-%s" % ex["id"]).wait_for(state="visible", timeout=3_000)
         self.assertTrue(self.solved(page, ex), "counted-gg not solved by its own keys")
+        page.context.close()
+
+    def test_no_false_positive_open_below_by_retyping_in_visual(self):
+        """open-below teaches `o`: rewriting the buffer with VGc must not count.
+
+        The tokenizer used to read the first typed letter after a Visual `c`
+        as a motion, so typing "one" made it see the taught `o` command.
+        """
+        ex = next(e for e in EXERCISES if e["id"] == "open-below")
+        page = self.fresh_page()
+        self.open_exercise(page, ex)
+        for key in ["g", "g", "V", "G", "c", "o", "n", "e", "Enter", "t", "w", "o",
+                    "Escape", "g", "g", "0", "j", "l", "l"]:
+            page.keyboard.press(key)
+        page.wait_for_timeout(400)
+        self.assertEqual("2:3", page.locator("#mode-open-below .cursor-pos").inner_text(),
+                         "the cheat must reach the goal state for this test to mean anything")
+        self.assertFalse(self.solved(page, ex), "open-below solved without `o` (false positive)")
         page.context.close()
 
 
