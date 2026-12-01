@@ -24,6 +24,12 @@
   que los reemplazos de archivos durante la línea de comandos se puedan
   detectar sin perder el borrador. El salto de respaldo se probó con
   declaraciones `enum` y `@interface` de Java sin servidor LSP.
+- Se comprobó la restauración de todos los terminales después de abrir y
+  volver a ocultar sólo uno, y el cambio de orientación del mismo proceso.
+  `:RunFile` usa un terminal propio y `:RunClose` cierra su panel.
+- Las búsquedas de la palabra bajo el cursor distinguen mayúsculas. Si
+  guardar cambia las líneas seleccionadas, el agente pide seleccionar
+  de nuevo antes de enviar el fragmento.
 - La barra de navegación descarta el identificador de una petición de
   símbolos cuando termina. Así evita enviar una cancelación redundante.
   El nivel del log de LSP y los avisos del servidor se conservan.

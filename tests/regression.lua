@@ -25,6 +25,56 @@ test("AI copies only the selected characters", function()
     vim.cmd.normal({ args = { vim.keycode("<Esc>") }, bang = true })
     eq("SELECT", require("ai-terminals").get_visual_text())
 end)
+test("agent receives no stale selection when a save hook changes the selected lines", function()
+    local previous_buf = vim.api.nvim_get_current_buf()
+    local path = vim.fn.tempname()
+    vim.fn.writefile({ "original" }, path)
+    vim.cmd.edit(vim.fn.fnameescape(path))
+    local buf = vim.api.nvim_get_current_buf()
+    vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "selected text" })
+    vim.api.nvim_create_autocmd("BufWritePre", {
+        buffer = buf,
+        once = true,
+        callback = function()
+            vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "formatted text" })
+        end,
+    })
+    local executable, exepath, jobstart = vim.fn.executable, vim.fn.exepath, vim.fn.jobstart
+    local input, notify, register = vim.ui.input, vim.notify, vim.fn.getreginfo("a")
+    local launched, warning = false, nil
+    vim.fn.executable = function(cmd)
+        return cmd == "opencode" and 1 or executable(cmd)
+    end
+    vim.fn.exepath = function(cmd)
+        return cmd == "opencode" and "/fixture/opencode" or exepath(cmd)
+    end
+    vim.fn.jobstart = function()
+        launched = true
+        return -1
+    end
+    vim.ui.input = function(_, cb)
+        cb("Review this")
+    end
+    vim.notify = function(msg)
+        warning = msg
+    end
+    vim.fn.setreg("a", "previous prompt")
+    vim.cmd("normal! ggV")
+    local ok, err = pcall(require("ai-terminals").send_visual, "opencode")
+    local retained = vim.fn.getreg("a")
+    vim.fn.executable, vim.fn.exepath, vim.fn.jobstart = executable, exepath, jobstart
+    vim.ui.input, vim.notify = input, notify
+    vim.fn.setreg("a", register)
+    local saved = vim.fn.readfile(path)
+    vim.api.nvim_set_current_buf(previous_buf)
+    vim.api.nvim_buf_delete(buf, { force = true })
+    vim.fn.delete(path)
+    assert(ok, tostring(err))
+    eq({ "formatted text" }, saved)
+    eq(false, launched)
+    eq("previous prompt", retained)
+    assert(warning and warning:find("Select the updated code", 1, true), warning)
+end)
 test("LspStatus scopes clients to the current buffer unless bang is given", function()
     require("lsp-utils")
     local get_clients, notify = vim.lsp.get_clients, vim.notify

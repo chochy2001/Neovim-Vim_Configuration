@@ -203,6 +203,29 @@ return {
         },
         config = function()
             require("code_runner").setup({ mode = "toggleterm", filetype = {} })
+            local runner_term
+            local function run_terminal(command)
+                if
+                    runner_term
+                    and (not runner_term.job_id or vim.fn.jobwait({ runner_term.job_id }, 0)[1] ~= -1)
+                then
+                    runner_term:shutdown()
+                    runner_term = nil
+                end
+                if not runner_term then
+                    runner_term = require("toggleterm.terminal").Terminal:new({
+                        display_name = "Standalone runner",
+                        hidden = true,
+                        close_on_exit = false,
+                    })
+                end
+                if not runner_term:is_open() then
+                    runner_term:open()
+                end
+                if runner_term.job_id and runner_term.job_id > 0 then
+                    runner_term:send(command, true)
+                end
+            end
             -- Our runner already resolves and quotes paths. Dispatch the rendered
             -- command directly so code_runner cannot expand literal $file/$dir in it.
             local function run(opts)
@@ -225,6 +248,7 @@ return {
                 local cmd = require("runner").command(vim.bo.filetype, path)
                 if cmd then
                     local utils = require("code_runner.utils").new(require("code_runner.options").get())
+                    utils.modes.toggleterm = run_terminal
                     utils:runMode(cmd, "standalone", mode)
                 end
             end
@@ -238,12 +262,9 @@ return {
             vim.api.nvim_create_user_command("RunProject", function()
                 vim.cmd.OverseerRun()
             end, { desc = "Choose a project task" })
-            -- code_runner's default RunClose searches its native buffer names;
-            -- toggleterm mode uses terminal 1 instead.
             vim.api.nvim_create_user_command("RunClose", function()
-                local term = require("toggleterm.terminal").get(1)
-                if term and term:is_open() then
-                    term:close()
+                if runner_term and runner_term:is_open() then
+                    runner_term:close()
                 end
                 require("code_runner.utils")
                     .new(require("code_runner.options").get())

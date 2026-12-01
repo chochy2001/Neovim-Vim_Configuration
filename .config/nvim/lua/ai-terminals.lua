@@ -188,6 +188,8 @@ local function context(selection, first, last)
         root = root,
         where = where,
         selection = selection,
+        first = first,
+        last = last,
     }
 end
 
@@ -298,9 +300,6 @@ local function prepare(name, source)
         if not instruction or instruction == "" then
             return
         end
-        local prompt = M.build_prompt(instruction, source.selection, source.where, source.file)
-        -- Register a also works over SSH without a clipboard provider.
-        vim.fn.setreg("a", prompt)
         local a = available(name)
         if not a then
             return
@@ -318,6 +317,10 @@ local function prepare(name, source)
             )
             return
         end
+        local function selected_lines()
+            return vim.api.nvim_buf_get_lines(source.buf, source.first - 1, source.last, false)
+        end
+        local before = source.selection and selected_lines()
         local saved, err = pcall(vim.api.nvim_buf_call, source.buf, function()
             if source.where then
                 vim.cmd("silent update")
@@ -327,6 +330,19 @@ local function prepare(name, source)
             vim.notify("Could not save the source buffer: " .. tostring(err), vim.log.levels.WARN)
             return
         end
+        if
+            before
+            and (not vim.api.nvim_buf_is_loaded(source.buf) or not vim.deep_equal(before, selected_lines()))
+        then
+            vim.notify(
+                "Saving changed the source buffer. Select the updated code before sending.",
+                vim.log.levels.WARN
+            )
+            return
+        end
+        local prompt = M.build_prompt(instruction, source.selection, source.where, source.file)
+        -- Register a also works over SSH without a clipboard provider.
+        vim.fn.setreg("a", prompt)
         if can_start(a) then
             start_task(a, prompt, source.root, source.file)
             return

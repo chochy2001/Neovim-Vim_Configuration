@@ -102,6 +102,7 @@ return {
                     cwd = root or vim.fs.root(cwd, ".git") or cwd,
                     search = word,
                     word_match = "-w",
+                    additional_args = { "--case-sensitive" },
                     prompt_title = "Project matches for " .. word,
                 })
             end, { desc = "Search the Git project for the whole word under the cursor" })

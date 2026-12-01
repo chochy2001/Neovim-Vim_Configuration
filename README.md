@@ -153,7 +153,7 @@ instala `swagger-ui-watcher` explícitamente.
 
 Leader = **Espacio**. `<leader>ff` significa Espacio, f, f. Espacio dos veces limpia
 la búsqueda. `<leader>f`, `b`, `r`, `gs`, `gc` también son prefijos y esperan
-`timeoutlen=300`. Eso no equivale a dos acciones con la misma combinación.
+`timeoutlen=500`. Eso no equivale a dos acciones con la misma combinación.
 
 1. `nvim archivo` abre un archivo; `nvim` abre el dashboard.
 2. `<leader>ff` busca archivos, `fg` texto, `pv` abre el árbol.
@@ -196,7 +196,7 @@ vigentes.
   `Ctrl-w h/j/k/l` desde el modo Normal.
 - `<leader>a` muestra los atajos de IA. `Ctrl-d` y `Ctrl-u` desplazan
   el menú. `<leader>fk` busca atajos por nombre.
-- `<leader>fw` busca la palabra bajo el cursor desde la raíz Git.
+- `<leader>fw` busca la palabra bajo el cursor desde la raíz Git y distingue mayúsculas.
   `<leader>xs` muestra los LSP del archivo activo y cuáles admiten `gd`.
   `:LspStatus!` muestra todos los clientes de la sesión.
 - `Ctrl-q` cierra el archivo actual sin descartar cambios sin guardar.

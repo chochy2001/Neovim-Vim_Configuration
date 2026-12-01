@@ -196,6 +196,7 @@ function M.definition()
             cwd = cwd,
             search = word,
             word_match = "-w",
+            additional_args = { "--case-sensitive" },
             prompt_title = "Text matches for " .. word,
         })
     end
