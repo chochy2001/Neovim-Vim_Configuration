@@ -115,12 +115,16 @@ return {
             vim.keymap.set("n", "<leader>fk", builtin.keymaps, { desc = "Find Keymaps" })
 
             -- Project/Symbol search - synced with .ideavimrc
-            vim.keymap.set(
-                "n",
-                "<leader>ps",
-                builtin.lsp_dynamic_workspace_symbols,
-                { desc = "Find Project Symbols" }
-            )
+            vim.keymap.set("n", "<leader>ps", function()
+                if #vim.lsp.get_clients({ bufnr = 0, method = "workspace/symbol" }) == 0 then
+                    vim.notify(
+                        "No LSP workspace symbols in this buffer. Use <leader>fg for text search.",
+                        vim.log.levels.INFO
+                    )
+                    return
+                end
+                builtin.lsp_dynamic_workspace_symbols()
+            end, { desc = "Find Project Symbols" })
 
             -- REMOVED: <leader><leader> conflicts with clear search highlight from .ideavimrc
             -- REMOVED: <leader>fd unnecessary duplicate

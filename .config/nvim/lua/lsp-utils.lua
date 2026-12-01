@@ -115,7 +115,7 @@ local function jvm_definition(buf, root, word, row, unchanged, search)
         "(?:public|internal|private|protected|open|abstract|sealed|data|enum|annotation|value|expect|actual|final|static|fun)"
     local decl = "^\\s*(?:"
         .. modifiers
-        .. "\\s+)*(?:class|object|interface|typealias|record)\\s+"
+        .. "\\s+)*(?:class|object|interface|typealias|record|enum|@interface)\\s+"
         .. word
         .. "\\b"
     local args = { "rg", "--json", "-g", "*.kt", "-g", "*.java", "--", decl, "." }

@@ -74,12 +74,9 @@ local function changed(buf)
     vim.cmd("checktime " .. buf)
 end
 
-function M.watch(buf)
+local function watch(buf)
     stop(buf)
     local path = vim.api.nvim_buf_get_name(buf)
-    if not vim.bo[buf].modified then
-        vim.b[buf].disk_mtime = disk_mtime(buf)
-    end
     if not watchable(buf, path) or vim.tbl_count(watchers) >= MAX_WATCHERS then
         return
     end
@@ -88,20 +85,24 @@ function M.watch(buf)
         return
     end
     local base = vim.fs.basename(path)
+    local renamed
     local ok = handle:start(path, {}, function(err, name, events)
         -- On Windows the watch covers the whole folder: ignore other files.
         if err or (name and name ~= "" and vim.fs.basename(name) ~= base) then
             return
         end
+        renamed = renamed or events.rename
         timer:stop()
         timer:start(DEBOUNCE_MS, 0, function()
             vim.schedule(function()
                 if watchers[buf] and watchers[buf].handle == handle then
+                    local rearm = renamed
+                    renamed = nil
                     changed(buf)
                     -- Agents often write a temp file and rename it over the
                     -- original: the watched inode is gone, so watch the path again.
-                    if events.rename and vim.api.nvim_buf_is_valid(buf) then
-                        M.watch(buf)
+                    if rearm and watchers[buf] and watchers[buf].handle == handle then
+                        watch(buf)
                     end
                 end
             end)
@@ -153,19 +154,16 @@ function M.setup()
     vim.api.nvim_create_autocmd({ "BufNewFile", "BufReadPost", "BufWritePost", "BufFilePost" }, {
         group = group,
         callback = function(args)
-            M.watch(args.buf)
+            if not vim.bo[args.buf].modified then
+                vim.b[args.buf].disk_mtime = disk_mtime(args.buf)
+            end
+            watch(args.buf)
         end,
     })
     vim.api.nvim_create_autocmd({ "BufUnload", "BufWipeout" }, {
         group = group,
         callback = function(args)
             stop(args.buf)
-        end,
-    })
-    vim.api.nvim_create_autocmd("FileChangedShellPost", {
-        group = group,
-        callback = function(args)
-            vim.notify("Reloaded from disk: " .. vim.fn.fnamemodify(args.file, ":~:."), vim.log.levels.INFO)
         end,
     })
 end

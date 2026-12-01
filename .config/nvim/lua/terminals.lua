@@ -27,7 +27,6 @@ end
 -- hidden. Plain :terminal windows instead of toggleterm: toggleterm puts every
 -- new terminal next to the ones already open, so "bottom" could land on the right.
 local splits = {} -- n -> { buf = bufnr, direction = "vertical" | "horizontal" }
-local hidden = {} -- numbers hidden by toggle_all, to bring back
 
 local function running_job(buf)
     if not (buf and vim.api.nvim_buf_is_valid(buf) and vim.bo[buf].buftype == "terminal") then
@@ -97,19 +96,19 @@ function M.toggle_all()
         end
     end
     if #visible > 0 then
-        hidden = visible
+        vim.t.hidden_split_terminals = visible
         for _, n in ipairs(visible) do
             hide(vim.fn.bufwinid(splits[n].buf))
         end
         return
     end
     -- Bring them back like tmux panes: the cursor stays where it was.
-    for _, n in ipairs(hidden) do
+    for _, n in ipairs(vim.t.hidden_split_terminals or {}) do
         if splits[n] and running_job(splits[n].buf) then
             show(n, true)
         end
     end
-    hidden = {}
+    vim.t.hidden_split_terminals = nil
 end
 
 local function select_running(prompt, on_choice)

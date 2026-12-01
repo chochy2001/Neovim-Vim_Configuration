@@ -242,6 +242,61 @@ test("unsaved buffers warn only after a file actually appears on disk", function
     vim.fn.delete(path)
     assert(ok, tostring(err))
 end)
+test("watcher rearming during command-line mode preserves the disk baseline", function()
+    require("external-changes").setup()
+    local path = vim.fn.tempname()
+    vim.fn.writefile({ "original" }, path)
+    local original_buf = vim.api.nvim_get_current_buf()
+    local mode, new_event, notify = vim.fn.mode, vim.uv.new_fs_event, vim.notify
+    local starts, warnings, watching = 0, 0, nil
+    vim.uv.new_fs_event = function()
+        return {
+            start = function(_, _, _, cb)
+                starts = starts + 1
+                watching = cb
+                return 0
+            end,
+            is_closing = function()
+                return false
+            end,
+            stop = function() end,
+            close = function() end,
+        }
+    end
+    vim.notify = function(msg)
+        if msg:find("Changed on disk", 1, true) then
+            warnings = warnings + 1
+        end
+    end
+    local buf
+    local ok, err = pcall(function()
+        vim.cmd.edit(vim.fn.fnameescape(path))
+        buf = vim.api.nvim_get_current_buf()
+        local before = vim.b[buf].disk_mtime
+        vim.fn.mode = function()
+            return "c"
+        end
+        vim.fn.writefile({ "replacement written elsewhere" }, path)
+        watching(nil, nil, { rename = true })
+        watching(nil, nil, { change = true })
+        assert(vim.wait(2000, function()
+            return starts == 2
+        end), "rename was lost during debounce")
+        eq(before, vim.b[buf].disk_mtime)
+        vim.fn.mode = mode
+        vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "unsaved edit" })
+        vim.api.nvim_exec_autocmds("CursorHold", { group = "external_changes", buffer = buf })
+        eq(1, warnings)
+        eq({ "unsaved edit" }, vim.api.nvim_buf_get_lines(buf, 0, -1, false))
+    end)
+    vim.fn.mode, vim.uv.new_fs_event, vim.notify = mode, new_event, notify
+    vim.api.nvim_set_current_buf(original_buf)
+    if buf then
+        vim.api.nvim_buf_delete(buf, { force = true })
+    end
+    vim.fn.delete(path)
+    assert(ok, tostring(err))
+end)
 test("buffers changed on disk by an agent are reloaded", function()
     require("vim-options")
     for _, event in ipairs({ "FocusGained", "TermLeave", "BufEnter" }) do

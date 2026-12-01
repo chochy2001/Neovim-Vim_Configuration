@@ -20,6 +20,10 @@
   vez. Las pruebas de terminal usan procesos reales y comprueban la selección
   de trabajos ocultos, el cierre de un trabajo durante la selección y la
   recuperación del panel cuando era la única ventana abierta.
+- También se comprobó que cada pestaña recupere sus propios terminales y
+  que los reemplazos de archivos durante la línea de comandos se puedan
+  detectar sin perder el borrador. El salto de respaldo se probó con
+  declaraciones `enum` y `@interface` de Java sin servidor LSP.
 - La barra de navegación descarta el identificador de una petición de
   símbolos cuando termina. Así evita enviar una cancelación redundante.
   El nivel del log de LSP y los avisos del servidor se conservan.
