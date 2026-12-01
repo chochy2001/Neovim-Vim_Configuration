@@ -324,17 +324,12 @@ end)
 
 test("terminal keys open tmux-style splits and hide them all", function()
     vim.cmd("silent! only")
-    -- A process that only ends when killed: the CI runners have no real
-    -- console, and their shells sometimes exit on their own there.
+    -- A shell may exit as soon as a headless ConPTY closes stdin. Use a
+    -- process with an independent timer so hiding and quitting are distinct.
     local shell = vim.o.shell
-    local exe = vim.v.progpath
-    if vim.fn.has("win32") == 1 then
-        -- Killing another nvim under ConPTY can print SIGHUP during the
-        -- suite's shutdown. Use a persistent Windows shell for this fixture.
-        vim.o.shell = "cmd.exe /d /q /k"
-    else
-        vim.o.shell = (exe:find(" ") and ('"' .. exe .. '"') or exe) .. " --clean"
-    end
+    local node = vim.fn.exepath("node")
+    assert(node ~= "", "the terminal fixture requires Node")
+    vim.o.shell = '"' .. node .. '" -e "setTimeout(function(){},60000)"'
     local function press(keys)
         if vim.bo.buftype == "terminal" then
             vim.cmd.stopinsert()
