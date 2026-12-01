@@ -528,11 +528,20 @@ test("terminal keys open, hide, restore and stop live split jobs", function()
     end
     local restored = vim.fn.bufwinid(first) ~= -1 and vim.api.nvim_get_current_win() == editor
     print("Terminal fixture: restored sole window")
-    vim.cmd("silent! only")
-    print("Terminal fixture: detached restored split")
+    local exit_status
+    vim.api.nvim_create_autocmd("TermClose", {
+        buffer = first,
+        once = true,
+        callback = function()
+            exit_status = vim.v.event.status
+        end,
+    })
     vim.fn.writefile({}, release)
-    local released = vim.fn.jobwait({ job }, 5000)[1] == 0
+    local released = vim.wait(5000, function()
+        return exit_status ~= nil
+    end) and exit_status == 0
     print("Terminal fixture: released first job")
+    vim.cmd("silent! only")
     for _, buf in ipairs({ first, second }) do
         if vim.api.nvim_buf_is_valid(buf) then
             local terminal_job = vim.b[buf].terminal_job_id
