@@ -1,7 +1,7 @@
 {
   "version": "0.1.0",
   "neovim_version": "0.12.6",
-  "built_at": "2026-12-01T18:14:09Z",
+  "built_at": "2026-12-01T18:39:00Z",
   "lessons": [
     {
       "id": "lesson-1",
@@ -1872,8 +1872,8 @@
         },
         {
           "key": "]c / [c",
-          "mode": "Normal",
-          "desc": "Next/previous class start"
+          "mode": "Normal/Visual/Operator",
+          "desc": "Next/previous class start, or next/previous change in a diff window"
         },
         {
           "key": "]a / [a",
@@ -2073,12 +2073,12 @@
         {
           "key": "<leader>gbr",
           "mode": "Normal",
-          "desc": "Git browse/branches"
+          "desc": "Open the remote source link (Git Browse)"
         },
         {
           "key": "<leader>gbc",
           "mode": "Normal",
-          "desc": "Branch compare (HEAD~1)"
+          "desc": "Compare local changes against HEAD~1"
         },
         {
           "key": "<leader>gh",
@@ -2213,7 +2213,7 @@
         {
           "key": "gd",
           "mode": "Normal",
-          "desc": "Go to definition (configured on LspAttach)"
+          "desc": "Go to definition, with a fallback when the LSP has no result"
         },
         {
           "key": "gi",
@@ -2378,7 +2378,7 @@
         {
           "key": "<leader>ta",
           "mode": "Normal",
-          "desc": "Show / hide all terminals"
+          "desc": "Show / hide numbered split terminals"
         },
         {
           "key": "<leader>tl",
@@ -2408,7 +2408,7 @@
         {
           "key": "<leader>tF",
           "mode": "Normal",
-          "desc": "Flutter terminal"
+          "desc": "Open a terminal with Flutter CLI help"
         },
         {
           "key": "<leader>tm",

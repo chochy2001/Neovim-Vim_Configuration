@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 from urllib.parse import unquote
 from pypdf import PdfReader
+from build_shortcuts_pdf import check_pdf
 
 ROOT = Path(__file__).resolve().parents[1]
 paths = [
@@ -33,3 +34,4 @@ for word in ("configuración", "Evaluación práctica", "Fuentes y mantenimiento
     assert word in text, f"PDF text missing/corrupted: {word}"
 assert "\ufffd" not in text, "PDF contains replacement characters"
 print(f"PASS local links and current PDF ({len(reader.pages)} pages)")
+check_pdf()

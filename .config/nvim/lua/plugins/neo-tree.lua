@@ -74,7 +74,7 @@ return {
                     ["l"] = "open",
                     ["<esc>"] = "cancel",
                     -- IntelliJ-like navigation
-                    ["<leader>fe"] = "focus_preview", -- Focus back to editor
+                    ["<leader>fe"] = "focus_preview",
                     ["o"] = "open",
                     ["P"] = { "toggle_preview", config = { use_float = true } },
                     ["S"] = "open_split",

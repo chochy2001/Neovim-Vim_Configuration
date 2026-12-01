@@ -2,6 +2,12 @@
 
 ## Configuración actual
 
+La [guía de atajos en letra grande](../ATAJOS.pdf) se regenera con
+`python scripts/build_shortcuts_pdf.py`. `python scripts/check_docs.py`
+comprueba que el PDF coincide con su fuente, que conserva todas las teclas
+de `WORKFLOW.md` y que el índice enumera los plugins del lockfile. Pages
+sirve el PDF del repositorio y verifica su SHA-256 después de publicar.
+
 - La instalación limpia verifica la revisión de cada plugin configurado y falla
   ante errores de Neovim, señales y resúmenes ausentes, incluso con código de
   salida cero. La [matriz validate](https://github.com/chochy2001/Neovim-Vim_Configuration/actions/runs/46560843634)

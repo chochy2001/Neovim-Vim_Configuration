@@ -12,6 +12,9 @@ on:
       - "tests/test_pages_teaser.py"
       - "scripts/build_practice.py"
       - "scripts/build_pages_site.py"
+      - "scripts/build_shortcuts_pdf.py"
+      - "docs/ATAJOS.md"
+      - "ATAJOS.pdf"
       - "WORKFLOW.md"
       - "scripts/export_katas.dart"
       - "trainer/lib/data/content.dart"
@@ -26,6 +29,9 @@ on:
       - "tests/test_pages_teaser.py"
       - "scripts/build_practice.py"
       - "scripts/build_pages_site.py"
+      - "scripts/build_shortcuts_pdf.py"
+      - "docs/ATAJOS.md"
+      - "ATAJOS.pdf"
       - "WORKFLOW.md"
       - "scripts/export_katas.dart"
       - "trainer/lib/data/content.dart"
@@ -43,6 +49,8 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
+    outputs:
+      pdf_sha256: ${{ steps.stamp.outputs.pdf_sha256 }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -100,8 +108,11 @@ jobs:
         run: python -m unittest tests/test_pages_teaser.py -v
         timeout-minutes: 5
       - name: Stamp verified Pages site
+        id: stamp
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        run: printf '%s\n' "$GITHUB_SHA" > _site/revision.txt
+        run: |
+          printf '%s\n' "$GITHUB_SHA" > _site/revision.txt
+          printf 'pdf_sha256=%s\n' "$(sha256sum _site/ATAJOS.pdf | cut -d ' ' -f 1)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
@@ -127,14 +138,19 @@ jobs:
       - name: Verify the public revision
         env:
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          PDF_SHA256: ${{ needs.verify.outputs.pdf_sha256 }}
         run: |
           for attempt in {1..12}; do
             revision=$(curl --fail --silent --max-time 10 --location "${PAGE_URL%/}/revision.txt?sha=$GITHUB_SHA" || true)
             if [[ "$revision" == "$GITHUB_SHA" ]]; then
-              echo "Verified public Pages revision $revision"
-              exit 0
+              if curl --fail --silent --max-time 10 --location \
+                  "${PAGE_URL%/}/ATAJOS.pdf?sha=$GITHUB_SHA" --output "$RUNNER_TEMP/ATAJOS.pdf" &&
+                  printf '%s  %s\n' "$PDF_SHA256" "$RUNNER_TEMP/ATAJOS.pdf" | sha256sum --check --status; then
+                echo "Verified public Pages revision and shortcut PDF for $revision"
+                exit 0
+              fi
             fi
             sleep 5
           done
-          echo "::error::Published revision did not match $GITHUB_SHA"
+          echo "::error::Published revision or shortcut PDF did not match $GITHUB_SHA"
           exit 1

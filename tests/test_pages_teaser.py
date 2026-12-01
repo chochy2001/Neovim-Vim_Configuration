@@ -119,6 +119,14 @@ def tearDownModule():
 # (a-b-d) exercises.json
 # ---------------------------------------------------------------------------
 
+class TestShortcutPdf(unittest.TestCase):
+    def test_pages_contains_the_versioned_pdf_and_its_download_link(self):
+        self.assertEqual(
+            (REPO / "ATAJOS.pdf").read_bytes(), (_site / "ATAJOS.pdf").read_bytes()
+        )
+        self.assertIn('href="ATAJOS.pdf" download', (_site / "index.html").read_text(encoding="utf-8"))
+
+
 class TestExercisesTrimming(unittest.TestCase):
     def _ex(self) -> dict:
         return json.loads((_site / "exercises.json").read_text(encoding="utf-8"))

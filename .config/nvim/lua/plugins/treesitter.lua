@@ -128,11 +128,18 @@ return {
                     ts_move.goto_previous_start("@function.outer", "textobjects")
                 end, { desc = "Previous function" })
                 map({ "n", "x", "o" }, "]c", function()
-                    ts_move.goto_next_start("@class.outer", "textobjects")
-                end, { desc = "Next class" })
+                    -- Preserve Vim's native diff motion, including counts and operators.
+                    if vim.wo.diff then
+                        return "]c"
+                    end
+                    return "<cmd>lua require('nvim-treesitter-textobjects.move').goto_next_start('@class.outer', 'textobjects')<cr>"
+                end, { expr = true, desc = "Next class or diff change" })
                 map({ "n", "x", "o" }, "[c", function()
-                    ts_move.goto_previous_start("@class.outer", "textobjects")
-                end, { desc = "Previous class" })
+                    if vim.wo.diff then
+                        return "[c"
+                    end
+                    return "<cmd>lua require('nvim-treesitter-textobjects.move').goto_previous_start('@class.outer', 'textobjects')<cr>"
+                end, { expr = true, desc = "Previous class or diff change" })
                 map({ "n", "x", "o" }, "]a", function()
                     ts_move.goto_next_start("@parameter.inner", "textobjects")
                 end, { desc = "Next argument" })

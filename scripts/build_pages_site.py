@@ -110,6 +110,7 @@ def build(out_dir: Path) -> None:
                 shutil.copytree(item, dst, dirs_exist_ok=True)
         else:
             shutil.copy2(item, dst)
+    shutil.copy2(REPO / "ATAJOS.pdf", out_dir / "ATAJOS.pdf")
 
     # 2. Override exercises.json with the trimmed version.
     trimmed_ex = _trim_exercises(REPO / "practice" / "exercises.json")

@@ -67,7 +67,6 @@ return {
                 { "<leader>q", group = "Session" },
                 { "<leader>o", group = "Overseer/Oil" },
                 { "<leader>s", group = "Split/Swap" },
-                { "<leader>l", group = "LSP" },
                 { "<leader>te", group = "Test" },
             })
         end,

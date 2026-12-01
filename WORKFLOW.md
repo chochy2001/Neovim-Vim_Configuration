@@ -45,7 +45,7 @@ Leader prefixes and the chords listed in `.ideavimrc` match Neovim where Intelli
 | `ai` / `ii` | Visual/Operator | Around/inside conditional |
 | `al` / `il` | Visual/Operator | Around/inside loop |
 | `]f` / `[f` | Normal | Next/previous function start |
-| `]c` / `[c` | Normal | Next/previous class start |
+| `]c` / `[c` | Normal/Visual/Operator | Next/previous class start, or next/previous change in a diff window |
 | `]a` / `[a` | Normal | Next/previous argument |
 | `]F` / `[F` | Normal | Next/previous function end |
 | `<leader>sa` | Normal | Swap argument with next |
@@ -115,8 +115,8 @@ Leader prefixes and the chords listed in `.ideavimrc` match Neovim where Intelli
 | `<leader>gb` | Normal | Git blame |
 | `<leader>gbl` | Normal | Git blame of the current line (popup) |
 | `<leader>gbt` | Normal | Toggle inline blame |
-| `<leader>gbr` | Normal | Git browse/branches |
-| `<leader>gbc` | Normal | Branch compare (HEAD~1) |
+| `<leader>gbr` | Normal | Open the remote source link (Git Browse) |
+| `<leader>gbc` | Normal | Compare local changes against HEAD~1 |
 | `<leader>gh` | Normal | Git log (oneline) |
 | `<leader>ghd` | Normal | Git log (graph, all branches) |
 
@@ -163,7 +163,7 @@ Leader prefixes and the chords listed in `.ideavimrc` match Neovim where Intelli
 
 | Key | Mode | Action |
 |-----|------|--------|
-| `gd` | Normal | Go to definition (configured on LspAttach) |
+| `gd` | Normal | Go to definition, with a fallback when the LSP has no result |
 | `gi` | Normal | Go to implementation (configured on LspAttach) |
 | `go` | Normal | Go to type definition |
 | `gs` | Normal | Signature help / parameter info |
@@ -220,13 +220,13 @@ Leader prefixes and the chords listed in `.ideavimrc` match Neovim where Intelli
 | `<leader>tt` | Normal | Float terminal (main) |
 | `<leader>tv` | Normal | Terminal split on the right (`2<leader>tv` = terminal 2) |
 | `<leader>th` | Normal | Terminal split at the bottom (`3<leader>th` = terminal 3) |
-| `<leader>ta` | Normal | Show / hide all terminals |
+| `<leader>ta` | Normal | Show / hide numbered split terminals |
 | `<leader>tl` | Normal | Pick a terminal from a list |
 | `<leader>tg` | Normal | LazyGit terminal |
 | `<leader>tn` | Normal | Node REPL |
 | `<leader>tp` | Normal | Python REPL |
 | `<leader>tu` | Normal | System monitor (htop/tasklist) |
-| `<leader>tF` | Normal | Flutter terminal |
+| `<leader>tF` | Normal | Open a terminal with Flutter CLI help |
 | `<leader>tm` | Normal | Markdown: rendered (headings, tables, code) / raw |
 | `jj` | Terminal | Exit terminal mode |
 | `<C-[><C-[>` | Terminal | Exit terminal mode (alternative) |
@@ -476,7 +476,8 @@ These only work on the CAPDESIS dashboard (`nvim` with no file):
 | `:LspRestartDart` | Restart Dart LSP |
 | `:LspStatus` | List LSP clients for the current buffer and their definition support |
 | `:LspStatus!` | List all LSP clients in this session |
-| `:ProjectGrepWord` | Search the Git project for the whole word under the cursor |
+| `:ProjectGrepWord` | Search the repository for the whole word under the cursor |
+| `:DocumentSymbols` | Find symbols in the current file using the LSP |
 | `:CheckFormatters` | List available formatters |
 | `:CopilotChat` | Open AI chat |
 | `:GrugFar` | Advanced find/replace |
