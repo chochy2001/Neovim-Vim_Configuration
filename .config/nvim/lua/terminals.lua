@@ -23,45 +23,29 @@ function M.toggle(name)
         })
     cache[name]:toggle()
 end
-function M.stop()
-    local job = vim.b.terminal_job_id
-    if job and vim.fn.jobwait({ job }, 0)[1] == -1 then
-        vim.fn.jobstop(job)
-        return
-    end
-    local running = {}
-    for _, term in pairs(require("toggleterm.terminal").get_all(true)) do
-        if term.job_id and vim.fn.jobwait({ term.job_id }, 0)[1] == -1 then
-            table.insert(running, term)
-        end
-    end
-    if #running == 0 then
-        vim.notify("No running terminal job", vim.log.levels.INFO)
-        return
-    end
-    vim.ui.select(running, {
-        prompt = "Stop terminal:",
-        format_item = function(term)
-            return term.display_name or term.cmd or ("Terminal " .. term.id)
-        end,
-    }, function(term)
-        if term then
-            vim.fn.jobstop(term.job_id)
-        end
-    end)
-end
 -- tmux-style split terminals. Number n is one shell that keeps running while
 -- hidden. Plain :terminal windows instead of toggleterm: toggleterm puts every
 -- new terminal next to the ones already open, so "bottom" could land on the right.
 local splits = {} -- n -> { buf = bufnr, direction = "vertical" | "horizontal" }
 local hidden = {} -- numbers hidden by toggle_all, to bring back
 
-local function alive(buf)
-    if not (buf and vim.api.nvim_buf_is_valid(buf)) then
-        return false
+local function running_job(buf)
+    if not (buf and vim.api.nvim_buf_is_valid(buf) and vim.bo[buf].buftype == "terminal") then
+        return
     end
     local job = vim.b[buf].terminal_job_id
-    return job ~= nil and vim.fn.jobwait({ job }, 0)[1] == -1
+    if job and vim.fn.jobwait({ job }, 0)[1] == -1 then
+        return job
+    end
+end
+
+local function hide(win)
+    if vim.fn.winlayout()[1] == "leaf" then
+        -- Keep an editor window when the terminal is the last split.
+        vim.api.nvim_win_set_buf(win, vim.api.nvim_create_buf(true, false))
+        return
+    end
+    vim.api.nvim_win_hide(win)
 end
 
 local function show(n, keep_focus)
@@ -74,12 +58,13 @@ local function show(n, keep_focus)
     else
         vim.cmd("resize " .. math.floor(vim.o.lines * 0.3))
     end
-    if alive(term.buf) then
+    if running_job(term.buf) then
         vim.api.nvim_win_set_buf(0, term.buf)
     else
         vim.cmd.terminal()
         term.buf = vim.api.nvim_get_current_buf()
         vim.bo[term.buf].buflisted = false
+        vim.bo[term.buf].bufhidden = "hide"
         vim.b[term.buf].split_terminal = n
     end
     if keep_focus then
@@ -97,7 +82,7 @@ function M.split(direction, n)
     local term = splits[n]
     -- Visible (even if its shell already exited): the key hides it.
     if term and term.buf and vim.api.nvim_buf_is_valid(term.buf) and vim.fn.bufwinid(term.buf) ~= -1 then
-        vim.api.nvim_win_close(vim.fn.bufwinid(term.buf), false)
+        hide(vim.fn.bufwinid(term.buf))
         return
     end
     splits[n] = { buf = term and term.buf, direction = direction }
@@ -115,24 +100,23 @@ function M.toggle_all()
     if #visible > 0 then
         hidden = visible
         for _, n in ipairs(visible) do
-            vim.api.nvim_win_close(vim.fn.bufwinid(splits[n].buf), false)
+            hide(vim.fn.bufwinid(splits[n].buf))
         end
         return
     end
     -- Bring them back like tmux panes: the cursor stays where it was.
     for _, n in ipairs(hidden) do
-        if splits[n] and alive(splits[n].buf) then
+        if splits[n] and running_job(splits[n].buf) then
             show(n, true)
         end
     end
     hidden = {}
 end
 
---- Pick any running terminal (split or toggleterm) and jump to it.
-function M.pick()
+local function select_running(prompt, on_choice)
     local items = {}
     for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-        if vim.bo[buf].buftype == "terminal" and alive(buf) then
+        if running_job(buf) then
             table.insert(items, buf)
         end
     end
@@ -141,18 +125,39 @@ function M.pick()
         return
     end
     vim.ui.select(items, {
-        prompt = "Terminal:",
+        prompt = prompt,
         format_item = function(buf)
             local n = vim.b[buf].split_terminal
             return (n and ("Terminal " .. n .. ": ") or "") .. vim.api.nvim_buf_get_name(buf)
         end,
     }, function(buf)
-        if not buf then
-            return
+        if buf then
+            local job = running_job(buf)
+            if job then
+                on_choice(buf, job)
+            end
         end
+    end)
+end
+
+function M.stop()
+    local job = running_job(vim.api.nvim_get_current_buf())
+    if job then
+        vim.fn.jobstop(job)
+        return
+    end
+    select_running("Stop terminal:", function(_, chosen_job)
+        vim.fn.jobstop(chosen_job)
+    end)
+end
+
+--- Pick any running terminal and jump to it.
+function M.pick()
+    select_running("Terminal:", function(buf)
         local win = vim.fn.bufwinid(buf)
-        if win ~= -1 then
-            vim.api.nvim_set_current_win(win)
+        local visible = win ~= -1 and win or vim.fn.win_findbuf(buf)[1]
+        if visible then
+            vim.api.nvim_set_current_win(visible)
         else
             vim.cmd("botright vsplit")
             vim.api.nvim_win_set_buf(0, buf)

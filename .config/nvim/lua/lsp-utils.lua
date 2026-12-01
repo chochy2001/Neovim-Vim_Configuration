@@ -133,8 +133,12 @@ local function jvm_definition(buf, root, word, row, unchanged, search)
     )
 end
 
+local latest_definition = 0
+
 -- Keep definition navigation usable while a server restarts or indexes.
 function M.definition()
+    latest_definition = latest_definition + 1
+    local request = latest_definition
     local api = vim.api
     local buf, win = api.nvim_get_current_buf(), api.nvim_get_current_win()
     local cursor = api.nvim_win_get_cursor(win)
@@ -143,7 +147,8 @@ function M.definition()
     local method = "textDocument/definition"
     local cwd = vim.fs.root(buf, ".git") or vim.fn.getcwd()
     local function unchanged()
-        return api.nvim_get_current_win() == win
+        return latest_definition == request
+            and api.nvim_get_current_win() == win
             and api.nvim_get_current_buf() == buf
             and api.nvim_buf_get_changedtick(buf) == changedtick
             and vim.deep_equal(api.nvim_win_get_cursor(win), cursor)

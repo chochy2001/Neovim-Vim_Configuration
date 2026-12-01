@@ -60,6 +60,50 @@ test("long Telescope paths show the full basename and distinguish source sets", 
     end
     assert(results.main ~= results.test, "same-name files collapsed into the same result")
 end)
+test("gd ignores a superseded definition response at the same cursor position", function()
+    local buf = vim.api.nvim_create_buf(false, true)
+    vim.api.nvim_buf_set_name(buf, vim.fn.tempname())
+    vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "symbol", "old definition", "new definition" })
+    local uri = vim.uri_from_bufnr(buf)
+    local callbacks, jumps = {}, {}
+    local client = { offset_encoding = "utf-8" }
+    local get_clients = vim.lsp.get_clients
+    local get_client_by_id = vim.lsp.get_client_by_id
+    local request_all = vim.lsp.buf_request_all
+    local show_document = vim.lsp.util.show_document
+    vim.lsp.get_clients = function(filter)
+        if filter and filter.bufnr == buf and filter.method == "textDocument/definition" then
+            return { client }
+        end
+        return get_clients(filter)
+    end
+    vim.lsp.get_client_by_id = function(id)
+        return id == 1 and client or get_client_by_id(id)
+    end
+    vim.lsp.buf_request_all = function(_, _, _, callback)
+        callbacks[#callbacks + 1] = callback
+    end
+    vim.lsp.util.show_document = function(location)
+        jumps[#jumps + 1] = location.range.start.line
+    end
+    local ok, err = pcall(vim.api.nvim_buf_call, buf, function()
+        local definition = vim.fn.maparg("gd", "n", false, true).callback
+        definition()
+        definition()
+        eq(2, #callbacks)
+        for index, callback in ipairs(callbacks) do
+            local pos = { line = index, character = 0 }
+            callback({ [1] = { result = { uri = uri, range = { start = pos, ["end"] = pos } } } })
+        end
+    end)
+    vim.lsp.get_clients = get_clients
+    vim.lsp.get_client_by_id = get_client_by_id
+    vim.lsp.buf_request_all = request_all
+    vim.lsp.util.show_document = show_document
+    vim.api.nvim_buf_delete(buf, { force = true })
+    assert(ok, tostring(err))
+    eq({ 2 }, jumps)
+end)
 test("Overseer templates resolve", function()
     local completed = false
     require("overseer.template").list({ dir = vim.fn.getcwd() }, function(templates, report)
@@ -342,7 +386,7 @@ test("RunFile preserves literal template words in paths", function()
     vim.fn.delete(dir, "d")
 end)
 
-test("terminal keys open tmux-style splits and hide them all", function()
+test("terminal keys open, hide, restore and stop live split jobs", function()
     vim.cmd("silent! only")
     -- A shell may exit as soon as a headless ConPTY closes stdin. Use a
     -- process with an independent timer so hiding and quitting are distinct.
@@ -414,6 +458,41 @@ test("terminal keys open tmux-style splits and hide them all", function()
             return job and vim.fn.jobwait({ job }, 0)[1]
         end, left),
     }))
+    local second = vim.api.nvim_win_get_buf(left[1])
+    local second_job = vim.b[second].terminal_job_id
+    local terminals = require("terminals")
+    local select = vim.ui.select
+    local pick_second
+    vim.ui.select = function(_, _, choose)
+        pick_second = function()
+            choose(second)
+        end
+    end
+    press(" tl")
+    local listed
+    vim.ui.select = function(items, _, choose)
+        listed = vim.tbl_contains(items, first) and vim.tbl_contains(items, second)
+        choose(second)
+    end
+    press(" rs")
+    local status = vim.fn.jobwait({ second_job }, 3000)[1]
+    local stopped = status >= 0 or status == -3
+    vim.ui.select = select
+    if vim.api.nvim_buf_is_valid(second) then
+        vim.api.nvim_buf_delete(second, { force = true })
+    end
+    local stale_ok, stale_error = pcall(pick_second)
+
+    -- A terminal can become the only window after closing the editor split.
+    vim.cmd.only()
+    local editor = vim.api.nvim_get_current_win()
+    vim.api.nvim_win_set_buf(editor, first)
+    local hide_ok, hide_error = pcall(terminals.toggle_all)
+    local hidden = hide_ok and vim.fn.bufwinid(first) == -1 and vim.fn.jobwait({ job }, 0)[1] == -1
+    if hidden then
+        terminals.toggle_all()
+    end
+    local restored = vim.fn.bufwinid(first) ~= -1 and vim.api.nvim_get_current_win() == editor
     for _, buf in ipairs(vim.api.nvim_list_bufs()) do
         if vim.bo[buf].buftype == "terminal" then
             local terminal_job = vim.b[buf].terminal_job_id
@@ -426,6 +505,10 @@ test("terminal keys open tmux-style splits and hide them all", function()
     end
     vim.o.shell = shell
     vim.cmd("silent! only")
+    assert(listed and stopped, "the stop picker did not list and stop the requested split job")
+    assert(stale_ok, tostring(stale_error))
+    assert(hidden, tostring(hide_error))
+    assert(restored, "the terminal did not reopen without stealing focus")
 end)
 test("Flutter keys explain themselves before a Dart file is open", function()
     local warned, errors = {}, {}

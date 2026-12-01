@@ -12,6 +12,11 @@
   proveedores y sus políticas administradas se comprueban por separado.
 - Telescope prueba dos archivos del mismo nombre en distintos directorios,
   el nombre completo en la fila, las coordenadas y la ruta real de la entrada.
+- La prueba de `gd` controla el orden de dos respuestas para comprobar que
+  una petición anterior no pueda tomar el control después de pulsar `gd` otra
+  vez. Las pruebas de terminal usan procesos reales y comprueban la selección
+  de trabajos ocultos, el cierre de un trabajo durante la selección y la
+  recuperación del panel cuando era la única ventana abierta.
 - En macOS se comprobaron 23 LSP con archivos representativos y peticiones de
   símbolos. PostgreSQL también produjo y retiró un diagnóstico sintáctico sin
   base de datos. En VerificadorPrecio se probaron cinco saltos reales con

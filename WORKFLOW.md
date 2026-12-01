@@ -228,7 +228,7 @@ Leader prefixes and the chords listed in `.ideavimrc` match Neovim where Intelli
 | `jj` | Terminal | Exit terminal mode |
 | `<C-[><C-[>` | Terminal | Exit terminal mode (alternative) |
 
-tmux-style workflow: `<leader>tv` opens a shell on the right, `2<leader>th` a second one at the bottom. In a terminal, `jj` (or `Ctrl+[` twice) returns to Normal mode; then `Ctrl+h/j/k/l` moves between windows like tmux panes and `i` types into the terminal again. `<leader>ta` hides every terminal and brings them back with their processes still running.
+tmux-style workflow: `<leader>tv` opens a shell on the right, `2<leader>th` a second one at the bottom. In a terminal, `jj` (or `Ctrl+[` twice) returns to Normal mode so you can move with `Ctrl+h/j/k/l` or type into the terminal again with `i`. `<leader>ta` hides and restores split terminals while their jobs keep running. From the editor, `<leader>tl` opens a running terminal and `<leader>rs` lets you choose a job to stop. Both lists include agents and hidden terminals.
 
 ### Code Runner
 
