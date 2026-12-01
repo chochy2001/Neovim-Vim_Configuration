@@ -415,7 +415,11 @@ test("terminal keys open, hide, restore and stop live split jobs", function()
     local shell = vim.o.shell
     local node = vim.fn.exepath("node")
     assert(node ~= "", "the terminal fixture requires Node")
-    vim.o.shell = '"' .. node .. '" -e "setTimeout(function(){},60000)"'
+    local release = vim.fn.tempname()
+    vim.env.NVIM_TEST_TERMINAL_RELEASE = release
+    vim.o.shell = '"' .. node .. '" -e "setInterval(function(){'
+        .. "if(require('fs').existsSync(process.env.NVIM_TEST_TERMINAL_RELEASE)) process.exit(0)"
+        .. '},50)"'
     local function press(keys)
         if vim.bo.buftype == "terminal" then
             vim.cmd.stopinsert()
@@ -507,9 +511,6 @@ test("terminal keys open, hide, restore and stop live split jobs", function()
     local status = vim.fn.jobwait({ second_job }, 3000)[1]
     local stopped = status >= 0 or status == -3
     vim.ui.select = select
-    if vim.api.nvim_buf_is_valid(second) then
-        vim.api.nvim_buf_delete(second, { force = true })
-    end
     local stale_ok, stale_error = pcall(pick_second)
     print("Terminal fixture: handled stale item")
 
@@ -524,8 +525,13 @@ test("terminal keys open, hide, restore and stop live split jobs", function()
         terminals.toggle_all()
     end
     local restored = vim.fn.bufwinid(first) ~= -1 and vim.api.nvim_get_current_win() == editor
-    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-        if vim.bo[buf].buftype == "terminal" then
+    print("Terminal fixture: restored sole window")
+    vim.cmd("silent! only")
+    vim.fn.writefile({}, release)
+    local released = vim.fn.jobwait({ job }, 5000)[1] == 0
+    print("Terminal fixture: released first job")
+    for _, buf in ipairs({ first, second }) do
+        if vim.api.nvim_buf_is_valid(buf) then
             local terminal_job = vim.b[buf].terminal_job_id
             if terminal_job and vim.fn.jobwait({ terminal_job }, 0)[1] == -1 then
                 vim.fn.jobstop(terminal_job)
@@ -535,11 +541,13 @@ test("terminal keys open, hide, restore and stop live split jobs", function()
         end
     end
     vim.o.shell = shell
-    vim.cmd("silent! only")
+    vim.env.NVIM_TEST_TERMINAL_RELEASE = nil
+    vim.fn.delete(release)
     assert(listed and stopped, "the stop picker did not list and stop the requested split job")
     assert(stale_ok, tostring(stale_error))
     assert(hidden, tostring(hide_error))
     assert(restored, "the terminal did not reopen without stealing focus")
+    assert(released, "the remaining terminal did not exit cleanly")
 end)
 test("Flutter keys explain themselves before a Dart file is open", function()
     local warned, errors = {}, {}

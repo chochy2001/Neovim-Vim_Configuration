@@ -91,7 +91,11 @@ return {
                 callback = function(ev)
                     local data = ev.data
                     local request = data and data.request
-                    if not request or request.type ~= "complete" or request.method ~= "textDocument/documentSymbol" then
+                    if
+                        not request
+                        or request.type ~= "complete"
+                        or request.method ~= "textDocument/documentSymbol"
+                    then
                         return
                     end
                     local client = vim.lsp.get_client_by_id(data.client_id)
