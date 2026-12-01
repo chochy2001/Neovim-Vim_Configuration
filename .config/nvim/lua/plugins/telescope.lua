@@ -40,6 +40,11 @@ return {
         config = function()
             require("telescope").setup({
                 defaults = {
+                    path_display = {
+                        "smart",
+                        "filename_first",
+                        shorten = { len = 4, exclude = { -1, -2 } },
+                    },
                     file_ignore_patterns = { "node_modules", ".git/" },
                     vimgrep_arguments = {
                         "rg",
