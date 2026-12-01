@@ -12,6 +12,9 @@
   proveedores y sus políticas administradas se comprueban por separado.
 - Telescope prueba dos archivos del mismo nombre en distintos directorios,
   el nombre completo en la fila, las coordenadas y la ruta real de la entrada.
+  También verifica que el filtro use nombres de directorio completos con
+  separadores de Unix y Windows. Una prueba de la recarga externa distingue
+  un borrador sin guardar de un archivo creado por otro proceso.
 - La prueba de `gd` controla el orden de dos respuestas para comprobar que
   una petición anterior no pueda tomar el control después de pulsar `gd` otra
   vez. Las pruebas de terminal usan procesos reales y comprueban la selección
@@ -69,6 +72,15 @@ responder y el servidor no registró ese aviso otra vez.
 Copilot usa por defecto el servidor incluido en el plugin fijado por el
 lockfile. La primera edición evita la descarga automática con `npx`.
 Se conserva la posibilidad de elegir otra versión con `g:copilot_version`.
+
+### Búsqueda de texto
+
+En VerificadorPrecio, con ripgrep 16.0.0 en macOS, se midió la búsqueda
+de `suspend` con los argumentos de Telescope. En 20 ejecuciones por
+configuración después de cuatro de calentamiento, la mediana del proceso
+bajó de 22,41 a 15,51 ms y se conservaron las 62 coincidencias de código.
+Ripgrep omite `.git` y `node_modules` antes de recorrerlos. El selector
+real se probó también con `.github` y con nombres de directorio parecidos.
 
 ## Registro histórico del 10 de noviembre de 2026
 

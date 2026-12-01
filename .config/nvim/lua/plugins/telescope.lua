@@ -45,7 +45,12 @@ return {
                         "filename_first",
                         shorten = { len = 4, exclude = { -1, -2 } },
                     },
-                    file_ignore_patterns = { "node_modules", ".git/" },
+                    file_ignore_patterns = {
+                        "^%.git[/\\]",
+                        "[/\\]%.git[/\\]",
+                        "^node_modules[/\\]",
+                        "[/\\]node_modules[/\\]",
+                    },
                     vimgrep_arguments = {
                         "rg",
                         "--color=never",
@@ -55,6 +60,10 @@ return {
                         "--column",
                         "--smart-case",
                         "--hidden",
+                        "--glob",
+                        "!.git",
+                        "--glob",
+                        "!node_modules",
                     },
                     -- Enable treesitter syntax highlighting in preview
                     preview = {

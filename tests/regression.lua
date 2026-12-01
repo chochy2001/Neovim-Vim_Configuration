@@ -178,6 +178,45 @@ test("every AI key opens a registered assistant and each CLI has a key", functio
         assert(opened[name], "no key opens " .. name)
     end
 end)
+test("unsaved buffers warn only after a file actually appears on disk", function()
+    require("external-changes").setup()
+    local before = vim.api.nvim_get_current_buf()
+    local unnamed = vim.api.nvim_create_buf(false, false)
+    local path = vim.fn.tempname()
+    local named
+    local warnings = {}
+    local notify = vim.notify
+    vim.notify = function(msg)
+        if msg:find("Changed on disk", 1, true) then
+            warnings[#warnings + 1] = msg
+        end
+    end
+    local function check()
+        vim.api.nvim_exec_autocmds("CursorHold", { group = "external_changes", buffer = 0 })
+    end
+    local ok, err = pcall(function()
+        vim.api.nvim_set_current_buf(unnamed)
+        vim.api.nvim_buf_set_lines(0, 0, -1, false, { "my draft" })
+        check()
+        vim.cmd.edit(vim.fn.fnameescape(path))
+        named = vim.api.nvim_get_current_buf()
+        vim.api.nvim_buf_set_lines(0, 0, -1, false, { "my new file" })
+        check()
+        eq(0, #warnings)
+        vim.fn.writefile({ "another process created the file" }, path)
+        check()
+        check()
+        eq(1, #warnings)
+        eq({ "my new file" }, vim.api.nvim_buf_get_lines(named, 0, -1, false))
+    end)
+    vim.notify = notify
+    vim.api.nvim_set_current_buf(before)
+    for _, buf in ipairs({ unnamed, named }) do
+        vim.api.nvim_buf_delete(buf, { force = true })
+    end
+    vim.fn.delete(path)
+    assert(ok, tostring(err))
+end)
 test("buffers changed on disk by an agent are reloaded", function()
     require("vim-options")
     for _, event in ipairs({ "FocusGained", "TermLeave", "BufEnter" }) do

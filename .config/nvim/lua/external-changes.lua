@@ -55,8 +55,12 @@ local function changed(buf)
     if vim.bo[buf].modified then
         -- checktime would open a blocking W12 prompt mid-typing; say it once,
         -- and only when the file really changed since it was read or written.
+        local previous = vim.b[buf].disk_mtime
+        if not previous then
+            return
+        end
         local mtime = disk_mtime(buf)
-        if mtime ~= vim.b[buf].disk_mtime and mtime ~= vim.b[buf].external_warned then
+        if mtime ~= previous and mtime ~= vim.b[buf].external_warned then
             vim.b[buf].external_warned = mtime
             vim.notify(
                 "Changed on disk while you have unsaved edits: "
@@ -146,7 +150,7 @@ function M.setup()
             changed(args.buf)
         end,
     })
-    vim.api.nvim_create_autocmd({ "BufReadPost", "BufWritePost", "BufFilePost" }, {
+    vim.api.nvim_create_autocmd({ "BufNewFile", "BufReadPost", "BufWritePost", "BufFilePost" }, {
         group = group,
         callback = function(args)
             M.watch(args.buf)

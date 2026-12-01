@@ -60,6 +60,23 @@ test("long Telescope paths show the full basename and distinguish source sets", 
     end
     assert(results.main ~= results.test, "same-name files collapsed into the same result")
 end)
+test("Telescope ignores exact directory names with either path separator", function()
+    local patterns = require("telescope.config").values.file_ignore_patterns
+    local function ignored(path)
+        return vim.iter(patterns):any(function(pattern)
+            return path:find(pattern) ~= nil
+        end)
+    end
+    for _, sep in ipairs({ "/", "\\" }) do
+        for _, name in ipairs({ ".git", "node_modules" }) do
+            assert(ignored(name .. sep .. "sample.txt"), name)
+            assert(ignored("nested" .. sep .. name .. sep .. "sample.txt"), name)
+        end
+        assert(not ignored("src" .. sep .. "agit" .. sep .. "sample.txt"))
+        assert(not ignored("src" .. sep .. "node_modules_notes" .. sep .. "sample.txt"))
+        assert(not ignored("src" .. sep .. "my_node_modules.md"))
+    end
+end)
 test("gd ignores a superseded definition response at the same cursor position", function()
     local buf = vim.api.nvim_create_buf(false, true)
     vim.api.nvim_buf_set_name(buf, vim.fn.tempname())
