@@ -251,6 +251,7 @@ class PracticePage(unittest.TestCase):
         cls.browser.close()
         cls.pw.stop()
         cls.server.shutdown()
+        cls.server.server_close()
 
     def open_exercise(self, page, ex):
         """Open the lesson of `ex` from the sidebar and focus its editor."""
@@ -707,6 +708,7 @@ class LockedLessonsPage(unittest.TestCase):
         cls.browser.close()
         cls.pw.stop()
         cls.server.shutdown()
+        cls.server.server_close()
         shutil.rmtree(str(cls.tmpdir.parent), ignore_errors=True)
 
     def fresh_page(self, **options):
