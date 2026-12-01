@@ -290,6 +290,23 @@ class TestBrowser(unittest.TestCase):
     def _base(self) -> str:
         return f"http://127.0.0.1:{_http_port}"
 
+    def test_download_shortcut_pdf_after_javascript_starts(self):
+        with self._sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            page = browser.new_page()
+            page.goto(self._base() + "/#lesson-3")
+            page.locator(".locked-lesson-cta").wait_for()
+            link = page.get_by_role("link", name="PDF de atajos", exact=True)
+            self.assertTrue(link.is_visible())
+            page.locator("#btn-lang").click()
+            link = page.get_by_role("link", name="Shortcut guide (PDF)", exact=True)
+            with page.expect_download() as event:
+                link.click()
+            download = event.value
+            self.assertEqual("ATAJOS.pdf", download.suggested_filename)
+            self.assertEqual((REPO / "ATAJOS.pdf").read_bytes(), download.path().read_bytes())
+            browser.close()
+
     # (g) Slides: locked slide for m03 shows Academy link; no console errors.
 
     def test_locked_slide_m03_shows_academy_link(self):

@@ -1,7 +1,7 @@
 {
   "version": "0.1.0",
   "neovim_version": "0.12.6",
-  "built_at": "2026-12-01T18:39:00Z",
+  "built_at": "2026-12-01T23:42:56Z",
   "lessons": [
     {
       "id": "lesson-1",
@@ -2421,9 +2421,9 @@
           "desc": "Exit terminal mode"
         },
         {
-          "key": "<C-[><C-[>",
+          "key": "<C-\\><C-n>",
           "mode": "Terminal",
-          "desc": "Exit terminal mode (alternative)"
+          "desc": "Exit terminal mode with Neovim's native sequence"
         }
       ]
     },

@@ -118,7 +118,8 @@ en el listado y revisa la operación que propone al guardar.
 | `<leader>we` | Neo-tree | Vuelve al editor desde el árbol. |
 | `j` / `k` / `Enter` / `l` | Neo-tree | Recorre nodos y abre el archivo o directorio seleccionado. |
 | `?` | Neo-tree | Lista los atajos disponibles dentro del panel. |
-| `<leader>-` / `<leader>oe` / `:Oil` | Editor | Abre Oil en el directorio correspondiente al archivo o al proyecto. |
+| `<leader>-` / `<leader>oe` | Normal | Alterna la ventana flotante de Oil en la carpeta del archivo. |
+| `:Oil` | Línea de comandos | Abre la carpeta del archivo en una ventana normal. |
 | `Enter` / `-` / `g?` | Oil | Abre la entrada, sube al directorio padre o muestra la ayuda de Oil. |
 | `:w` | Oil | Guarda los cambios del listado como operaciones de archivos. Revisa la vista previa. |
 
@@ -146,7 +147,7 @@ y recupera el editor con Espacio w e desde el árbol.
 
 **Usa** estos mapas desde una vista de Oil abierta. Las teclas operan
 sobre la entrada bajo el cursor.
-**Prueba** Previsualiza con Ctrl+p y alterna los archivos ocultos con g.
+**Prueba** Previsualiza con Ctrl+p. Pulsa g seguido de un punto para alternar los archivos ocultos.
 Teclea g? para consultar el menú del panel.
 
 | Teclas | Modo | Qué hace |
@@ -154,7 +155,7 @@ Teclea g? para consultar el menú del panel.
 | `sv` / `sh` / `<C-t>` | Oil | Abre la entrada en división vertical, horizontal o pestaña. |
 | `<C-p>` / `<C-c>` | Oil | Previsualiza la entrada o cierra Oil. |
 | `gr` / `_` | Oil | Refresca el listado o abre el directorio de trabajo actual. |
-| `~` | Oil | Cambia el directorio de trabajo de la pestaña. La tecla de acento grave cambia el global. |
+| `~` / `<Char-96>` | Oil | Cambia el directorio de trabajo de la pestaña o el global, respectivamente. Si el acento grave es una tecla muerta en tu distribución, púlsala y después Espacio. |
 | `gs` / `gx` | Oil | Cambia el criterio de orden o abre el archivo con una aplicación externa. |
 | `g.` / `g\` | Oil | Muestra u oculta archivos ocultos, o alterna la vista de papelera si está disponible. |
 
@@ -290,6 +291,7 @@ con Ctrl+h o Ctrl+l. Pulsa Espacio s o y comprueba que queda una ventana.
 
 **Usa** ToggleTerm y los paneles integrados de Neovim. Para volver a escribir
 en un terminal después de salir a Normal, pulsa i.
+Esc y Esc dos veces se entregan al programa que corre en el terminal.
 **Prueba** Abre Espacio t v y escribe `pwd`. Sal a Normal, alterna
 los terminales con Espacio t a y comprueba que el mismo shell sigue vivo.
 
@@ -301,7 +303,7 @@ los terminales con Espacio t a y comprueba que el mismo shell sigue vivo.
 | `<leader>tn` / `<leader>tp` | Normal | Abre la consola de Node o Python. |
 | `<leader>tu` / `<leader>tF` | Normal | Abre el monitor del sistema o muestra la ayuda del CLI de Flutter en un terminal. |
 | `<leader>tm` | Normal | Alterna entre Markdown renderizado y texto sin formato. |
-| `jj` / `<C-[><C-[>` / `<C-\><C-n>` | Terminal | Sale a Normal de terminal. El proceso sigue en ejecución. |
+| `jj` / `<C-\><C-n>` | Terminal | Sale a Normal de terminal. El proceso sigue en ejecución. |
 | `i` | Normal de terminal | Vuelve a escribir en el proceso del panel. |
 | `<leader>rs` | Normal | Detiene el trabajo actual o selecciona uno. Úsalo cuando quieras terminar el proceso. |
 
@@ -328,23 +330,24 @@ Espacio t e n solo dentro de un test de un runner compatible.
 
 ## Agentes de IA en el terminal
 
-**Usa** el lanzador de agentes con un CLI instalado y autenticado. Abre un
-archivo real para pasar ruta y línea. Las políticas de la cuenta y del
-proveedor pueden afectar el permiso de ejecutar herramientas.
-**Prueba** Pulsa Espacio a s y pide que identifique el archivo abierto y su
-línea, sin editar. Oculta el panel con Espacio a h desde Normal y vuelve
-a abrirlo. Prueba después con una selección corta.
+**Usa** el lanzador con un CLI instalado y autenticado. Desde un archivo, el
+atajo de un agente pide una instrucción antes de abrir el panel. Al enviarla,
+Neovim guarda los cambios pendientes y pasa el contexto al CLI. El lanzador solicita
+modo YOLO, que puede ejecutar herramientas sin confirmar según la cuenta y el CLI.
+**Prueba** Abre un archivo de prueba en una carpeta desechable. Pulsa Espacio
+a s y pide que identifique el archivo y la línea. En el panel, pulsa jj para
+volver a Normal, ocúltalo con Espacio a h y vuelve a abrirlo con la misma tecla.
 
 | Teclas | Modo | Qué hace |
 | --- | --- | --- |
 | `<leader>as` | Normal / visual | Elige agente y escribe una instrucción con el archivo o la selección. |
-| `<leader>aa` | Normal / visual | Abre OpenCode con el contexto del archivo o de la selección. |
+| `<leader>aa` | Normal / visual | Elige OpenCode directamente. Desde un archivo o selección, pide la instrucción para enviar con el contexto. |
 | `<leader>ar` | Normal | Recupera una sesión de OpenCode para el proyecto. |
 | `<leader>ah` | Normal | Oculta o vuelve a mostrar el último agente. |
-| `<leader>ax` / `<leader>ac` | Normal | Abre Codex o Claude Code. |
-| `<leader>ag` / `<leader>ak` | Normal | Abre Gemini o Grok. |
-| `<leader>ap` / `<leader>am` | Normal | Abre Copilot CLI o Muse. |
-| `<leader>au` / `<leader>an` / `<leader>ai` | Normal | Abre Cursor Agent, Antigravity o Kimi. |
+| `<leader>ax` / `<leader>ac` | Normal | Elige Codex o Claude Code. |
+| `<leader>ag` / `<leader>ak` | Normal | Elige Gemini o Grok. |
+| `<leader>ap` / `<leader>am` | Normal | Elige Copilot CLI o Muse. |
+| `<leader>au` / `<leader>an` / `<leader>ai` | Normal | Elige Cursor Agent, Antigravity o Kimi. |
 | `<C-p>` | OpenCode | Abre la lista de comandos dentro de OpenCode. |
 
 ## Copilot en el código y en el chat

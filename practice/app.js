@@ -278,7 +278,7 @@ function clearTokenHint(exId) {
 async function main() {
   loadPrefs();
   applyLang();
-  renderSkeletonHeader();
+  document.getElementById("btn-lang").addEventListener("click", toggleLang);
 
   try {
     const res = await fetch("./exercises.json");
@@ -352,24 +352,6 @@ function toggleLang() {
   // Re-render the open lesson with fresh editors: keeping the old editor map
   // while the DOM is rebuilt left every exercise without an editor.
   if (CURRENT_LESSON) showLesson(CURRENT_LESSON, true);
-}
-
-// ---------------------------------------------------------------------------
-// Header
-// ---------------------------------------------------------------------------
-
-function renderSkeletonHeader() {
-  const header = document.querySelector(".app-header");
-  if (!header) return;
-  header.innerHTML = `
-    <span class="header-pill">Vim</span>
-    <h1 data-es="Práctica interactiva" data-en="Interactive Practice">Práctica interactiva</h1>
-    <div class="header-links">
-      <a href="https://github.com/chochy2001/Neovim-Vim_Configuration" target="_blank" rel="noopener">GitHub</a>
-      <button class="btn-lang" id="btn-lang" aria-label="Switch language">${LANG === "es" ? "EN" : "ES"}</button>
-    </div>
-  `;
-  document.getElementById("btn-lang").addEventListener("click", toggleLang);
 }
 
 // ---------------------------------------------------------------------------

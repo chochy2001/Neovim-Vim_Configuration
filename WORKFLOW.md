@@ -229,9 +229,9 @@ Leader prefixes and the chords listed in `.ideavimrc` match Neovim where Intelli
 | `<leader>tF` | Normal | Open a terminal with Flutter CLI help |
 | `<leader>tm` | Normal | Markdown: rendered (headings, tables, code) / raw |
 | `jj` | Terminal | Exit terminal mode |
-| `<C-[><C-[>` | Terminal | Exit terminal mode (alternative) |
+| `<C-\><C-n>` | Terminal | Exit terminal mode with Neovim's native sequence |
 
-tmux-style workflow: `<leader>tv` opens a shell on the right, `2<leader>th` a second one at the bottom. In a terminal, `jj` (or `Ctrl+[` twice) returns to Normal mode so you can move with `Ctrl+h/j/k/l` or type into the terminal again with `i`. `<leader>ta` hides and restores split terminals while their jobs keep running. From the editor, `<leader>tl` opens a running terminal and `<leader>rs` lets you choose a job to stop. Both lists include agents and hidden terminals. If a job exits while the list is open, selecting it has no effect.
+tmux-style workflow: `<leader>tv` opens a shell on the right, `2<leader>th` a second one at the bottom. In a terminal, `jj` or `Ctrl+\` followed by `Ctrl+n` returns to Normal mode so you can move with `Ctrl+h/j/k/l` or type into the terminal again with `i`. Esc and double Esc go to the running program. `<leader>ta` hides and restores split terminals while their jobs keep running. From the editor, `<leader>tl` opens a running terminal and `<leader>rs` lets you choose a job to stop. Both lists include agents and hidden terminals. If a job exits while the list is open, selecting it has no effect.
 
 ### Code Runner
 

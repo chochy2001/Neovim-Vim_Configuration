@@ -573,6 +573,8 @@ test("RunFile preserves literal template words in paths", function()
 end)
 
 test("terminal keys open, hide, restore and stop live split jobs", function()
+    eq("", vim.fn.maparg("<Esc><Esc>", "t"))
+    eq(vim.keycode("<C-\\><C-n>"), vim.keycode(vim.fn.maparg("jj", "t")))
     vim.cmd("silent! only")
     -- A shell may exit as soon as a headless ConPTY closes stdin. Use a
     -- process with an independent timer so hiding and quitting are distinct.
@@ -918,7 +920,7 @@ test("practice page cheat sheet lists only real Neovim keys", function()
     -- maparg() reads key notation like Neovim does (<A-j> is <M-j>).
     local buf = vim.api.nvim_create_buf(true, false)
     vim.api.nvim_exec_autocmds("LspAttach", { buffer = buf, data = { client_id = 0 } })
-    local builtin = { K = true, ["<C-space>"] = true } -- hover; nvim-cmp's own insert key
+    local builtin = { K = true, ["<C-space>"] = true, ["<C-\\><C-n>"] = true } -- hover, completion, terminal escape
     local function mapped(key)
         if builtin[key] then
             return true

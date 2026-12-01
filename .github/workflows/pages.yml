@@ -13,6 +13,8 @@ on:
       - "scripts/build_practice.py"
       - "scripts/build_pages_site.py"
       - "scripts/build_shortcuts_pdf.py"
+      - "requirements-docs.txt"
+      - ".config/nvim/lazy-lock.json"
       - "docs/ATAJOS.md"
       - "ATAJOS.pdf"
       - "WORKFLOW.md"
@@ -30,6 +32,8 @@ on:
       - "scripts/build_practice.py"
       - "scripts/build_pages_site.py"
       - "scripts/build_shortcuts_pdf.py"
+      - "requirements-docs.txt"
+      - ".config/nvim/lazy-lock.json"
       - "docs/ATAJOS.md"
       - "ATAJOS.pdf"
       - "WORKFLOW.md"
@@ -56,6 +60,10 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
+      - name: Shortcut PDF matches its source and layout
+        run: |
+          python -m pip install -r requirements-docs.txt
+          python scripts/build_shortcuts_pdf.py --check
       - uses: rhysd/action-setup-vim@v1
         with:
           neovim: true

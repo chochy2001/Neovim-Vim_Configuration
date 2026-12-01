@@ -1,11 +1,13 @@
 """Build the large-print Neovim reference PDF from docs/ATAJOS.md."""
 
+import argparse
 from dataclasses import dataclass
 import hashlib
 import html
 import json
 from pathlib import Path
 import re
+from tempfile import TemporaryDirectory
 
 from pypdf import PdfReader
 from reportlab.lib.colors import HexColor
@@ -89,8 +91,8 @@ def readable_key(key):
         flags=re.I,
     )
     key = re.sub(r"<(?:leader|space)>", "Espacio ", key, flags=re.I)
-    key = key.replace("<C-[><C-[>", "Ctrl+[ dos veces")
     key = key.replace("<C-\\><C-n>", "Ctrl+\\, Ctrl+n")
+    key = key.replace("<Char-96>", "Acento grave (`)")
     key = re.sub(
         r"<([CAS])-([^>]+)>",
         lambda m: {"C": "Ctrl", "A": "Alt", "S": "Shift"}[m[1]] + "+" + (
@@ -241,7 +243,7 @@ def end_page(pdf):
     pdf.line(MARGIN, 44, PAGE_W - MARGIN, 44)
     pdf.setFont("Helvetica", 10)
     pdf.setFillColor(SUBTLE)
-    pdf.drawString(MARGIN, 27, "Espacio = líder    |    Esc = volver a Normal")
+    pdf.drawString(MARGIN, 27, "Espacio = líder    |    Consulta el modo de la ficha")
     if pdf.getPageNumber() > 1:
         pdf.setFillColor(ACCENT)
         x = PAGE_W - MARGIN - 61
@@ -296,10 +298,10 @@ def draw_cover(pdf, sections):
     end_page(pdf)
 
 
-def build():
+def build(destination=PDF):
     sections = read_sections()
     validate_content(sections)
-    pdf = canvas.Canvas(str(PDF), pagesize=A4, invariant=True, pageCompression=True)
+    pdf = canvas.Canvas(str(destination), pagesize=A4, invariant=True, pageCompression=True)
     pdf.setTitle("Neovim con el teclado | Guía de atajos")
     pdf.setAuthor("Capdesis")
     pdf.setSubject(subject())
@@ -335,6 +337,26 @@ def check_pdf():
     print(f"PASS shortcuts PDF ({len(reader.pages)} pages, {len(sections)} sections)")
 
 
-if __name__ == "__main__":
-    build()
+def page_layout(path):
+    return [
+        (tuple(page.mediabox), page.get_contents().get_data())
+        for page in PdfReader(path).pages
+    ]
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Check the committed PDF without changing it")
+    args = parser.parse_args()
+    if not args.check:
+        build()
     check_pdf()
+    if args.check:
+        with TemporaryDirectory(prefix="atajos-") as directory:
+            regenerated = Path(directory) / PDF.name
+            build(regenerated)
+            assert page_layout(PDF) == page_layout(regenerated), "ATAJOS.pdf no coincide con el generador"
+
+
+if __name__ == "__main__":
+    main()

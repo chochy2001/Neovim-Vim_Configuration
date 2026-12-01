@@ -145,7 +145,6 @@ return {
             local opts = { silent = true, desc = "Terminal: return to Normal mode" }
             -- Terminal escape - synced with IntelliJ
             vim.keymap.set("t", "jj", "<C-\\><C-n>", opts)
-            vim.keymap.set("t", "<C-[><C-[>", "<C-\\><C-n>", opts) -- Double Ctrl+[ as alternative
 
             -- Window navigation keymaps are already in vim-options.lua - avoid duplicates
         end,

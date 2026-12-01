@@ -6,7 +6,8 @@ La [guía de atajos en letra grande](../ATAJOS.pdf) se regenera con
 `python scripts/build_shortcuts_pdf.py`. `python scripts/check_docs.py`
 comprueba que el PDF coincide con su fuente, que conserva todas las teclas
 de `WORKFLOW.md` y que el índice enumera los plugins del lockfile. Pages
-sirve el PDF del repositorio y verifica su SHA-256 después de publicar.
+comprueba la vigencia y el diseño del PDF antes de desplegar, prueba el
+botón de descarga en Chromium y verifica el SHA-256 público al terminar.
 
 - La instalación limpia verifica la revisión de cada plugin configurado y falla
   ante errores de Neovim, señales y resúmenes ausentes, incluso con código de
