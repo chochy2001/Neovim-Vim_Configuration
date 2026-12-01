@@ -23,7 +23,11 @@ for stream in (sys.stdout, sys.stderr):
 
 ROOT = Path(__file__).resolve().parents[1]
 ANSI_CSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
-NVIM_ERROR = re.compile(r"Error (?:detected while processing|in command line):?|Nvim: Caught deadly signal|(?:^|[\r\n])E\d{3,}:")
+NVIM_ERROR = re.compile(
+    r"Error (?:detected while processing|in command line|in \w+ Autocommands)"
+    r"|Nvim: Caught deadly signal|vim\.schedule callback:|Lua callback:\s*\n"
+    r"|NVIM_TEST_STARTUP_ERROR:|Error executing luv callback:|(?<![A-Z])E\d{3,}:\s"
+)
 
 
 def passed(result: subprocess.CompletedProcess, summary: str) -> bool:
@@ -108,28 +112,42 @@ def main() -> int:
     ]
     if args.install:
         install_env = env.copy()
-        install_env.pop("NVIM_OFFLINE")
+        install_env["NVIM_TEST_PLUGIN_INSTALL"] = "1"
         install_env["NVIM_TEST_LOCKFILE"] = str(ROOT / ".config/nvim/lazy-lock.json")
-        result = subprocess.run(
-            [
-                nvim,
-                "--headless",
-                "-u",
-                "tests/integration_init.lua",
-                "+Lazy! restore",
-                "+luafile tests/install.lua",
-            ],
-            cwd=ROOT,
-            env=install_env,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            timeout=600,
-        )
+        try:
+            result = subprocess.run(
+                [
+                    nvim,
+                    "--headless",
+                    "-u",
+                    "tests/integration_init.lua",
+                    "+Lazy! restore",
+                    "+luafile tests/install.lua",
+                ],
+                cwd=ROOT,
+                env=install_env,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                timeout=600,
+            )
+        except subprocess.TimeoutExpired as exc:
+            log_path = sandbox / "install.log"
+            log_path.write_bytes(exc.stdout or b"")
+            print(f"Plugin installation timed out. Install log: {log_path}")
+            return 1
         (sandbox / "install.log").write_bytes(result.stdout)
         if not passed(result, r"RESULT install: 0 failures"):
             print(result.stdout.decode("utf-8", errors="replace"))
             print(f"Install log: {sandbox / 'install.log'}")
             return 1
+    commands.append(
+        (
+            "startup",
+            [nvim, "--headless", "-i", "NONE", "-u", "tests/integration_init.lua", "+luafile tests/startup.lua"],
+            r"RESULT startup: 0 failures",
+            {},
+        )
+    )
     commands.append(
         (
             "integration",

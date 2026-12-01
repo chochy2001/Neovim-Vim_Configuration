@@ -2,6 +2,7 @@ return {
     -- Fugitive: Git commands core
     {
         "tpope/vim-fugitive",
+        dependencies = { "tpope/vim-rhubarb" },
         cmd = {
             "Git",
             "G",
@@ -49,8 +50,7 @@ return {
     -- vim-rhubarb: GitHub integration
     {
         "tpope/vim-rhubarb",
-        dependencies = { "tpope/vim-fugitive" },
-        event = "VeryLazy",
+        lazy = true,
     },
 
     -- GitSigns: Hunk operations and stage/reset

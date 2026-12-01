@@ -1,10 +1,12 @@
 local server_errors = {}
-local log_message = vim.lsp.handlers["window/logMessage"]
-vim.lsp.handlers["window/logMessage"] = function(err, result, ctx, config)
-    if result and result.type == vim.lsp.protocol.MessageType.Error then
-        table.insert(server_errors, result.message)
+for _, method in ipairs({ "window/logMessage", "window/showMessage" }) do
+    local handler = vim.lsp.handlers[method]
+    vim.lsp.handlers[method] = function(err, result, ctx, config)
+        if result and result.type == vim.lsp.protocol.MessageType.Error then
+            table.insert(server_errors, result.message)
+        end
+        return handler(err, result, ctx, config)
     end
-    return log_message(err, result, ctx, config)
 end
 vim.schedule(function()
     local path, expected = vim.env.NVIM_TEST_FILE, vim.env.NVIM_TEST_LSP

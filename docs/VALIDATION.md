@@ -6,6 +6,10 @@
   ante errores de Neovim, señales y resúmenes ausentes, incluso con código de
   salida cero. La [matriz validate](https://github.com/chochy2001/Neovim-Vim_Configuration/actions/runs/46560843634)
   confirmó Windows, macOS y Linux después del cambio de la prueba de terminales.
+- La prueba de arranque verifica `VimEnter` y ejecuta `VeryLazy` en modo headless
+  antes de cargar el resto de plugins. El verificador rechaza errores de
+  callbacks y autocmds aunque aparezca un resumen verde. La instalación de
+  plugins conserva las descargas de parsers y herramientas desactivadas.
 - La integración comprueba la apertura de agentes desde el archivo y desde
   una selección, con CLI local simulada. Verifica directorio, ruta absoluta,
   prompt, ocultación, reapertura y recarga de archivos. Las respuestas de
@@ -68,6 +72,11 @@ a 99,52 ms. El cambio lee la versión del JDK desde el archivo `release` y
 usa `java -version` cuando el metadato falta. El tiempo se mide hasta
 `NVIM STARTED`. La inicialización posterior de los servidores LSP se
 comprueba por separado.
+
+En una sesión interactiva con Lua, Telescope y Fugitive permanecieron
+sin cargar después de `VeryLazy`, y SchemaStore se cargó al iniciar el
+servidor JSON. JDT LS busca Java al abrir un búfer Java. Para un shim sin
+archivo `release`, consulta la propiedad `java.home` del runtime real.
 
 Para Java, `JDTLS_JAVA_HOME` permite elegir el JDK del servidor. Cuando
 `JAVA_HOME` indica otro JDK con metadatos de versión, se registra también

@@ -5,6 +5,7 @@ return {
         "nvim-telescope/telescope.nvim",
         tag = "v0.2.2",
         dependencies = {
+            "ahmedkhalf/project.nvim",
             "nvim-lua/plenary.nvim",
             -- Nested: load with telescope, not at startup
             {
@@ -135,6 +136,7 @@ return {
 
             -- Load extensions
             require("telescope").load_extension("ui-select")
+            require("telescope").load_extension("projects")
             -- Load fzf if available
             pcall(function()
                 require("telescope").load_extension("fzf")

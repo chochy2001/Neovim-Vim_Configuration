@@ -14,7 +14,10 @@ local function eq(expected, actual)
         "expected " .. vim.inspect(expected) .. ", got " .. vim.inspect(actual)
     )
 end
-local errors = {}
+local errors = _G.nvim_test_startup_errors or {}
+if vim.v.errmsg ~= "" then
+    errors[#errors + 1] = vim.v.errmsg
+end
 local notify = vim.notify
 vim.notify = function(msg, level, opts)
     -- Errors, and deprecation warnings: they become errors in the next release.
@@ -218,6 +221,17 @@ test("diagnostic signs and statusline show visible icons", function()
     local branch = require("lualine").get_config().sections.lualine_b[1]
     assert(branch.icon == require("icons").git_branch and branch.icon ~= "", "branch icon missing")
 end)
+local checked_defer = [=[
+local function checked_defer(callback, delay)
+    vim.defer_fn(function()
+        local ok, err = xpcall(callback, debug.traceback)
+        if not ok then
+            print("FAIL child Neovim: " .. tostring(err))
+            vim.cmd("cquit 1")
+        end
+    end, delay)
+end
+]=]
 test("Markdown renders formatted and toggles back to raw", function()
     -- Rendering is redrawn from the main loop, which only runs after startup:
     -- drive a second Neovim with this same isolated config, as a user would.
@@ -230,10 +244,10 @@ local ns = vim.api.nvim_create_namespace("render-markdown.nvim")
 local function marks()
     return #vim.api.nvim_buf_get_extmarks(0, ns, 0, -1, {})
 end
-vim.defer_fn(function()
+checked_defer(function()
     local rendered = marks()
     vim.api.nvim_feedkeys(vim.keycode("<leader>tm"), "mx", false)
-    vim.defer_fn(function()
+    checked_defer(function()
         vim.fn.writefile({ rendered .. " " .. marks() }, %q)
         vim.cmd("qa!")
     end, 500)
@@ -248,8 +262,9 @@ end, 1500)
         "tests/integration_init.lua",
         path,
         "-c",
-        "lua " .. script,
+        "lua " .. checked_defer .. script,
     }):wait(60000)
+    print((result.stdout or "") .. (result.stderr or ""))
     assert(result.code == 0, "nvim exited with " .. tostring(result.code))
     local rendered, raw = vim.fn.readfile(out)[1]:match("^(%d+) (%d+)$")
     assert(tonumber(rendered) > 0, "markdown was not rendered")
@@ -299,7 +314,7 @@ test("the selection agent edits while hidden and reopens the same job", function
     end
     local script = string.format(
         [==[
-vim.defer_fn(function()
+checked_defer(function()
     local r = {}
     vim.cmd.cd(%q)
     vim.cmd("Neotree show")
@@ -394,9 +409,10 @@ end, 1500)
         PATH = bin .. (windows and ";" or ":") .. vim.env.PATH,
     }
     local result = vim.system(
-        { vim.v.progpath, "--headless", "-u", "tests/integration_init.lua", "-c", "lua " .. script },
+        { vim.v.progpath, "--headless", "-u", "tests/integration_init.lua", "-c", "lua " .. checked_defer .. script },
         { env = env }
     ):wait(60000)
+    print((result.stdout or "") .. (result.stderr or ""))
     assert(result.code == 0, "nvim exited with " .. tostring(result.code))
     local r = vim.json.decode(vim.fn.readfile(out)[1])
     assert(r.tree, "the file tree did not open")
@@ -490,121 +506,133 @@ test("terminal keys open, hide, restore and stop live split jobs", function()
     local function terms()
         return vim.tbl_filter(is_term, vim.api.nvim_tabpage_list_wins(0))
     end
-    press(" tv")
-    print("Terminal fixture: opened right")
-    -- Right split: the screen becomes a row whose last cell is the terminal.
-    local layout = vim.fn.winlayout()
-    assert(layout[1] == "row", "<leader>tv layout: " .. vim.inspect(layout))
-    local right = layout[2][#layout[2]]
-    assert(right[1] == "leaf" and is_term(right[2]), "<leader>tv did not open on the right")
-    local first = vim.api.nvim_win_get_buf(right[2])
-    -- Move like the user would after jj, without typing into the shell
-    -- (keys fed in terminal mode go to the shell, not to Neovim).
-    vim.cmd.stopinsert()
-    vim.cmd.wincmd("h")
-    press("2 th")
-    print("Terminal fixture: opened bottom")
-    -- Bottom split: a column whose last cell is a full-width terminal.
-    layout = vim.fn.winlayout()
-    assert(layout[1] == "col", "2<leader>th did not split at the bottom: " .. vim.inspect(layout))
-    local bottom = layout[2][#layout[2]]
-    assert(bottom[1] == "leaf" and is_term(bottom[2]), "bottom cell is not a terminal")
-    eq(vim.o.columns, vim.api.nvim_win_get_width(bottom[2]))
-    assert(vim.api.nvim_win_get_buf(bottom[2]) ~= first, "2<leader>th reused terminal 1")
-    eq(2, #terms())
-    local function jobs()
-        local out = {}
-        for _, buf in ipairs(vim.api.nvim_list_bufs()) do
-            local job = vim.bo[buf].buftype == "terminal" and vim.b[buf].terminal_job_id
-            if job then
-                out[buf] = { status = vim.fn.jobwait({ job }, 0)[1], win = vim.fn.bufwinid(buf) }
+    local first, second
+    local select = vim.ui.select
+    local ok, err = xpcall(function()
+        press(" tv")
+        print("Terminal fixture: opened right")
+        -- Right split: the screen becomes a row whose last cell is the terminal.
+        local layout = vim.fn.winlayout()
+        assert(layout[1] == "row", "<leader>tv layout: " .. vim.inspect(layout))
+        local right = layout[2][#layout[2]]
+        assert(right[1] == "leaf" and is_term(right[2]), "<leader>tv did not open on the right")
+        first = vim.api.nvim_win_get_buf(right[2])
+        -- Move like the user would after jj, without typing into the shell
+        -- (keys fed in terminal mode go to the shell, not to Neovim).
+        vim.cmd.stopinsert()
+        vim.cmd.wincmd("h")
+        press("2 th")
+        print("Terminal fixture: opened bottom")
+        -- Bottom split: a column whose last cell is a full-width terminal.
+        layout = vim.fn.winlayout()
+        assert(layout[1] == "col", "2<leader>th did not split at the bottom: " .. vim.inspect(layout))
+        local bottom = layout[2][#layout[2]]
+        assert(bottom[1] == "leaf" and is_term(bottom[2]), "bottom cell is not a terminal")
+        eq(vim.o.columns, vim.api.nvim_win_get_width(bottom[2]))
+        assert(vim.api.nvim_win_get_buf(bottom[2]) ~= first, "2<leader>th reused terminal 1")
+        eq(2, #terms())
+        local function jobs()
+            local out = {}
+            for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+                local job = vim.bo[buf].buftype == "terminal" and vim.b[buf].terminal_job_id
+                if job then
+                    out[buf] = { status = vim.fn.jobwait({ job }, 0)[1], win = vim.fn.bufwinid(buf) }
+                end
+            end
+            return vim.inspect(out)
+        end
+        press(" ta")
+        print("Terminal fixture: hid both")
+        assert(#terms() == 0, "<leader>ta left terminals visible: " .. jobs())
+        local job = vim.b[first].terminal_job_id
+        assert(vim.fn.jobwait({ job }, 0)[1] == -1, "hidden terminal 1 stopped running: " .. jobs())
+        local before = vim.api.nvim_get_current_win()
+        press(" tv")
+        eq(1, #terms())
+        press(" ta")
+        eq(0, #terms())
+        press(" ta")
+        print("Terminal fixture: restored both")
+        eq(2, #terms())
+        eq(before, vim.api.nvim_get_current_win()) -- restored without stealing focus
+        press(" th")
+        eq("horizontal", vim.w[vim.fn.bufwinid(first)].split_terminal_direction)
+        eq(job, vim.b[first].terminal_job_id)
+        press(" tv")
+        eq("vertical", vim.w[vim.fn.bufwinid(first)].split_terminal_direction)
+        press(" tv") -- same key hides terminal 1 again
+        print("Terminal fixture: hid first")
+        local left = terms()
+        assert(#left == 1, "<leader>tv did not hide terminal 1: " .. vim.inspect({
+            windows = #left,
+            mode = vim.api.nvim_get_mode().mode,
+            current = vim.bo.buftype,
+            jobs = vim.tbl_map(function(win)
+                local job = vim.b[vim.api.nvim_win_get_buf(win)].terminal_job_id
+                return job and vim.fn.jobwait({ job }, 0)[1]
+            end, left),
+        }))
+        second = vim.api.nvim_win_get_buf(left[1])
+        local second_job = vim.b[second].terminal_job_id
+        local terminals = require("terminals")
+        local select = vim.ui.select
+        local pick_second
+        vim.ui.select = function(_, _, choose)
+            pick_second = function()
+                choose(second)
             end
         end
-        return vim.inspect(out)
-    end
-    press(" ta")
-    print("Terminal fixture: hid both")
-    assert(#terms() == 0, "<leader>ta left terminals visible: " .. jobs())
-    local job = vim.b[first].terminal_job_id
-    assert(vim.fn.jobwait({ job }, 0)[1] == -1, "hidden terminal 1 stopped running: " .. jobs())
-    local before = vim.api.nvim_get_current_win()
-    press(" tv")
-    eq(1, #terms())
-    press(" ta")
-    eq(0, #terms())
-    press(" ta")
-    print("Terminal fixture: restored both")
-    eq(2, #terms())
-    eq(before, vim.api.nvim_get_current_win()) -- restored without stealing focus
-    press(" th")
-    eq("horizontal", vim.w[vim.fn.bufwinid(first)].split_terminal_direction)
-    eq(job, vim.b[first].terminal_job_id)
-    press(" tv")
-    eq("vertical", vim.w[vim.fn.bufwinid(first)].split_terminal_direction)
-    press(" tv") -- same key hides terminal 1 again
-    print("Terminal fixture: hid first")
-    local left = terms()
-    assert(#left == 1, "<leader>tv did not hide terminal 1: " .. vim.inspect({
-        windows = #left,
-        mode = vim.api.nvim_get_mode().mode,
-        current = vim.bo.buftype,
-        jobs = vim.tbl_map(function(win)
-            local job = vim.b[vim.api.nvim_win_get_buf(win)].terminal_job_id
-            return job and vim.fn.jobwait({ job }, 0)[1]
-        end, left),
-    }))
-    local second = vim.api.nvim_win_get_buf(left[1])
-    local second_job = vim.b[second].terminal_job_id
-    local terminals = require("terminals")
-    local select = vim.ui.select
-    local pick_second
-    vim.ui.select = function(_, _, choose)
-        pick_second = function()
+        press(" tl")
+        print("Terminal fixture: opened pick")
+        local listed
+        vim.ui.select = function(items, _, choose)
+            listed = vim.tbl_contains(items, first) and vim.tbl_contains(items, second)
             choose(second)
         end
-    end
-    press(" tl")
-    print("Terminal fixture: opened pick")
-    local listed
-    vim.ui.select = function(items, _, choose)
-        listed = vim.tbl_contains(items, first) and vim.tbl_contains(items, second)
-        choose(second)
-    end
-    press(" rs")
-    print("Terminal fixture: selected stop")
-    local status = vim.fn.jobwait({ second_job }, 3000)[1]
-    local stopped = status >= 0 or status == -3
-    vim.ui.select = select
-    local before_pick = vim.api.nvim_get_current_win()
-    local stale_ok, stale_error = pcall(pick_second)
-    local stale_ignored = vim.api.nvim_get_current_win() == before_pick
-    print("Terminal fixture: handled stale item")
+        press(" rs")
+        print("Terminal fixture: selected stop")
+        local status = vim.fn.jobwait({ second_job }, 3000)[1]
+        local stopped = status >= 0 or status == -3
+        vim.ui.select = select
+        local before_pick = vim.api.nvim_get_current_win()
+        local stale_ok, stale_error = pcall(pick_second)
+        local stale_ignored = vim.api.nvim_get_current_win() == before_pick
+        print("Terminal fixture: handled stale item")
 
-    -- A terminal can become the only window after closing the editor split.
-    vim.cmd.only()
-    vim.api.nvim_win_set_buf(0, first)
-    local hide_ok, hide_error = pcall(terminals.toggle_all)
-    print("Terminal fixture: hid sole window")
-    local hidden = hide_ok and vim.fn.bufwinid(first) == -1 and vim.fn.jobwait({ job }, 0)[1] == -1
-    local editor = vim.api.nvim_get_current_win()
-    if hidden then
-        terminals.toggle_all()
-    end
-    local restored = vim.fn.bufwinid(first) ~= -1 and vim.api.nvim_get_current_win() == editor
-    print("Terminal fixture: restored sole window")
-    local exit_status
-    vim.api.nvim_create_autocmd("TermClose", {
-        buffer = first,
-        once = true,
-        callback = function()
-            exit_status = vim.v.event.status
-        end,
-    })
+        -- A terminal can become the only window after closing the editor split.
+        vim.cmd.only()
+        vim.api.nvim_win_set_buf(0, first)
+        local hide_ok, hide_error = pcall(terminals.toggle_all)
+        print("Terminal fixture: hid sole window")
+        local hidden = hide_ok and vim.fn.bufwinid(first) == -1 and vim.fn.jobwait({ job }, 0)[1] == -1
+        local editor = vim.api.nvim_get_current_win()
+        if hidden then
+            terminals.toggle_all()
+        end
+        local restored = vim.fn.bufwinid(first) ~= -1 and vim.api.nvim_get_current_win() == editor
+        print("Terminal fixture: restored sole window")
+        local exit_status
+        vim.api.nvim_create_autocmd("TermClose", {
+            buffer = first,
+            once = true,
+            callback = function()
+                exit_status = vim.v.event.status
+            end,
+        })
+        vim.fn.writefile({}, release)
+        local released = vim.wait(5000, function()
+            return exit_status ~= nil
+        end) and exit_status == 0
+        print("Terminal fixture: released first job")
+        assert(listed and stopped, "the stop picker did not list and stop the requested split job")
+        assert(stale_ok, tostring(stale_error))
+        assert(stale_ignored, "selecting a stopped terminal changed focus")
+        assert(hidden, tostring(hide_error))
+        assert(restored, "the terminal did not reopen without stealing focus")
+        assert(released, "the remaining terminal did not exit cleanly")
+    end, debug.traceback)
+    vim.ui.select = select
     vim.fn.writefile({}, release)
-    local released = vim.wait(5000, function()
-        return exit_status ~= nil
-    end) and exit_status == 0
-    print("Terminal fixture: released first job")
     vim.cmd("silent! only")
     for _, buf in ipairs({ first, second }) do
         if vim.api.nvim_buf_is_valid(buf) then
@@ -619,12 +647,7 @@ test("terminal keys open, hide, restore and stop live split jobs", function()
     vim.o.shell = shell
     vim.env.NVIM_TEST_TERMINAL_RELEASE = nil
     vim.fn.delete(release)
-    assert(listed and stopped, "the stop picker did not list and stop the requested split job")
-    assert(stale_ok, tostring(stale_error))
-    assert(stale_ignored, "selecting a stopped terminal changed focus")
-    assert(hidden, tostring(hide_error))
-    assert(restored, "the terminal did not reopen without stealing focus")
-    assert(released, "the remaining terminal did not exit cleanly")
+    assert(ok, tostring(err))
 end)
 test("Flutter keys explain themselves before a Dart file is open", function()
     local warned, errors = {}, {}

@@ -11,7 +11,10 @@ for name, plugin in pairs(plugins) do
     if not plugin._.installed then
         print("FAIL plugin not installed: " .. name)
         failures = failures + 1
-    elseif pins[name] then
+    elseif not pins[name] then
+        print("FAIL plugin missing from lockfile: " .. name)
+        failures = failures + 1
+    else
         local result = vim.system({ "git", "-C", plugin.dir, "rev-parse", "HEAD" }, { text = true }):wait()
         if result.code ~= 0 or vim.trim(result.stdout) ~= pins[name].commit then
             print("FAIL plugin did not restore its lockfile revision: " .. name)

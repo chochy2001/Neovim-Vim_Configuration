@@ -7,10 +7,10 @@ require("vim-options")
 
 -- NVIM_OFFLINE disables automatic plugin/tool/parser downloads.
 -- Existing installed plugins remain usable; explicit update commands still work.
-local offline = vim.env.NVIM_OFFLINE == "1"
+local install_plugins = vim.env.NVIM_OFFLINE ~= "1" or vim.env.NVIM_TEST_PLUGIN_INSTALL == "1"
 local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 if not vim.uv.fs_stat(lazypath) then
-    assert(not offline, "lazy.nvim is missing; install plugins once without NVIM_OFFLINE=1")
+    assert(install_plugins, "lazy.nvim is missing; install plugins once without NVIM_OFFLINE=1")
     assert(vim.fn.executable("git") == 1, "lazy.nvim bootstrap needs git on PATH")
     local parent = vim.fs.dirname(lazypath)
     vim.fn.mkdir(parent, "p")
@@ -46,7 +46,7 @@ end
 vim.opt.rtp:prepend(lazypath)
 require("lsp-utils")
 require("lazy").setup("plugins", {
-    install = { missing = not offline },
+    install = { missing = install_plugins },
     checker = { enabled = false },
     change_detection = { notify = false },
 })

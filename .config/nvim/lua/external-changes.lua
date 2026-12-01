@@ -154,7 +154,7 @@ function M.setup()
     vim.api.nvim_create_autocmd({ "BufNewFile", "BufReadPost", "BufWritePost", "BufFilePost" }, {
         group = group,
         callback = function(args)
-            if not vim.bo[args.buf].modified then
+            if args.event == "BufFilePost" or not vim.bo[args.buf].modified then
                 vim.b[args.buf].disk_mtime = disk_mtime(args.buf)
             end
             watch(args.buf)

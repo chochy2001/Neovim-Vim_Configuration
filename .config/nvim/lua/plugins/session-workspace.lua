@@ -37,7 +37,6 @@ return {
     {
         "ahmedkhalf/project.nvim",
         keys = { { "<leader>fp", "<cmd>Telescope projects<cr>", desc = "Find Projects" } },
-        dependencies = { "nvim-telescope/telescope.nvim" },
         event = "VeryLazy",
         config = function()
             require("project_nvim").setup({
@@ -81,7 +80,6 @@ return {
                 end
                 return detect_root()
             end
-            require("telescope").load_extension("projects")
         end,
     },
 

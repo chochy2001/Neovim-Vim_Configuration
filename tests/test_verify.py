@@ -22,6 +22,21 @@ class NeovimOutputTests(unittest.TestCase):
         )
         self.assertFalse(passed(result, self.summary))
 
+    def test_main_loop_errors_fail_even_with_a_summary(self):
+        for error in (
+            b"vim.schedule callback: boom",
+            b"Error executing luv callback: boom",
+            b"Lua callback:\nboom",
+            b'Error in User Autocommands for "Boom":',
+            b"E492: Not an editor command",
+            b"NVIM_TEST_STARTUP_ERROR: boom",
+        ):
+            with self.subTest(error=error):
+                result = subprocess.CompletedProcess(
+                    [], 0, b"PASS step 1" + error + b"\nRESULT integration: 0 failures"
+                )
+                self.assertFalse(passed(result, self.summary))
+
     def test_clean_summary_passes(self):
         result = subprocess.CompletedProcess(
             [], 0, b"PASS editor actionRESULT integration: 0 failures"

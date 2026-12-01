@@ -1,5 +1,5 @@
 -- LSP configuration using Neovim 0.12 native API (vim.lsp.config / vim.lsp.enable)
-local function java_major(home, probe)
+local function java_major(home)
     local java = vim.fs.joinpath(home, "bin", vim.fn.has("win32") == 1 and "java.exe" or "java")
     if vim.fn.executable(java) ~= 1 then
         return
@@ -15,13 +15,6 @@ local function java_major(home, probe)
             end
         end
     end
-    if probe then
-        local version = vim.system({ java, "-version" }, { text = true }):wait()
-        local output = (version.stderr or "") .. (version.stdout or "")
-        if version.code == 0 then
-            return tonumber(output:match('version "(%d+)'))
-        end
-    end
 end
 
 local function java_home_for_jdtls(is_mac)
@@ -34,9 +27,33 @@ local function java_home_for_jdtls(is_mac)
     if java_real then
         table.insert(homes, vim.fs.dirname(vim.fs.dirname(java_real)))
     end
+    local seen = {}
     for _, home in ipairs(homes) do
-        if home ~= "" and (java_major(home, true) or 0) >= 21 then
-            return home
+        if home ~= "" and not seen[home] then
+            seen[home] = true
+            local major = java_major(home)
+            if major and major >= 21 then
+                return home
+            end
+            local executable = vim.fs.joinpath(home, "bin", vim.fn.has("win32") == 1 and "java.exe" or "java")
+            if not major and vim.fn.executable(executable) == 1 then
+                local result = vim.system(
+                    { executable, "-XshowSettings:properties", "-version" },
+                    { text = true }
+                )
+                    :wait(2000)
+                local output = (result.stderr or "") .. (result.stdout or "")
+                local resolved = output:match("[\r\n]%s*java%.home%s*=%s*([^\r\n]+)")
+                local detected = tonumber(output:match('version "(%d+)')) or 0
+                if result.code == 0 and detected >= 21 and resolved then
+                    local real_home = vim.trim(resolved)
+                    local real_exe =
+                        vim.fs.joinpath(real_home, "bin", vim.fn.has("win32") == 1 and "java.exe" or "java")
+                    if vim.fn.executable(real_exe) == 1 then
+                        return real_home
+                    end
+                end
+            end
         end
     end
 end
@@ -79,6 +96,59 @@ return {
         config = function()
             local capabilities = require("cmp_nvim_lsp").default_capabilities()
             local jdtls_markers = vim.lsp.config.jdtls.root_markers
+
+            local function configure_jdtls()
+                local path = vim.api.nvim_buf_get_name(0)
+                if path == "" or path:match("^zipfile://") or vim.lsp.is_enabled("jdtls") then
+                    return
+                end
+                if vim.fn.executable("jdtls") == 1 then
+                    local home = java_home_for_jdtls(vim.fn.has("mac") == 1)
+                    if home then
+                        local project_home = vim.env.JAVA_HOME
+                        local settings
+                        if project_home and project_home ~= "" and project_home ~= home then
+                            local major = java_major(project_home)
+                            if major and major >= 9 then
+                                -- Register the shell's JDK separately so JDT LS
+                                -- can choose a Gradle-compatible daemon JVM.
+                                settings = {
+                                    java = {
+                                        configuration = {
+                                            runtimes = { { name = "JavaSE-" .. major, path = project_home } },
+                                        },
+                                    },
+                                }
+                            end
+                        end
+                        vim.lsp.config("jdtls", {
+                            capabilities = capabilities,
+                            settings = settings,
+                            init_options = { settings = settings },
+                            cmd_env = {
+                                JAVA_HOME = home,
+                                JAVA_TOOL_OPTIONS = vim.trim(
+                                    (vim.env.JAVA_TOOL_OPTIONS or "")
+                                        .. " -Djava.import.generatesMetadataFilesAtProjectRoot=false"
+                                ),
+                            },
+                            root_dir = function(buf, on_dir)
+                                -- Source archives are read-only references, not project Java buffers.
+                                local path = vim.api.nvim_buf_get_name(buf)
+                                if path ~= "" and not path:match("^zipfile://") then
+                                    on_dir(vim.fs.root(buf, jdtls_markers) or vim.fs.dirname(path))
+                                end
+                            end,
+                        })
+                        vim.lsp.enable("jdtls")
+                    end
+                end
+            end
+            vim.api.nvim_create_autocmd("FileType", {
+                group = vim.api.nvim_create_augroup("JavaLspSetup", { clear = true }),
+                pattern = "java",
+                callback = configure_jdtls,
+            })
 
             local function configure_servers()
                 -- Platform detection
@@ -159,18 +229,13 @@ return {
                     vim.lsp.config("jsonls", {
                         capabilities = capabilities,
                         cmd = { "vscode-json-language-server", "--stdio" },
-                        settings = {
-                            json = {
-                                schemas = (function()
-                                    local ok, schemastore = pcall(require, "schemastore")
-                                    if ok then
-                                        return schemastore.json.schemas()
-                                    end
-                                    return {}
-                                end)(),
-                                validate = { enable = true },
-                            },
-                        },
+                        settings = { json = { validate = { enable = true } } },
+                        before_init = function(_, config)
+                            local ok, schemastore = pcall(require, "schemastore")
+                            if ok then
+                                config.settings.json.schemas = schemastore.json.schemas()
+                            end
+                        end,
                     })
                     table.insert(enabled, "jsonls")
                 end
@@ -359,47 +424,6 @@ return {
                     table.insert(enabled, "rust_analyzer")
                 end
 
-                if vim.fn.executable("jdtls") == 1 then
-                    local home = java_home_for_jdtls(is_mac)
-                    if home then
-                        local project_home = vim.env.JAVA_HOME
-                        local settings
-                        if project_home and project_home ~= "" and project_home ~= home then
-                            local major = java_major(project_home)
-                            if major and major >= 9 then
-                                -- Register the shell's JDK separately so JDT LS
-                                -- can choose a Gradle-compatible daemon JVM.
-                                settings = {
-                                    java = {
-                                        configuration = {
-                                            runtimes = { { name = "JavaSE-" .. major, path = project_home } },
-                                        },
-                                    },
-                                }
-                            end
-                        end
-                        vim.lsp.config("jdtls", {
-                            capabilities = capabilities,
-                            settings = settings,
-                            init_options = { settings = settings },
-                            cmd_env = {
-                                JAVA_HOME = home,
-                                JAVA_TOOL_OPTIONS = vim.trim(
-                                    (vim.env.JAVA_TOOL_OPTIONS or "")
-                                        .. " -Djava.import.generatesMetadataFilesAtProjectRoot=false"
-                                ),
-                            },
-                            root_dir = function(buf, on_dir)
-                                -- Source archives are read-only references, not project Java buffers.
-                                local path = vim.api.nvim_buf_get_name(buf)
-                                if path ~= "" and not path:match("^zipfile://") then
-                                    on_dir(vim.fs.root(buf, jdtls_markers) or vim.fs.dirname(path))
-                                end
-                            end,
-                        })
-                        table.insert(enabled, "jdtls")
-                    end
-                end
                 if vim.fn.executable("OmniSharp") == 1 or vim.fn.executable("omnisharp") == 1 then
                     vim.lsp.config("omnisharp", {
                         capabilities = vim.tbl_deep_extend("force", capabilities, {
@@ -429,6 +453,9 @@ return {
 
                 -- Enable only the servers configured above
                 vim.lsp.enable(enabled)
+                if vim.bo.filetype == "java" then
+                    configure_jdtls()
+                end
             end
             configure_servers()
             -- Mason adds its bin directory before the executable guards run.
