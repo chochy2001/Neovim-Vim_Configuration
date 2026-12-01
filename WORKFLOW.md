@@ -270,7 +270,7 @@ tmux-style workflow: `<leader>tv` opens a shell on the right, `2<leader>th` a se
 
 | Key | Mode | Action |
 |-----|------|--------|
-| `<leader>aa` | Normal | opencode terminal |
+| `<leader>aa` | Normal/Visual | Send the current file or selection to OpenCode |
 | `<leader>ax` | Normal | codex terminal |
 | `<leader>ac` | Normal | claude terminal |
 | `<leader>ag` | Normal | gemini terminal |

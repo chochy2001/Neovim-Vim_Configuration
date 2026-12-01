@@ -123,7 +123,46 @@ vim.keymap.set("n", "<leader>sv", "<cmd>vsplit<cr>", { desc = "Split Vertical" }
 vim.keymap.set("n", "<leader>sh", "<cmd>split<cr>", { desc = "Split Horizontal" })
 vim.keymap.set("n", "<leader>sc", "<cmd>close<cr>", { desc = "Close Current Split" })
 vim.keymap.set("n", "<leader>so", "<cmd>only<cr>", { desc = "Close All Other Splits" })
+vim.api.nvim_create_user_command("Q", "quit<bang>", {
+    bang = true,
+    desc = "Close the current window",
+})
 vim.keymap.set("n", "<leader>_", "<C-w>_", { desc = "Maximize Split Height" })
+
+vim.keymap.set("n", "<C-q>", function()
+    local current = vim.api.nvim_get_current_buf()
+    if vim.bo[current].buftype ~= "" or not vim.bo[current].buflisted then
+        return
+    end
+    if vim.bo[current].modified then
+        vim.notify("Save the file before closing it", vim.log.levels.WARN)
+        return
+    end
+
+    local function is_file(buf)
+        return buf ~= current and vim.fn.buflisted(buf) == 1 and vim.bo[buf].buftype == ""
+    end
+    local alternate = vim.fn.bufnr("#")
+    if not is_file(alternate) then
+        alternate = nil
+        for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+            if is_file(buf) then
+                alternate = buf
+                break
+            end
+        end
+    end
+    alternate = alternate or vim.api.nvim_create_buf(true, false)
+
+    -- Move each view to another buffer before deleting the old one, so an
+    -- editor window never disappears and leaves Neo-tree on its own.
+    for _, win in ipairs(vim.fn.win_findbuf(current)) do
+        vim.api.nvim_win_set_buf(win, alternate)
+    end
+    if vim.fn.buflisted(current) == 1 then
+        vim.cmd.bdelete(current)
+    end
+end, { desc = "Close current file" })
 
 -- AI agents (claude, codex, opencode, muse, cursor, agy...) edit files from
 -- terminals, herdr panes and other apps: reload open buffers from disk

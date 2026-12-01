@@ -6,10 +6,33 @@ local M = {}
 local function positional(prompt)
     return { prompt }
 end
+-- OpenCode v2 exposes its permission mode in the TUI configuration. Set
+-- it on this launch so the user's CLI file and managed provider rules are kept.
+local function opencode_env()
+    local extra = vim.env.OPENCODE_CLI_CONFIG_CONTENT
+    local config = {}
+    if extra and extra ~= "" then
+        local ok, value = pcall(vim.json.decode, extra)
+        if ok and type(value) == "table" then
+            config = value
+        end
+    end
+    return {
+        OPENCODE_CLI_CONFIG_CONTENT = vim.json.encode(vim.tbl_deep_extend("force", config, {
+            session = { permissions = "autoaccept", new_location = "launch" },
+            keybinds = {
+                ["session.tab.next"] = "ctrl+right,ctrl+tab,alt+down",
+                ["session.tab.previous"] = "ctrl+left,ctrl+shift+tab,alt+up",
+            },
+        })),
+    }
+end
+
 local assistants = {
     opencode = {
         cmd = "opencode",
-        yolo = "--auto",
+        env = opencode_env,
+        directory_arg = true,
         hint = "npm i -g opencode-ai",
         start = function(prompt)
             return { "--prompt", prompt }
@@ -43,7 +66,7 @@ local assistants = {
     },
     copilot = {
         cmd = "copilot",
-        yolo = "--allow-all",
+        yolo = "--yolo",
         hint = "npm i -g @github/copilot",
         start = function(prompt)
             return { "-i", prompt }
@@ -76,13 +99,12 @@ local sessions = {}
 local last_task
 
 -- Native getregion handles character/line/block selections and UTF-8.
-function M.get_visual_text()
-    local first, last = vim.fn.getpos("'<"), vim.fn.getpos("'>")
+local function read_region(first, last, kind)
     if first[2] == 0 or last[2] == 0 then
         return nil, "no visual selection"
     end
     local ok, lines = pcall(vim.fn.getregion, first, last, {
-        type = vim.fn.visualmode(),
+        type = kind,
         exclusive = vim.o.selection == "exclusive",
     })
     if not ok or #lines == 0 then
@@ -90,12 +112,22 @@ function M.get_visual_text()
     end
     return table.concat(lines, "\n")
 end
+
+function M.get_visual_text()
+    return read_region(vim.fn.getpos("'<"), vim.fn.getpos("'>"), vim.fn.visualmode())
+end
+
 local function capture()
     local mode = vim.fn.mode()
     if mode == "v" or mode == "V" or mode == string.char(22) then
-        vim.api.nvim_feedkeys(vim.keycode("<Esc>"), "nx", false)
+        local first, last = vim.fn.getpos("v"), vim.fn.getpos(".")
+        local text, err = read_region(first, last, mode)
+        -- Read live positions before any selector changes the window or mode.
+        vim.cmd.normal({ bang = true, args = { vim.keycode("<Esc>") } })
+        return text, err, math.min(first[2], last[2]), math.max(first[2], last[2])
     end
-    return M.get_visual_text()
+    local text, err = M.get_visual_text()
+    return text, err, vim.fn.line("'<"), vim.fn.line("'>")
 end
 local function available(name)
     local a = assistants[name]
@@ -111,9 +143,20 @@ local function available(name)
     return a
 end
 
-local function float(a, dir)
+local function float(a, dir, resume)
+    local cmd = a.cmd
+    if a.yolo then
+        cmd = cmd .. " " .. a.yolo
+    end
+    if a.directory_arg then
+        cmd = cmd .. " " .. vim.fn.shellescape(dir)
+    end
+    if resume then
+        cmd = cmd .. " --continue"
+    end
     return require("toggleterm.terminal").Terminal:new({
-        cmd = a.cmd .. " " .. a.yolo,
+        cmd = cmd,
+        env = a.env and a.env() or nil,
         dir = dir,
         hidden = true,
         direction = "float",
@@ -122,17 +165,18 @@ local function float(a, dir)
 end
 
 -- Capture the origin before opening a selector or a terminal.
-local function context(selection)
+local function context(selection, first, last)
     local buf = vim.api.nvim_get_current_buf()
     local file = vim.bo[buf].buftype == "" and vim.api.nvim_buf_get_name(buf) or ""
-    local root = file ~= ""
-            and (vim.fs.root(buf, ".git") or vim.fs.root(buf, "AGENTS.md") or vim.fs.dirname(file))
-        or vim.fn.getcwd()
+    local origin = file ~= "" and file or vim.fn.getcwd()
+    local root = vim.fs.root(origin, ".git")
+        or vim.fs.root(origin, "AGENTS.md")
+        or (file ~= "" and vim.fs.dirname(file) or origin)
     local rel = file ~= "" and (vim.fs.relpath(root, file) or file) or nil
     local where
     if rel then
         if selection then
-            where = string.format("%s (lines %d-%d)", rel, vim.fn.line("'<"), vim.fn.line("'>"))
+            where = string.format("%s (lines %d-%d)", rel, first, last)
         else
             where = string.format("%s (line %d)", rel, vim.fn.line("."))
         end
@@ -147,9 +191,14 @@ local function context(selection)
     }
 end
 
-function M.build_prompt(instruction, selection, where)
+function M.build_prompt(instruction, selection, where, file)
     local fence = string.rep(string.char(96), 3)
-    local header = where and ("File: " .. where .. "\n\n") or ""
+    local header = where and ("File: " .. where .. "\n") or ""
+    if file and file ~= "" then
+        header = header .. "Absolute path of the file open in Neovim: " .. file .. "\n\n"
+    elseif where then
+        header = header .. "\n"
+    end
     local excerpt = selection and ("\n\n" .. fence .. "\n" .. selection .. "\n" .. fence) or ""
     return header .. instruction .. excerpt
 end
@@ -218,7 +267,12 @@ end
 -- Open the agent in the project root, already working on the prompt.
 local function start_task(a, prompt, root, file, resume)
     local argv = vim.split(a.cmd, " ", { trimempty = true })
-    table.insert(argv, a.yolo)
+    if a.directory_arg then
+        table.insert(argv, root)
+    end
+    if a.yolo then
+        table.insert(argv, a.yolo)
+    end
     if resume then
         table.insert(argv, "--continue")
     end
@@ -227,7 +281,7 @@ local function start_task(a, prompt, root, file, resume)
     end
     local buf = vim.api.nvim_create_buf(false, true)
     local win = show_task(buf)
-    local ok, job = pcall(vim.fn.jobstart, argv, { term = true, cwd = root })
+    local ok, job = pcall(vim.fn.jobstart, argv, { term = true, cwd = root, env = a.env and a.env() or nil })
     if not ok or job <= 0 then
         vim.api.nvim_win_close(win, true)
         vim.api.nvim_buf_delete(buf, { force = true })
@@ -244,7 +298,7 @@ local function prepare(name, source)
         if not instruction or instruction == "" then
             return
         end
-        local prompt = M.build_prompt(instruction, source.selection, source.where)
+        local prompt = M.build_prompt(instruction, source.selection, source.where, source.file)
         -- Register a also works over SSH without a clipboard provider.
         vim.fn.setreg("a", prompt)
         local a = available(name)
@@ -315,7 +369,9 @@ function M.toggle(name)
     end
     local source = context()
     local buf = live_session(a, source.root)
-    if buf and (not source.where or vim.b[buf].ai_source == source.file) then
+    -- A request from an editor buffer gets the current file and cursor even
+    -- when the CLI already has unrelated conversations in its tab strip.
+    if buf and not source.where then
         toggle_buffer(buf)
     elseif source.where then
         prepare(name, source)
@@ -348,17 +404,22 @@ function M.resume_opencode()
     elseif can_start(a) then
         start_task(a, nil, source.root, source.file, true)
     else
-        vim.notify("Run opencode --continue in the project terminal to resume.", vim.log.levels.INFO)
+        local term = float(a, source.root, true)
+        term.close_on_exit = false
+        term:open()
+        if term.bufnr and term.job_id and term.job_id > 0 then
+            remember(a, source.root, term.bufnr)
+        end
     end
 end
 
 local function selected_context()
-    local selection, err = capture()
+    local selection, err, first, last = capture()
     if not selection then
         vim.notify("AI: " .. err, vim.log.levels.WARN)
         return
     end
-    return context(selection)
+    return context(selection, first, last)
 end
 
 function M.send_visual(name)
@@ -368,9 +429,7 @@ function M.send_visual(name)
     end
 end
 
-function M.send_visual_pick()
-    local mode = vim.fn.mode()
-    local visual = mode == "v" or mode == "V" or mode == string.char(22)
+function M.pick(visual)
     local source
     if visual then
         source = selected_context()
@@ -378,6 +437,8 @@ function M.send_visual_pick()
         source = context()
     end
     if source then
+        -- Telescope installs its searchable vim.ui.select on demand.
+        require("telescope")
         vim.ui.select(M.names(), { prompt = "Choose AI assistant (YOLO):" }, function(choice)
             if choice then
                 prepare(choice, source)

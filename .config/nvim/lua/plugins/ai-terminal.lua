@@ -15,6 +15,14 @@ return {
                 desc = "AI: opencode",
             },
             {
+                "<leader>aa",
+                function()
+                    require("ai-terminals").send_visual("opencode")
+                end,
+                mode = "x",
+                desc = "AI: send selection to OpenCode",
+            },
+            {
                 "<leader>ax",
                 function()
                     require("ai-terminals").toggle("codex")
@@ -96,10 +104,17 @@ return {
             {
                 "<leader>as",
                 function()
-                    require("ai-terminals").send_visual_pick()
+                    require("ai-terminals").pick(false)
                 end,
-                mode = { "n", "x" },
-                desc = "AI: send file or selection",
+                desc = "AI: send current file",
+            },
+            {
+                "<leader>as",
+                function()
+                    require("ai-terminals").pick(true)
+                end,
+                mode = "x",
+                desc = "AI: send selection",
             },
         },
     },

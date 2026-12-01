@@ -175,22 +175,30 @@ Abre un repositorio con `cd ruta/al/repo && nvim`. En el panel inicial, `e`
 abre Neo-tree a la izquierda. Desde el editor, `<leader>pv` muestra u oculta
 el árbol. En el árbol, `j`/`k` mueven el cursor, `l` o `Enter` abren y
 `h` pliega una carpeta. `Ctrl-w l` vuelve al editor y `?` muestra la ayuda
-del árbol. `Backspace` sube al directorio padre y `.` toma la carpeta
+del árbol. `i` muestra el nombre completo y los detalles con poco espacio. `Backspace` sube al directorio padre y `.` toma la carpeta
 seleccionada como raíz del árbol. `<leader>fp` busca repositorios visitados.
 
-Abre un archivo y pulsa `<leader>aa` para preguntar a OpenCode, o
-`<leader>as` para elegir agente. Se envían la ruta y la línea activa.
-Si seleccionas código primero, `<leader>as` incluye también el fragmento.
-Los atajos de agentes abren sesiones con autoaprobación (YOLO), según las
-opciones que admite cada proveedor.
+Abre un archivo y pulsa `<leader>aa` para preguntar a OpenCode desde la raíz
+del repositorio, o `<leader>as` para buscar un agente. Las dos teclas funcionan
+en modo Normal y adjuntan la ruta del archivo y la línea activa. Si seleccionas
+código primero, ambas incluyen la selección.
 
-- En OpenCode, usa `Page Up` y `Page Down` para leer la conversación.
-- Desde un agente, `jj` pasa al modo Normal de Neovim. Pulsa `i` para
-  volver a escribir, o `<leader>ah` para ocultar el panel mientras trabaja.
-- `<leader>ah` recupera el último panel. `<leader>ar` recupera OpenCode
-  para el proyecto actual, incluso después de salir de su CLI.
+Las sesiones nuevas usan el modo sin aprobación interactiva admitido por el
+proveedor. OpenCode aplica `session.permissions=autoaccept` en el TUI desde
+Neovim. Las reglas de denegación que el proveedor o el workspace aplica siguen
+vigentes.
+
+- OpenCode acepta `Ctrl-Left` y `Ctrl-Right` para cambiar de conversación.
+  `Page Up` y `Page Down` desplazan el historial.
+- Desde un agente, `jj` vuelve al modo Normal. `i` vuelve a escribir en el
+  agente. `<leader>ah` oculta o recupera el panel y `<leader>ar` reanuda
+  OpenCode para el repositorio. Los paneles de Neovim se navegan con
+  `Ctrl-w h/j/k/l` desde el modo Normal.
 - `<leader>a` muestra los atajos de IA. `Ctrl-d` y `Ctrl-u` desplazan
-  el menú. `<leader>fk` abre el buscador de atajos.
+  el menú. `<leader>fk` busca atajos por nombre.
+- `Ctrl-q` cierra el archivo actual sin descartar cambios sin guardar.
+  `<leader>so` deja un solo panel. `:q!` y `:Q!` cierran una ventana forzando el
+  cierre y `:qa` sale de Neovim si todos los cambios están guardados.
 
 Con Kimi o un instalador npm de Windows que use un script de arranque,
 el prompt queda en el portapapeles y en el registro `a` para pegarlo y enviarlo.
@@ -208,6 +216,12 @@ el prompt queda en el portapapeles y en el registro `a` para pegarlo y enviarlo.
 | JSON/YAML | jsonls/yamlls (Mason) | Prettier |
 | C/C++ | clangd (Mason) | clang-format en PATH |
 | Kotlin | kotlin_lsp (JetBrains, Mason) | Según servidor/proyecto |
+| Java | jdtls (Mason, JDK 21+) | Según servidor/proyecto |
+| C# | OmniSharp (necesita .NET) | Según servidor/proyecto |
+| Ruby | ruby_lsp (Mason) | Según servidor/proyecto |
+| Svelte | svelte (Mason) | Según servidor/proyecto |
+| XML | lemminx (Mason) | Según servidor/proyecto |
+| PostgreSQL / SQL | postgres_lsp (Mason) | Según servidor/proyecto |
 | Swift | sourcekit-lsp en macOS | Según servidor/proyecto |
 | HTML/CSS | html/cssls (Mason) | Prettier |
 | PHP | intelephense (Mason) | Según servidor/proyecto |
@@ -215,7 +229,6 @@ el prompt queda en el portapapeles y en el registro `a` para pegarlo y enviarlo.
 | TOML | taplo (Mason) | Taplo LSP |
 | Rust | rust-analyzer de rustup (`rustup component add rust-analyzer`) | rustfmt a través de rust-analyzer |
 | Markdown | Sin LSP | Prettier; se ve renderizado (`<leader>tm`) |
-| SQL | Sin LSP configurado | Resaltado Tree-sitter |
 
 Mason configura su PATH antes de comprobar ejecutables. Los servidores recién
 instalados se configuran al terminar; no se habilitan otros automáticamente.

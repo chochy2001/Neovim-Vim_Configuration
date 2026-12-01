@@ -1,4 +1,57 @@
 -- LSP configuration using Neovim 0.12 native API (vim.lsp.config / vim.lsp.enable)
+local function java_home_for_jdtls(is_mac)
+    local homes = { vim.env.JDTLS_JAVA_HOME or "", vim.env.JAVA_HOME or "" }
+    if is_mac then
+        table.insert(homes, "/Applications/Android Studio.app/Contents/jbr/Contents/Home")
+    end
+    local java_path = vim.fn.exepath("java")
+    local java_real = java_path ~= "" and vim.uv.fs_realpath(java_path)
+    if java_real then
+        table.insert(homes, vim.fs.dirname(vim.fs.dirname(java_real)))
+    end
+    for _, home in ipairs(homes) do
+        if home ~= "" then
+            local java = vim.fs.joinpath(home, "bin", vim.fn.has("win32") == 1 and "java.exe" or "java")
+            if vim.fn.executable(java) == 1 then
+                local version = vim.system({ java, "-version" }, { text = true }):wait()
+                local output = (version.stderr or "") .. (version.stdout or "")
+                if version.code == 0 and (tonumber(output:match('version "(%d+)')) or 0) >= 21 then
+                    return home
+                end
+            end
+        end
+    end
+end
+
+-- JetBrains 271+ tries to open one exclusively locked database per project.
+-- A Neovim instance can use its own index without contending with another
+-- editor (or a command-line client) working on the same checkout.
+local kotlin_indices = {}
+local function kotlin_before_init(params, config)
+    local root = config.root_dir or ""
+    kotlin_indices[root] = kotlin_indices[root] or vim.fn.tempname()
+    params.initializationOptions = vim.tbl_extend("force", params.initializationOptions or {}, {
+        indexDir = kotlin_indices[root],
+    })
+end
+
+local sql_config
+local function start_postgres(dispatchers, config)
+    local env = {}
+    local project_config = vim.fs.joinpath(config.root_dir, "postgres-language-server.jsonc")
+    if not (vim.env.PGLS_CONFIG_PATH or vim.uv.fs_stat(project_config)) then
+        if not sql_config then
+            sql_config = vim.fn.tempname() .. ".jsonc"
+            vim.fn.writefile({ '{"db":{"disableConnection":true}}' }, sql_config)
+        end
+        env.PGLS_CONFIG_PATH = sql_config
+    end
+    return vim.lsp.rpc.start({ "postgres-language-server", "lsp-proxy" }, dispatchers, {
+        cwd = config.root_dir,
+        env = env,
+    })
+end
+
 return {
     -- nvim-lspconfig provides server definitions in lsp/ directory
     {
@@ -7,6 +60,7 @@ return {
         dependencies = { "hrsh7th/cmp-nvim-lsp", "mason-org/mason.nvim" },
         config = function()
             local capabilities = require("cmp_nvim_lsp").default_capabilities()
+            local jdtls_markers = vim.lsp.config.jdtls.root_markers
 
             local function configure_servers()
                 -- Platform detection
@@ -72,7 +126,10 @@ return {
                 -- Prefer the JetBrains server, with the legacy server for older installations.
                 if vim.fn.executable("intellij-server") == 1 then
                     vim.lsp.enable("kotlin_language_server", false)
-                    vim.lsp.config("kotlin_lsp", { capabilities = capabilities })
+                    vim.lsp.config("kotlin_lsp", {
+                        capabilities = capabilities,
+                        before_init = kotlin_before_init,
+                    })
                     table.insert(enabled, "kotlin_lsp")
                 elseif vim.fn.executable("kotlin-language-server") == 1 then
                     vim.lsp.config("kotlin_language_server", { capabilities = capabilities })
@@ -284,6 +341,56 @@ return {
                     table.insert(enabled, "rust_analyzer")
                 end
 
+                if vim.fn.executable("jdtls") == 1 then
+                    local home = java_home_for_jdtls(is_mac)
+                    if home then
+                        vim.lsp.config("jdtls", {
+                            capabilities = capabilities,
+                            cmd_env = {
+                                JAVA_HOME = home,
+                                JAVA_TOOL_OPTIONS = vim.trim(
+                                    (vim.env.JAVA_TOOL_OPTIONS or "")
+                                        .. " -Djava.import.generatesMetadataFilesAtProjectRoot=false"
+                                ),
+                            },
+                            root_dir = function(buf, on_dir)
+                                -- Source archives are read-only references, not project Java buffers.
+                                local path = vim.api.nvim_buf_get_name(buf)
+                                if path ~= "" and not path:match("^zipfile://") then
+                                    on_dir(vim.fs.root(buf, jdtls_markers) or vim.fs.dirname(path))
+                                end
+                            end,
+                        })
+                        table.insert(enabled, "jdtls")
+                    end
+                end
+                if vim.fn.executable("OmniSharp") == 1 or vim.fn.executable("omnisharp") == 1 then
+                    vim.lsp.config("omnisharp", {
+                        capabilities = vim.tbl_deep_extend("force", capabilities, {
+                            workspace = { workspaceFolders = false },
+                        }),
+                    })
+                    table.insert(enabled, "omnisharp")
+                end
+                for name, binary in pairs({
+                    ruby_lsp = "ruby-lsp",
+                    lemminx = "lemminx",
+                    svelte = "svelteserver",
+                }) do
+                    if vim.fn.executable(binary) == 1 then
+                        vim.lsp.config(name, { capabilities = capabilities })
+                        table.insert(enabled, name)
+                    end
+                end
+                if vim.fn.executable("postgres-language-server") == 1 then
+                    vim.lsp.config("postgres_lsp", {
+                        capabilities = capabilities,
+                        cmd = start_postgres,
+                        root_markers = { "postgres-language-server.jsonc", ".git" },
+                    })
+                    table.insert(enabled, "postgres_lsp")
+                end
+
                 -- Enable only the servers configured above
                 vim.lsp.enable(enabled)
             end
@@ -380,8 +487,8 @@ return {
         "mason-org/mason-lspconfig.nvim",
         event = { "BufReadPre", "BufNewFile" },
         dependencies = { "mason-org/mason.nvim", "neovim/nvim-lspconfig" },
-        opts = {
-            ensure_installed = vim.env.NVIM_OFFLINE == "1" and {} or {
+        opts = function()
+            local servers = {
                 "lua_ls",
                 "clangd",
                 "jsonls",
@@ -397,11 +504,23 @@ return {
                 "cssls",
                 "taplo",
                 "kotlin_lsp",
-            },
-            -- stylua ships an LSP mode but formatting is already covered
-            -- by none-ls: avoid duplicate formatting clients
-            automatic_enable = false, -- only configure_servers owns enablement
-        },
+                "jdtls",
+                "ruby_lsp",
+                "postgres_lsp",
+                "lemminx",
+                "svelte",
+            }
+            -- Mason's macOS OmniSharp manifest still references the old
+            -- net6.0 filenames. Use the official standalone build there.
+            if vim.fn.has("mac") == 0 then
+                table.insert(servers, "omnisharp")
+            end
+            return {
+                ensure_installed = vim.env.NVIM_OFFLINE == "1" and {} or servers,
+                -- Only configure_servers owns enablement.
+                automatic_enable = false,
+            }
+        end,
     },
 
     -- Auto-install formatters/linters on startup (community standard

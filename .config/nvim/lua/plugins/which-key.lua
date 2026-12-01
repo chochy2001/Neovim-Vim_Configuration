@@ -25,6 +25,25 @@ return {
                 keys = { scroll_down = "<c-d>", scroll_up = "<c-u>" },
             })
 
+            -- Which-key invalidates its buffer-local triggers on buffer and
+            -- LSP changes. Refresh after those handlers, even if Neovim stays
+            -- in Normal mode and never emits ModeChanged.
+            local group = vim.api.nvim_create_augroup("WhichKeyRefresh", { clear = true })
+            vim.api.nvim_create_autocmd({ "BufEnter", "FileType", "LspAttach", "LspDetach", "TermLeave" }, {
+                group = group,
+                callback = function(ev)
+                    vim.schedule(function()
+                        if
+                            require("which-key.config").loaded
+                            and vim.v.exiting == vim.NIL
+                            and vim.api.nvim_get_current_buf() == ev.buf
+                        then
+                            require("which-key.buf").get({ buf = ev.buf, mode = "n", update = true })
+                        end
+                    end)
+                end,
+            })
+
             -- Register group labels so which-key shows clear categories
             wk.add({
                 { "<leader>f", group = "Find/Search" },

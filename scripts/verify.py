@@ -23,7 +23,7 @@ for stream in (sys.stdout, sys.stderr):
 
 ROOT = Path(__file__).resolve().parents[1]
 ANSI_CSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
-NVIM_ERROR = re.compile(r"(?:^|[\r\n])(?:Error (?:detected|in command line)|E\d{3,}:)", re.MULTILINE)
+NVIM_ERROR = re.compile(r"Error (?:detected while processing|in command line):?|Nvim: Caught deadly signal|(?:^|[\r\n])E\d{3,}:")
 
 
 def passed(result: subprocess.CompletedProcess, summary: str) -> bool:

@@ -153,7 +153,7 @@ test("the selection agent edits while hidden and reopens the same job", function
         vim.fn.setfperm(bin .. "/codex", "rwxr-xr-x")
         vim.fn.writefile({
             "#!/bin/sh",
-            'printf "%s\\n" "$PWD" "$@" > "$AGENT_DIRECT_ARGS.tmp"',
+            'printf "%s\\n" "$OPENCODE_CLI_CONFIG_CONTENT" "$PWD" "$@" > "$AGENT_DIRECT_ARGS.tmp"',
             'mv "$AGENT_DIRECT_ARGS.tmp" "$AGENT_DIRECT_ARGS"',
             "sleep 30",
         }, bin .. "/opencode")
@@ -172,6 +172,7 @@ vim.defer_fn(function()
     vim.api.nvim_buf_set_lines(0, 0, 1, false, { "local x = 2" })
     vim.cmd("normal! 2GVj")
     vim.ui.input = function(_, cb) cb("Refactor this") end
+    require("telescope")
     vim.ui.select = function(_, _, cb) cb("codex") end
     vim.api.nvim_feedkeys(vim.keycode("<leader>as"), "mx", false)
     if %s then
@@ -209,7 +210,29 @@ vim.defer_fn(function()
         local direct_args = %q
         assert(vim.wait(5000, function() return vim.fn.filereadable(direct_args) == 1 end))
         r.direct = vim.fn.readfile(direct_args)
+        local function ask(keys)
+            toggle()
+            vim.fn.delete(direct_args)
+            vim.api.nvim_feedkeys(vim.keycode(keys), "mx", false)
+            assert(vim.wait(5000, function() return vim.fn.filereadable(direct_args) == 1 end), keys)
+            return vim.fn.readfile(direct_args)
+        end
+        vim.ui.select = function(items, _, cb)
+            r.picker_opened = vim.tbl_contains(items, "opencode")
+            cb("opencode")
+        end
+        r.normal_picker = ask("<leader>as")
+        r.visual_open = ask("V<leader>aa")
     end
+    local jobs = {}
+    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+        local job = vim.bo[buf].buftype == "terminal" and vim.b[buf].terminal_job_id
+        if job and vim.fn.jobwait({ job }, 0)[1] == -1 then
+            vim.fn.jobstop(job)
+            jobs[#jobs + 1] = job
+        end
+    end
+    if #jobs > 0 then vim.fn.jobwait(jobs, 3000) end
     vim.fn.writefile({ vim.json.encode(r) }, %q)
     vim.cmd("qa!")
 end, 1500)
@@ -254,11 +277,26 @@ end, 1500)
         assert(r.hidden, "hide did not preserve the running agent")
         assert(r.navigated and r.edited_while_hidden, "the editor could not navigate independently")
         assert(r.resumed, "reopening did not return to the same running agent")
-        eq(vim.uv.fs_realpath(repo), vim.uv.fs_realpath(r.direct[1]))
-        eq("--auto", r.direct[2])
-        eq("--prompt", r.direct[3])
-        eq("File: src/other.lua (line 1)\n\nExplain this file", table.concat(r.direct, "\n", 4))
-        eq({ "local x = 1", "local function add(a, b)", "    return a + b", "end", "return add" }, r.reloaded)
+        local function opencode_args(args)
+            local config = vim.json.decode(args[1])
+            eq("autoaccept", config.session.permissions)
+            eq("launch", config.session.new_location)
+            assert(vim.json.encode(config.keybinds["session.tab.previous"]):find("ctrl+left", 1, true))
+            assert(vim.json.encode(config.keybinds["session.tab.next"]):find("ctrl+right", 1, true))
+            eq(vim.uv.fs_realpath(repo), vim.uv.fs_realpath(args[2]))
+            eq(vim.uv.fs_realpath(repo), vim.uv.fs_realpath(args[3]))
+            eq("--prompt", args[4])
+            return table.concat(args, "\n", 5)
+        end
+        local direct_prompt = opencode_args(r.direct)
+        assert(direct_prompt:find("File: src/other.lua (line 1)", 1, true), direct_prompt)
+        assert(direct_prompt:find(other, 1, true), direct_prompt)
+        assert(direct_prompt:find("Explain this file", 1, true), direct_prompt)
+        assert(r.picker_opened, "normal <leader>as did not open the agent picker")
+        eq(direct_prompt, opencode_args(r.normal_picker))
+        local visual_prompt = opencode_args(r.visual_open)
+        assert(visual_prompt:find("File: src/other.lua (lines 1-1)", 1, true), visual_prompt)
+        assert(visual_prompt:find("return 42", 1, true), visual_prompt)
     end
     vim.fn.delete(dir, "rf")
 end)
@@ -290,7 +328,13 @@ test("terminal keys open tmux-style splits and hide them all", function()
     -- console, and their shells sometimes exit on their own there.
     local shell = vim.o.shell
     local exe = vim.v.progpath
-    vim.o.shell = (exe:find(" ") and ('"' .. exe .. '"') or exe) .. " --clean"
+    if vim.fn.has("win32") == 1 then
+        -- Killing another nvim under ConPTY can print SIGHUP during the
+        -- suite's shutdown. Use a persistent Windows shell for this fixture.
+        vim.o.shell = "cmd.exe /d /q /k"
+    else
+        vim.o.shell = (exe:find(" ") and ('"' .. exe .. '"') or exe) .. " --clean"
+    end
     local function press(keys)
         if vim.bo.buftype == "terminal" then
             vim.cmd.stopinsert()
@@ -357,6 +401,11 @@ test("terminal keys open tmux-style splits and hide them all", function()
     }))
     for _, buf in ipairs(vim.api.nvim_list_bufs()) do
         if vim.bo[buf].buftype == "terminal" then
+            local terminal_job = vim.b[buf].terminal_job_id
+            if terminal_job and vim.fn.jobwait({ terminal_job }, 0)[1] == -1 then
+                vim.fn.jobstop(terminal_job)
+                vim.fn.jobwait({ terminal_job }, 3000)
+            end
             vim.api.nvim_buf_delete(buf, { force = true })
         end
     end

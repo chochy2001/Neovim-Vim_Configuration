@@ -50,7 +50,7 @@ return {
                     enabled = true,
                     leave_dirs_open = false,
                 },
-                group_empty_dirs = false,
+                group_empty_dirs = true,
                 hijack_netrw_behavior = "open_default",
                 use_libuv_file_watcher = false, -- Disabled to avoid errors
             },
@@ -58,16 +58,16 @@ return {
             -- Safe window configuration
             window = {
                 position = "left",
-                width = 30,
+                width = function()
+                    local columns = vim.o.columns
+                    return math.min(94, math.floor(columns * (columns < 100 and 0.58 or 0.72)))
+                end,
                 mapping_options = {
                     noremap = true,
                     nowait = true,
                 },
                 mappings = {
-                    ["<space>"] = {
-                        "toggle_node",
-                        nowait = false,
-                    },
+                    ["<space>"] = "none",
                     ["<2-LeftMouse>"] = "open",
                     ["<cr>"] = "open",
                     ["h"] = "close_node",
@@ -109,10 +109,13 @@ return {
             -- ROBUST default component configuration
             default_component_configs = {
                 container = {
-                    enable_character_fade = true,
+                    enable_character_fade = false,
                 },
+                file_size = { width = 9, required_width = 66 },
+                last_modified = { width = 16, required_width = 80, format = "%y-%m-%d %H:%M" },
+                type = { enabled = false },
                 indent = {
-                    indent_size = 2,
+                    indent_size = 1,
                     padding = 1,
                     with_markers = true,
                     indent_marker = "│",

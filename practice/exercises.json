@@ -1,7 +1,7 @@
 {
   "version": "0.1.0",
   "neovim_version": "0.12.6",
-  "built_at": "2026-12-01T01:40:26Z",
+  "built_at": "2026-12-01T02:15:50Z",
   "lessons": [
     {
       "id": "lesson-1",
@@ -2517,8 +2517,8 @@
       "rows": [
         {
           "key": "<leader>aa",
-          "mode": "Normal",
-          "desc": "opencode terminal"
+          "mode": "Normal/Visual",
+          "desc": "Send the current file or selection to OpenCode"
         },
         {
           "key": "<leader>ax",
