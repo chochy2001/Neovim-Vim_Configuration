@@ -8,6 +8,12 @@ return {
 
         -- Use 'init' to configure global variables BEFORE the plugin loads
         init = function()
+            -- Use the server bundled with the pinned plugin. Otherwise the
+            -- first InsertEnter can download a different version via npx.
+            if vim.g.copilot_version == nil then
+                vim.g.copilot_version = false
+            end
+
             -- Disable Copilot for certain file types
             -- See ':help copilot-filetypes' after installing for exact syntax
             vim.g.copilot_filetypes = {

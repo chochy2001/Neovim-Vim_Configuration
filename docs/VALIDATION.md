@@ -45,6 +45,31 @@
    falla, conserva el log, reproduce el error y corrige la causa antes de
    publicar. Evita reemplazar un fallo por un salto silencioso de la prueba.
 
+### Rendimiento de arranque
+
+En macOS Apple Silicon con Neovim 0.12.6 y plugins instalados, se comparó
+`nvim --headless -i NONE --startuptime LOG .config/nvim/lua/terminals.lua +qa`
+con `NVIM_OFFLINE=1` y perfiles aislados. En 12 arranques medidos por
+configuración después de dos de calentamiento, la mediana bajó de 189,10 ms
+a 99,52 ms. El cambio lee la versión del JDK desde el archivo `release` y
+usa `java -version` cuando el metadato falta. El tiempo se mide hasta
+`NVIM STARTED`. La inicialización posterior de los servidores LSP se
+comprueba por separado.
+
+Para Java, `JDTLS_JAVA_HOME` permite elegir el JDK del servidor. Cuando
+`JAVA_HOME` indica otro JDK con metadatos de versión, se registra también
+para que JDT LS pueda elegir un runtime compatible con el Gradle del proyecto.
+En VerificadorPrecio se comprobó la inicialización y la respuesta a símbolos
+de Java con Gradle 8.7 y el JDK 17 de la terminal registrado. Durante la
+primera importación, el servidor anotó el
+[aviso interno Java Model 969](https://github.com/eclipse-jdtls/eclipse.jdt.ls/issues/3181)
+del módulo Android. Al reabrir el mismo workspace, la consulta volvió a
+responder y el servidor no registró ese aviso otra vez.
+
+Copilot usa por defecto el servidor incluido en el plugin fijado por el
+lockfile. La primera edición evita la descarga automática con `npx`.
+Se conserva la posibilidad de elegir otra versión con `g:copilot_version`.
+
 ## Registro histórico del 10 de noviembre de 2026
 
 Fecha: **10 de noviembre de 2026**. Plataforma ejecutada: macOS (Apple

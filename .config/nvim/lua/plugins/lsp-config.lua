@@ -1,4 +1,29 @@
 -- LSP configuration using Neovim 0.12 native API (vim.lsp.config / vim.lsp.enable)
+local function java_major(home, probe)
+    local java = vim.fs.joinpath(home, "bin", vim.fn.has("win32") == 1 and "java.exe" or "java")
+    if vim.fn.executable(java) ~= 1 then
+        return
+    end
+    -- A normal JDK includes its version on disk. Avoid starting
+    -- a JVM just to configure Java support while opening other files.
+    local has_release, release = pcall(vim.fn.readfile, vim.fs.joinpath(home, "release"))
+    if has_release then
+        for _, line in ipairs(release) do
+            local major = line:match('^JAVA_VERSION="(%d+)')
+            if major then
+                return tonumber(major)
+            end
+        end
+    end
+    if probe then
+        local version = vim.system({ java, "-version" }, { text = true }):wait()
+        local output = (version.stderr or "") .. (version.stdout or "")
+        if version.code == 0 then
+            return tonumber(output:match('version "(%d+)'))
+        end
+    end
+end
+
 local function java_home_for_jdtls(is_mac)
     local homes = { vim.env.JDTLS_JAVA_HOME or "", vim.env.JAVA_HOME or "" }
     if is_mac then
@@ -10,15 +35,8 @@ local function java_home_for_jdtls(is_mac)
         table.insert(homes, vim.fs.dirname(vim.fs.dirname(java_real)))
     end
     for _, home in ipairs(homes) do
-        if home ~= "" then
-            local java = vim.fs.joinpath(home, "bin", vim.fn.has("win32") == 1 and "java.exe" or "java")
-            if vim.fn.executable(java) == 1 then
-                local version = vim.system({ java, "-version" }, { text = true }):wait()
-                local output = (version.stderr or "") .. (version.stdout or "")
-                if version.code == 0 and (tonumber(output:match('version "(%d+)')) or 0) >= 21 then
-                    return home
-                end
-            end
+        if home ~= "" and (java_major(home, true) or 0) >= 21 then
+            return home
         end
     end
 end
@@ -344,8 +362,26 @@ return {
                 if vim.fn.executable("jdtls") == 1 then
                     local home = java_home_for_jdtls(is_mac)
                     if home then
+                        local project_home = vim.env.JAVA_HOME
+                        local settings
+                        if project_home and project_home ~= "" and project_home ~= home then
+                            local major = java_major(project_home)
+                            if major and major >= 9 then
+                                -- Register the shell's JDK separately so JDT LS
+                                -- can choose a Gradle-compatible daemon JVM.
+                                settings = {
+                                    java = {
+                                        configuration = {
+                                            runtimes = { { name = "JavaSE-" .. major, path = project_home } },
+                                        },
+                                    },
+                                }
+                            end
+                        end
                         vim.lsp.config("jdtls", {
                             capabilities = capabilities,
+                            settings = settings,
+                            init_options = { settings = settings },
                             cmd_env = {
                                 JAVA_HOME = home,
                                 JAVA_TOOL_OPTIONS = vim.trim(
