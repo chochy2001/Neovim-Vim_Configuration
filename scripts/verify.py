@@ -22,6 +22,17 @@ for stream in (sys.stdout, sys.stderr):
         stream.reconfigure(encoding="utf-8", errors="replace")
 
 ROOT = Path(__file__).resolve().parents[1]
+ANSI_CSI = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
+NVIM_ERROR = re.compile(r"(?:^|[\r\n])(?:Error (?:detected|in command line)|E\d{3,}:)", re.MULTILINE)
+
+
+def passed(result: subprocess.CompletedProcess, summary: str) -> bool:
+    output = ANSI_CSI.sub("", result.stdout.decode("utf-8", errors="replace"))
+    return (
+        result.returncode == 0
+        and NVIM_ERROR.search(output) is None
+        and re.search(summary + r"(?=[\r\n]|\Z)", output) is not None
+    )
 
 
 def main() -> int:
@@ -44,8 +55,6 @@ def main() -> int:
     nvim = shutil.which("nvim")
     if not nvim:
         parser.error("Neovim 0.12+ must be on PATH")
-    base = ROOT / "tmp"
-    base.mkdir(exist_ok=True)
     # Short paths avoid Windows' per-component limit in Lua's compiled cache.
     sandbox = Path(tempfile.mkdtemp(prefix="nv-"))
     env = os.environ.copy()
@@ -90,11 +99,17 @@ def main() -> int:
         if not (data / "lazy/lazy.nvim").is_dir():
             parser.error("No installed plugins found. Use --data PATH or --install.")
     commands = [
-        ("regression", [nvim, "--clean", "-l", "tests/regression.lua"]),
+        (
+            "regression",
+            [nvim, "--clean", "-l", "tests/regression.lua"],
+            r"RESULT [1-9]\d* passed, 0 failed",
+            {},
+        ),
     ]
     if args.install:
         install_env = env.copy()
         install_env.pop("NVIM_OFFLINE")
+        install_env["NVIM_TEST_LOCKFILE"] = str(ROOT / ".config/nvim/lazy-lock.json")
         result = subprocess.run(
             [
                 nvim,
@@ -102,7 +117,7 @@ def main() -> int:
                 "-u",
                 "tests/integration_init.lua",
                 "+Lazy! restore",
-                "+qa",
+                "+luafile tests/install.lua",
             ],
             cwd=ROOT,
             env=install_env,
@@ -111,8 +126,9 @@ def main() -> int:
             timeout=600,
         )
         (sandbox / "install.log").write_bytes(result.stdout)
-        if result.returncode:
+        if not passed(result, r"RESULT install: 0 failures"):
             print(result.stdout.decode("utf-8", errors="replace"))
+            print(f"Install log: {sandbox / 'install.log'}")
             return 1
     commands.append(
         (
@@ -124,6 +140,8 @@ def main() -> int:
                 "tests/integration_init.lua",
                 "+lua dofile('tests/integration.lua')",
             ],
+            r"RESULT integration: 0 failures",
+            {},
         )
     )
     if args.tools:
@@ -137,18 +155,20 @@ def main() -> int:
                     "tests/integration_init.lua",
                     "+lua dofile('tests/tools.lua')",
                 ],
+                r"RESULT tools: 0 failures",
+                {},
             )
         )
-    language_files = {}
-    for item in args.lsp_file:
-        name, path = item.split("=", 1)
-        path = Path(path).resolve()
+    for index, item in enumerate(args.lsp_file, 1):
+        name, equals, filename = item.partition("=")
+        if not equals or not re.fullmatch(r"[\w-]+", name, re.ASCII) or not filename:
+            parser.error("--lsp-file expects SERVER=PATH")
+        path = Path(filename).resolve()
         if not path.is_file():
             parser.error(f"LSP file is missing: {path}")
-        language_files[f"lsp-{name}"] = (name, path)
         commands.append(
             (
-                f"lsp-{name}",
+                f"lsp-{index:02d}-{name}",
                 [
                     nvim,
                     "--headless",
@@ -156,19 +176,17 @@ def main() -> int:
                     "tests/integration_init.lua",
                     "+lua dofile('tests/lsp.lua')",
                 ],
+                r"RESULT lsp: 0 failures",
+                {"NVIM_TEST_FILE": str(path), "NVIM_TEST_LSP": name},
             )
         )
     failures = 0
-    for name, cmd in commands:
+    for name, cmd, summary, overrides in commands:
         try:
-            run_env = env.copy()
-            if name in language_files:
-                server, path = language_files[name]
-                run_env.update(NVIM_TEST_FILE=str(path), NVIM_TEST_LSP=server)
             result = subprocess.run(
                 cmd,
                 cwd=ROOT,
-                env=run_env,
+                env={**env, **overrides},
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
                 timeout=120,
@@ -176,12 +194,7 @@ def main() -> int:
             text = result.stdout.decode("utf-8", errors="replace")
             (sandbox / f"{name}.log").write_text(text, encoding="utf-8")
             print(text)
-            bad = (
-                result.returncode != 0
-                or bool(re.search(r"Error detected|E\d{3,}:|FAIL ", text))
-                or "RESULT" not in text
-            )
-            failures += int(bad)
+            failures += int(not passed(result, summary))
         except subprocess.TimeoutExpired as exc:
             (sandbox / f"{name}.log").write_bytes(exc.stdout or b"")
             print(f"FAIL {name}: timed out")

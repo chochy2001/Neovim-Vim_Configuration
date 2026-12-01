@@ -48,7 +48,7 @@ nvim --headless "+lua local v=vim.version(); print('boot-ok '..v.major..'.'..v.m
 # Astro:  .../Footer.astro                 → astro,null-ls (Mason copy, not project node_modules)
 # JSON:   .../package.json                 → jsonls,null-ls
 # C:      a temp .c file                   → clangd,null-ls
-# Kotlin: .../MainActivity.kt              → kotlin_language_server
+# Kotlin: .../MainActivity.kt              → kotlin_lsp (JetBrains)
 # PHP:    .../index.php                    → intelephense
 # Bash:   .../*.sh                         → bashls
 # Docker: .../Dockerfile                   → dockerls

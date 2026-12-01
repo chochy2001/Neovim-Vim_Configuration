@@ -155,12 +155,17 @@ test("every AI key opens a registered assistant and each CLI has a key", functio
         assert(require("ai-terminals").has_command(cli), cli .. " is not registered")
     end
     local spec = dofile(root .. "/.config/nvim/lua/plugins/ai-terminal.lua")[1]
-    local opened, called = {}, nil
+    local opened, called, toggled = {}, nil, false
     package.loaded["ai-terminals"].toggle = function(name)
         called = name
     end
+    package.loaded["ai-terminals"].toggle_task = function()
+        toggled = true
+    end
     for _, key in ipairs(spec.keys) do
-        if (key.mode or "n") == "n" then
+        if key[1] == "<leader>ah" then
+            key[2]()
+        elseif key[1] ~= "<leader>as" and key[1] ~= "<leader>ar" and (key.mode or "n") == "n" then
             called = nil
             key[2]()
             assert(vim.tbl_contains(names, called), key[1] .. " opens unknown " .. tostring(called))
@@ -168,6 +173,7 @@ test("every AI key opens a registered assistant and each CLI has a key", functio
         end
     end
     package.loaded["ai-terminals"] = nil
+    assert(toggled, "no key hides or reopens the selection agent")
     for _, name in ipairs(names) do
         assert(opened[name], "no key opens " .. name)
     end

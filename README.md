@@ -171,12 +171,29 @@ Terminales: `<leader>tv` derecha, `<leader>th` abajo, `2<leader>tv` una segunda
 terminal; `jj` vuelve a modo Normal y `Ctrl-h/j/k/l` cambia de ventana como en tmux.
 `<leader>ta` oculta o muestra todas sin cerrar sus procesos, `<leader>tl` elige una.
 
-Visual `<leader>as` captura la selección **antes** del selector y pide una
-instrucción. Guarda el archivo y abre el agente a la derecha, en la raíz del repo,
-ya trabajando con la instrucción, el archivo, las líneas y el código. Cuando el
-agente guarda, el archivo se recarga. Con kimi (sin opción de prompt inicial) o con
-CLIs `.cmd` de npm en Windows, el prompt queda en el portapapeles y en el registro
-`a`: pégalo, revisa y envía. No se adivina el arranque con temporizadores.
+Abre un repositorio con `cd ruta/al/repo && nvim`. En el panel inicial, `e`
+abre Neo-tree a la izquierda. Desde el editor, `<leader>pv` muestra u oculta
+el árbol. En el árbol, `j`/`k` mueven el cursor, `l` o `Enter` abren y
+`h` pliega una carpeta. `Ctrl-w l` vuelve al editor y `?` muestra la ayuda
+del árbol. `Backspace` sube al directorio padre y `.` toma la carpeta
+seleccionada como raíz del árbol. `<leader>fp` busca repositorios visitados.
+
+Abre un archivo y pulsa `<leader>aa` para preguntar a OpenCode, o
+`<leader>as` para elegir agente. Se envían la ruta y la línea activa.
+Si seleccionas código primero, `<leader>as` incluye también el fragmento.
+Los atajos de agentes abren sesiones con autoaprobación (YOLO), según las
+opciones que admite cada proveedor.
+
+- En OpenCode, usa `Page Up` y `Page Down` para leer la conversación.
+- Desde un agente, `jj` pasa al modo Normal de Neovim. Pulsa `i` para
+  volver a escribir, o `<leader>ah` para ocultar el panel mientras trabaja.
+- `<leader>ah` recupera el último panel. `<leader>ar` recupera OpenCode
+  para el proyecto actual, incluso después de salir de su CLI.
+- `<leader>a` muestra los atajos de IA. `Ctrl-d` y `Ctrl-u` desplazan
+  el menú. `<leader>fk` abre el buscador de atajos.
+
+Con Kimi o un instalador npm de Windows que use un script de arranque,
+el prompt queda en el portapapeles y en el registro `a` para pegarlo y enviarlo.
 
 ## 🌐 Lenguajes y formato
 
@@ -190,7 +207,7 @@ CLIs `.cmd` de npm en Windows, el prompt queda en el portapapeles y en el regist
 | Astro | astro (Mason) | Prettier **con prettier-plugin-astro en el proyecto** |
 | JSON/YAML | jsonls/yamlls (Mason) | Prettier |
 | C/C++ | clangd (Mason) | clang-format en PATH |
-| Kotlin | kotlin_language_server (Mason; necesita un JDK) | Según servidor/proyecto |
+| Kotlin | kotlin_lsp (JetBrains, Mason) | Según servidor/proyecto |
 | Swift | sourcekit-lsp en macOS | Según servidor/proyecto |
 | HTML/CSS | html/cssls (Mason) | Prettier |
 | PHP | intelephense (Mason) | Según servidor/proyecto |

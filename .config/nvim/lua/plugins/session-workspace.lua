@@ -36,6 +36,8 @@ return {
     -- Advanced project management
     {
         "ahmedkhalf/project.nvim",
+        keys = { { "<leader>fp", "<cmd>Telescope projects<cr>", desc = "Find Projects" } },
+        dependencies = { "nvim-telescope/telescope.nvim" },
         event = "VeryLazy",
         config = function()
             require("project_nvim").setup({
@@ -69,11 +71,17 @@ return {
                 datapath = vim.fn.stdpath("data"),
             })
 
-            -- Integration with telescope
+            -- Prefer the repository over build files inside nested modules.
+            local project = require("project_nvim.project")
+            local detect_root = project.get_project_root
+            project.get_project_root = function()
+                local root = vim.fs.root(0, ".git")
+                if root then
+                    return root, "git repository"
+                end
+                return detect_root()
+            end
             require("telescope").load_extension("projects")
-
-            -- Keymaps
-            vim.keymap.set("n", "<leader>fp", "<Cmd>Telescope projects<CR>", { desc = "Find Projects" })
         end,
     },
 

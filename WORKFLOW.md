@@ -280,9 +280,13 @@ tmux-style workflow: `<leader>tv` opens a shell on the right, `2<leader>th` a se
 | `<leader>au` | Normal | cursor agent terminal (`cursor-agent`) |
 | `<leader>an` | Normal | antigravity terminal (`agy`) |
 | `<leader>ai` | Normal | kimi terminal |
-| `<leader>as` | Visual | Send the selection to an agent with an instruction (picker) |
+| `<leader>as` | Normal/Visual | Send the current file or selection with an instruction |
+| `<leader>ah` | Normal | Hide or reopen the last agent |
+| `<leader>ar` | Normal | Resume OpenCode for this project |
 
-Workflow: select code → `<leader>as` → pick agent → type what to change (for example "refactor this and add tests"). The file is saved, and the agent opens on the right, in the repository root (where it reads `AGENTS.md`), already working on a prompt with your instruction, the file and line range, and the selected code. When it saves, the file reloads in your window; review it with `<leader>gsp` or `<leader>gdo`.
+Workflow: open a file or select code → `<leader>as` → pick agent → type what to change (for example "refactor this and add tests"). The file is saved, and the agent opens on the right, in the repository root (where it reads `AGENTS.md`), already working on a prompt with your instruction, the file and cursor or selection range, and any selected code. When it saves, the file reloads in your window; review it with `<leader>gsp` or `<leader>gdo`.
+
+From the agent terminal, press `jj` and then `<leader>ah` to hide the panel while the CLI continues working. Press `<leader>ah` from the editor to reopen the same session. Use `<leader>tl` to find other running terminal jobs.
 
 Every agent starts this way except kimi, which has no flag for an initial prompt, and Windows npm shims (`.cmd`), which cannot pass multi-line text: there the CLI opens and the prompt is copied to the clipboard and register a, so paste it, review and submit. Missing CLIs show their install command instead of failing.
 

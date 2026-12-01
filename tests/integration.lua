@@ -119,17 +119,21 @@ end, 1500)
     vim.fn.delete(path)
     vim.fn.delete(out)
 end)
-test("the AI workflow: browse a repo, select code, an agent edits it, Neovim reloads", function()
+test("the selection agent edits while hidden and reopens the same job", function()
     -- A fake `codex` on PATH records its arguments and rewrites the file like
     -- a real agent (write a temp file, rename it over the original).
     local dir = vim.fn.tempname()
     local bin, repo = dir .. "/bin", dir .. "/repo"
     vim.fn.mkdir(bin, "p")
     vim.fn.mkdir(repo .. "/src", "p")
-    vim.fn.writefile({ "# Rules for agents" }, repo .. "/AGENTS.md")
+    assert(vim.system({ "git", "-C", repo, "init", "-q" }):wait().code == 0)
+    vim.fn.writefile({ "# Rules for agents" }, repo .. "/src/AGENTS.md")
     local file = repo .. "/src/app.lua"
     vim.fn.writefile({ "local x = 1", "local function add(a, b)", "return a+b end", "return add" }, file)
     local args, out = dir .. "/args.txt", dir .. "/out.json"
+    local release, other = dir .. "/release", repo .. "/src/other.lua"
+    local direct_args = dir .. "/direct.txt"
+    vim.fn.writefile({ "return 42" }, other)
     local windows = vim.fn.has("win32") == 1
     if windows then
         -- npm shims are .cmd: the config must fall back to the clipboard.
@@ -141,11 +145,19 @@ test("the AI workflow: browse a repo, select code, an agent edits it, Neovim rel
             -- read it half written (it did on the Ubuntu runner).
             'printf "%s\\n" "$PWD" "$@" > "$AGENT_ARGS.tmp"',
             'mv "$AGENT_ARGS.tmp" "$AGENT_ARGS"',
+            'until test -f "$AGENT_RELEASE"; do sleep 0.1; done',
             'printf "local x = 1\\nlocal function add(a, b)\\n    return a + b\\nend\\nreturn add\\n" > "$AGENT_FILE.tmp"',
             'mv "$AGENT_FILE.tmp" "$AGENT_FILE"',
             "sleep 30",
         }, bin .. "/codex")
         vim.fn.setfperm(bin .. "/codex", "rwxr-xr-x")
+        vim.fn.writefile({
+            "#!/bin/sh",
+            'printf "%s\\n" "$PWD" "$@" > "$AGENT_DIRECT_ARGS.tmp"',
+            'mv "$AGENT_DIRECT_ARGS.tmp" "$AGENT_DIRECT_ARGS"',
+            "sleep 30",
+        }, bin .. "/opencode")
+        vim.fn.setfperm(bin .. "/opencode", "rwxr-xr-x")
     end
     local script = string.format(
         [==[
@@ -157,9 +169,11 @@ vim.defer_fn(function()
     r.tree = #vim.tbl_filter(function(w) return vim.bo[vim.api.nvim_win_get_buf(w)].filetype == "neo-tree" end, vim.api.nvim_list_wins()) > 0
     vim.cmd("Neotree close")
     vim.cmd.edit(%q)
+    vim.api.nvim_buf_set_lines(0, 0, 1, false, { "local x = 2" })
     vim.cmd("normal! 2GVj")
     vim.ui.input = function(_, cb) cb("Refactor this") end
-    require("ai-terminals").send_visual("codex")
+    vim.ui.select = function(_, _, cb) cb("codex") end
+    vim.api.nvim_feedkeys(vim.keycode("<leader>as"), "mx", false)
     if %s then
         r.register = vim.fn.getreg("a")
     else
@@ -167,10 +181,34 @@ vim.defer_fn(function()
         r.args = vim.fn.readfile(%q)
         local layout = vim.fn.winlayout()
         local last = layout[1] == "row" and layout[2][#layout[2]]
-        r.agent_right = last and last[1] == "leaf" and vim.bo[vim.api.nvim_win_get_buf(last[2])].buftype == "terminal"
-        local src = vim.fn.bufnr(%q)
+        local agent = vim.api.nvim_win_get_buf(last[2])
+        r.agent_right = last[1] == "leaf" and vim.bo[agent].buftype == "terminal"
+        local job = vim.b[agent].terminal_job_id
+        local function toggle()
+            vim.cmd.stopinsert()
+            vim.api.nvim_feedkeys(vim.keycode("<leader>ah"), "mx", false)
+        end
+        toggle()
+        r.hidden = vim.fn.bufwinid(agent) == -1 and vim.fn.jobwait({ job }, 0)[1] == -1
+        vim.cmd.edit(%q)
+        r.navigated = vim.api.nvim_buf_get_name(0):match("other%%.lua$") ~= nil
+        local source_path = %q
+        r.saved = vim.fn.readfile(source_path)[1]
+        vim.fn.writefile({}, %q)
+        local src = vim.fn.bufnr(source_path)
         vim.wait(8000, function() return vim.api.nvim_buf_get_lines(src, 2, 3, false)[1] == "    return a + b" end)
         r.reloaded = vim.api.nvim_buf_get_lines(src, 0, -1, false)
+        r.edited_while_hidden = vim.fn.bufwinid(agent) == -1
+        toggle()
+        r.resumed = vim.api.nvim_get_current_buf() == agent
+            and vim.b.terminal_job_id == job
+            and vim.fn.jobwait({ job }, 0)[1] == -1
+        toggle()
+        vim.ui.input = function(_, cb) cb("Explain this file") end
+        vim.api.nvim_feedkeys(vim.keycode("<leader>aa"), "mx", false)
+        local direct_args = %q
+        assert(vim.wait(5000, function() return vim.fn.filereadable(direct_args) == 1 end))
+        r.direct = vim.fn.readfile(direct_args)
     end
     vim.fn.writefile({ vim.json.encode(r) }, %q)
     vim.cmd("qa!")
@@ -181,11 +219,19 @@ end, 1500)
         tostring(windows),
         args,
         args,
+        other,
         file,
+        release,
+        direct_args,
         out
     )
-    local env =
-        { AGENT_ARGS = args, AGENT_FILE = file, PATH = bin .. (windows and ";" or ":") .. vim.env.PATH }
+    local env = {
+        AGENT_ARGS = args,
+        AGENT_FILE = file,
+        AGENT_RELEASE = release,
+        AGENT_DIRECT_ARGS = direct_args,
+        PATH = bin .. (windows and ";" or ":") .. vim.env.PATH,
+    }
     local result = vim.system(
         { vim.v.progpath, "--headless", "-u", "tests/integration_init.lua", "-c", "lua " .. script },
         { env = env }
@@ -199,10 +245,19 @@ end, 1500)
     else
         local argv = table.concat(r.args, "\n")
         eq(vim.fs.normalize(vim.uv.fs_realpath(repo)), vim.fs.normalize(vim.uv.fs_realpath(r.args[1])))
+        eq("--dangerously-bypass-approvals-and-sandbox", r.args[2])
         assert(argv:find("Refactor this", 1, true), "instruction missing: " .. argv)
         assert(argv:find("File: src/app.lua (lines 2-3)", 1, true), "location missing: " .. argv)
         assert(argv:find("local function add(a, b)\nreturn a+b end", 1, true), "selection missing: " .. argv)
         assert(r.agent_right, "agent did not open on the right")
+        assert(r.saved == "local x = 2", "the source buffer was not saved before starting the agent")
+        assert(r.hidden, "hide did not preserve the running agent")
+        assert(r.navigated and r.edited_while_hidden, "the editor could not navigate independently")
+        assert(r.resumed, "reopening did not return to the same running agent")
+        eq(vim.uv.fs_realpath(repo), vim.uv.fs_realpath(r.direct[1]))
+        eq("--auto", r.direct[2])
+        eq("--prompt", r.direct[3])
+        eq("File: src/other.lua (line 1)\n\nExplain this file", table.concat(r.direct, "\n", 4))
         eq({ "local x = 1", "local function add(a, b)", "    return a + b", "end", "return add" }, r.reloaded)
     end
     vim.fn.delete(dir, "rf")

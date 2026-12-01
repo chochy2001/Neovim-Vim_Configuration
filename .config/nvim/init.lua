@@ -12,15 +12,36 @@ local lazypath = vim.fn.stdpath("data") .. "/lazy/lazy.nvim"
 if not vim.uv.fs_stat(lazypath) then
     assert(not offline, "lazy.nvim is missing; install plugins once without NVIM_OFFLINE=1")
     assert(vim.fn.executable("git") == 1, "lazy.nvim bootstrap needs git on PATH")
-    local output = vim.fn.system({
-        "git",
-        "clone",
-        "--filter=blob:none",
-        "--branch=stable",
-        "https://github.com/folke/lazy.nvim.git",
-        lazypath,
-    })
-    assert(vim.v.shell_error == 0, "lazy.nvim bootstrap failed: " .. output)
+    local parent = vim.fs.dirname(lazypath)
+    vim.fn.mkdir(parent, "p")
+    local staging = assert(vim.uv.fs_mkdtemp(vim.fs.joinpath(parent, ".bootstrap-XXXXXX")))
+    local function git(args)
+        local result = vim.system(vim.list_extend({ "git" }, args), { text = true }):wait()
+        assert(result.code == 0, "lazy.nvim bootstrap failed: " .. (result.stderr or ""))
+    end
+    local ok, err = pcall(function()
+        git({
+            "clone",
+            "--filter=blob:none",
+            "--branch=stable",
+            "https://github.com/folke/lazy.nvim.git",
+            staging,
+        })
+        local lockfile = vim.fs.joinpath(vim.fn.stdpath("config"), "lazy-lock.json")
+        if vim.fn.filereadable(lockfile) == 1 then
+            local lock = vim.json.decode(table.concat(vim.fn.readfile(lockfile), "\n"))
+            local revision = vim.tbl_get(lock, "lazy.nvim", "commit")
+            if revision then
+                git({ "-C", staging, "checkout", "--detach", revision })
+            end
+        end
+        local renamed, rename_error = vim.uv.fs_rename(staging, lazypath)
+        assert(renamed or vim.uv.fs_stat(lazypath), rename_error)
+    end)
+    if vim.uv.fs_stat(staging) then
+        vim.fn.delete(staging, "rf")
+    end
+    assert(ok, err)
 end
 vim.opt.rtp:prepend(lazypath)
 require("lsp-utils")

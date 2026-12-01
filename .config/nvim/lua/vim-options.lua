@@ -129,3 +129,7 @@ vim.keymap.set("n", "<leader>_", "<C-w>_", { desc = "Maximize Split Height" })
 -- terminals, herdr panes and other apps: reload open buffers from disk
 -- without ever overwriting unsaved edits (see lua/external-changes.lua).
 require("external-changes").setup()
+
+vim.keymap.set("n", "gd", function()
+    require("lsp-utils").definition()
+end, { desc = "Go to definition" })

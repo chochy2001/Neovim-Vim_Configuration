@@ -70,12 +70,13 @@ return {
                     },
                     ["<2-LeftMouse>"] = "open",
                     ["<cr>"] = "open",
+                    ["h"] = "close_node",
+                    ["l"] = "open",
                     ["<esc>"] = "cancel",
                     -- IntelliJ-like navigation
                     ["<leader>fe"] = "focus_preview", -- Focus back to editor
                     ["o"] = "open",
                     ["P"] = { "toggle_preview", config = { use_float = true } },
-                    ["l"] = "focus_preview",
                     ["S"] = "open_split",
                     ["s"] = "open_vsplit",
                     ["t"] = "open_tabnew",

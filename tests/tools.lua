@@ -17,7 +17,19 @@ vim.schedule(function()
         -- Windows updates can leave a loaded DLL renamed to *.so<timestamp>.
         -- Only *.so files are actual parser libraries.
         local parsers = {}
-        local parser_dir = require("nvim-treesitter.config").get_install_dir("parser")
+        local config = require("nvim-treesitter.config")
+        local parser_dir = config.get_install_dir("parser")
+        local revision_dir = config.get_install_dir("parser-info")
+        local missing = {}
+        for _, lang in ipairs(require("treesitter-parsers")) do
+            if
+                vim.fn.filereadable(vim.fs.joinpath(parser_dir, lang .. ".so")) ~= 1
+                or vim.fn.filereadable(vim.fs.joinpath(revision_dir, lang .. ".revision")) ~= 1
+            then
+                table.insert(missing, lang)
+            end
+        end
+        assert(#missing == 0, "missing configured parsers or revision files: " .. table.concat(missing, ", "))
         for file in vim.fs.dir(parser_dir) do
             local lang = file:match("^(.-)%.so$")
             if lang then
@@ -26,7 +38,8 @@ vim.schedule(function()
         end
         assert(#parsers > 0, "No parsers installed")
         for _, lang in ipairs(parsers) do
-            assert(vim.treesitter.language.add(lang), lang .. " parser did not load")
+            local path = vim.fs.joinpath(parser_dir, lang .. ".so")
+            assert(vim.treesitter.language.add(lang, { path = path }), lang .. " parser did not load")
             local parser = vim.treesitter.get_string_parser("", lang)
             assert(parser:parse()[1], lang .. " did not produce a tree")
             for _, kind in ipairs({ "highlights", "folds", "indents", "injections", "locals", "textobjects" }) do
@@ -53,14 +66,24 @@ vim.schedule(function()
                 end),
                 "none-ls did not attach"
             )
-            local client = assert(require("formatting").client(buf))
             -- on_attach precedes didOpen; allow none-ls to receive the buffer contents.
             vim.wait(200, function()
                 return false
             end)
-            vim.lsp.buf.format({ bufnr = buf, id = client.id, timeout_ms = 10000 })
-            local actual = table.concat(vim.api.nvim_buf_get_lines(buf, 0, -1, false), "\n")
-            assert(actual == fixture.expected, "unexpected output: " .. actual)
+            local function contents()
+                return table.concat(vim.api.nvim_buf_get_lines(buf, 0, -1, false), "\n")
+            end
+            vim.api.nvim_feedkeys(vim.keycode("<leader>fm"), "mx", false)
+            assert(
+                vim.wait(10000, function()
+                    return contents() == fixture.expected
+                end),
+                "format key produced: " .. contents()
+            )
+
+            vim.api.nvim_buf_set_lines(buf, 0, -1, false, { fixture.input })
+            vim.cmd.write()
+            assert(table.concat(vim.fn.readfile(path), "\n") == fixture.expected, "format on save failed")
             vim.cmd("bwipeout!")
             vim.fn.delete(path)
         end)

@@ -41,41 +41,16 @@ return {
             require("telescope").setup({
                 defaults = {
                     file_ignore_patterns = { "node_modules", ".git/" },
-                    -- Use rg when present (install it: `winget install
-                    -- BurntSushi.ripgrep.MSVC`, `brew install ripgrep`).
-                    -- Fallback is plain grep WITHOUT `--column` (GNU/BSD grep
-                    -- has no such flag); on systems with neither, live_grep
-                    -- shows a one-time hint instead of erroring.
-                    vimgrep_arguments = (function()
-                        if vim.fn.executable("rg") == 1 then
-                            return {
-                                "rg",
-                                "--color=never",
-                                "--no-heading",
-                                "--with-filename",
-                                "--line-number",
-                                "--column",
-                                "--smart-case",
-                                "--hidden",
-                            }
-                        end
-                        if vim.fn.executable("grep") == 1 then
-                            vim.schedule(function()
-                                vim.notify(
-                                    "telescope: `rg` not found, live_grep uses plain grep (install ripgrep for best results)",
-                                    vim.log.levels.WARN
-                                )
-                            end)
-                            return {
-                                "grep",
-                                "--color=never",
-                                "--with-filename",
-                                "--line-number",
-                                "--extended-regexp",
-                            }
-                        end
-                        return nil
-                    end)(),
+                    vimgrep_arguments = {
+                        "rg",
+                        "--color=never",
+                        "--no-heading",
+                        "--with-filename",
+                        "--line-number",
+                        "--column",
+                        "--smart-case",
+                        "--hidden",
+                    },
                     -- Enable treesitter syntax highlighting in preview
                     preview = {
                         treesitter = true,

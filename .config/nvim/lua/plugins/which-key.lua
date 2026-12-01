@@ -2,16 +2,27 @@
 return {
     {
         "folke/which-key.nvim",
-        event = "VeryLazy",
+        event = { "VimEnter", "VeryLazy" },
+        cmd = "WhichKey",
         config = function()
             vim.o.timeout = true
-            vim.o.timeoutlen = 300
+            vim.o.timeoutlen = 500
 
             local wk = require("which-key")
             wk.setup({
                 preset = "modern",
+                delay = 100,
+                triggers = {
+                    { "<auto>", mode = "nxso" },
+                    { "<leader>", mode = { "n", "x" } },
+                    { "<leader>a", mode = { "n", "x" } },
+                },
+                defer = function()
+                    return false
+                end,
                 plugins = { spelling = { enabled = true } },
-                win = { border = "rounded" },
+                win = { border = "rounded", no_overlap = false, height = { max = 0.45 } },
+                keys = { scroll_down = "<c-d>", scroll_up = "<c-u>" },
             })
 
             -- Register group labels so which-key shows clear categories

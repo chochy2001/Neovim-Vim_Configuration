@@ -1,7 +1,7 @@
 {
   "version": "0.1.0",
   "neovim_version": "0.12.6",
-  "built_at": "2026-11-11T15:51:28Z",
+  "built_at": "2026-12-01T01:40:26Z",
   "lessons": [
     {
       "id": "lesson-1",
@@ -2567,8 +2567,18 @@
         },
         {
           "key": "<leader>as",
-          "mode": "Visual",
-          "desc": "Send the selection to an agent with an instruction (picker)"
+          "mode": "Normal/Visual",
+          "desc": "Send the current file or selection with an instruction"
+        },
+        {
+          "key": "<leader>ah",
+          "mode": "Normal",
+          "desc": "Hide or reopen the last agent"
+        },
+        {
+          "key": "<leader>ar",
+          "mode": "Normal",
+          "desc": "Resume OpenCode for this project"
         }
       ]
     },

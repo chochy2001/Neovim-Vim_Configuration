@@ -6,35 +6,7 @@ return {
         lazy = false, -- upstream explicitly does not support lazy-loading
         build = ":TSUpdate",
         config = function()
-            local langs = {
-                "lua",
-                "vim",
-                "vimdoc",
-                "query",
-                "dart",
-                "kotlin",
-                "c",
-                "cpp",
-                "go",
-                "python",
-                "javascript",
-                "typescript",
-                "tsx",
-                "html",
-                "css",
-                "php",
-                "astro",
-                "json",
-                "yaml",
-                "toml",
-                "sql",
-                "dockerfile",
-                "markdown",
-                "markdown_inline",
-                "bash",
-                "swift",
-                "rust",
-            }
+            local langs = require("treesitter-parsers")
 
             -- Install missing parsers
             local ts = require("nvim-treesitter")

@@ -69,19 +69,13 @@ return {
                     table.insert(enabled, "sourcekit")
                 end
 
-                -- 5. Kotlin LSP
-                if vim.fn.executable("kotlin-language-server") == 1 then
-                    vim.lsp.config("kotlin_language_server", {
-                        capabilities = capabilities,
-                        cmd = { "kotlin-language-server" },
-                        filetypes = { "kotlin" },
-                        root_markers = {
-                            "settings.gradle.kts",
-                            "settings.gradle",
-                            "build.gradle.kts",
-                            "build.gradle",
-                        },
-                    })
+                -- Prefer the JetBrains server, with the legacy server for older installations.
+                if vim.fn.executable("intellij-server") == 1 then
+                    vim.lsp.enable("kotlin_language_server", false)
+                    vim.lsp.config("kotlin_lsp", { capabilities = capabilities })
+                    table.insert(enabled, "kotlin_lsp")
+                elseif vim.fn.executable("kotlin-language-server") == 1 then
+                    vim.lsp.config("kotlin_language_server", { capabilities = capabilities })
                     table.insert(enabled, "kotlin_language_server")
                 end
 
@@ -321,12 +315,6 @@ return {
                     -- Navigation (docs/WORKFLOW/IdeaVim: gd/gi — not 0.12 CTRL-] / gri)
                     vim.keymap.set(
                         "n",
-                        "gd",
-                        vim.lsp.buf.definition,
-                        vim.tbl_extend("force", opts, { desc = "Go to Definition" })
-                    )
-                    vim.keymap.set(
-                        "n",
                         "gi",
                         vim.lsp.buf.implementation,
                         vim.tbl_extend("force", opts, { desc = "Go to Implementation" })
@@ -408,7 +396,7 @@ return {
                 "html",
                 "cssls",
                 "taplo",
-                "kotlin_language_server", -- runs on a JDK; guarded by executable()
+                "kotlin_lsp",
             },
             -- stylua ships an LSP mode but formatting is already covered
             -- by none-ls: avoid duplicate formatting clients

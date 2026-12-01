@@ -77,15 +77,29 @@ return {
                 end,
                 desc = "AI: kimi",
             },
-            -- Visual: pick any agent for the occasion, type the instruction,
+            {
+                "<leader>ah",
+                function()
+                    require("ai-terminals").toggle_task()
+                end,
+                desc = "AI: hide or reopen agent",
+            },
+            {
+                "<leader>ar",
+                function()
+                    require("ai-terminals").resume_opencode()
+                end,
+                desc = "AI: resume OpenCode conversation",
+            },
+            -- Pick any agent for the occasion, type the instruction,
             -- and the selection is sent to it (prompt also kept in clipboard)
             {
                 "<leader>as",
                 function()
                     require("ai-terminals").send_visual_pick()
                 end,
-                mode = "x",
-                desc = "AI: prepare selection (pick agent)",
+                mode = { "n", "x" },
+                desc = "AI: send file or selection",
             },
         },
     },
