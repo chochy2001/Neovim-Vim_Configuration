@@ -25,6 +25,7 @@ import tempfile
 import threading
 import time
 import unittest
+from importlib.util import find_spec
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -33,22 +34,7 @@ FREE_LESSONS = 2       # lesson-1 and lesson-2 are free (1-indexed id suffix)
 FREE_MODULES_MAX = 3   # m00, m01, m02 (number 0, 1, 2) are free
 
 REQUIRE_BROWSER = os.environ.get("SLIDES_REQUIRE_BROWSER", "").strip() not in ("", "0")
-
-_VENV_PYTHON = Path(
-    "/private/tmp/claude-501/-Users-jorge-Documents-Apps/"
-    "ab6ef05f-bd50-4bda-9dc3-b87aa8a97d5a/scratchpad/venv/bin/python"
-)
-
-
-def _playwright_available() -> bool:
-    try:
-        import playwright  # noqa: F401
-        return True
-    except ImportError:
-        pass
-    return _VENV_PYTHON.exists()
-
-
+HAVE_PLAYWRIGHT = find_spec("playwright") is not None
 
 def _build_site(out_dir: Path) -> None:
     result = subprocess.run(
@@ -100,7 +86,7 @@ def setUpModule():
     _tmpdir = tempfile.TemporaryDirectory()
     _site = Path(_tmpdir.name)
     _build_site(_site)
-    if REQUIRE_BROWSER or _playwright_available():
+    if REQUIRE_BROWSER or HAVE_PLAYWRIGHT:
         _http_server, _http_port = _start_http_server(_site)
 
 
@@ -288,11 +274,8 @@ class TestNoNodeModules(unittest.TestCase):
 # (g-h) Optional Playwright browser tests
 # ---------------------------------------------------------------------------
 
-_HAVE_BROWSER = REQUIRE_BROWSER or _playwright_available()
-
-
 @unittest.skipUnless(
-    _HAVE_BROWSER,
+    REQUIRE_BROWSER or HAVE_PLAYWRIGHT,
     "Playwright not available; set SLIDES_REQUIRE_BROWSER=1 to require this test",
 )
 class TestBrowser(unittest.TestCase):
@@ -300,11 +283,9 @@ class TestBrowser(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        try:
-            from playwright.sync_api import sync_playwright
-            cls._sync_playwright = staticmethod(sync_playwright)
-        except ImportError:
-            raise unittest.SkipTest("playwright Python package not installed")
+        from playwright.sync_api import sync_playwright
+
+        cls._sync_playwright = staticmethod(sync_playwright)
 
     def _base(self) -> str:
         return f"http://127.0.0.1:{_http_port}"
@@ -359,7 +340,7 @@ class TestBrowser(unittest.TestCase):
         """Lessons 1-2 stay playable; lesson 3 shows the Academy call to action."""
         with self._sync_playwright() as p:
             browser = p.chromium.launch(headless=True)
-            page = browser.new_page()
+            page = browser.new_page(viewport={"width": 900, "height": 650})
             errors = []
             page.on("pageerror", lambda e: errors.append(str(e)))
             page.goto(self._base() + "/#lesson-3", wait_until="networkidle")
@@ -370,7 +351,9 @@ class TestBrowser(unittest.TestCase):
             self.assertIsNotNone(link, "the CTA must link to the Academy course")
             self.assertIn("Capdesis Academy", page.inner_text(".locked-lesson-cta"))
             page.goto(self._base() + "/#lesson-1", wait_until="networkidle")
-            page.wait_for_selector(".cm-content", timeout=10_000)
+            editor = page.locator(".editor-wrap").first
+            editor.scroll_into_view_if_needed()
+            editor.locator(".cm-content").wait_for(timeout=10_000)
             self.assertIsNone(page.query_selector(".locked-lesson-cta"), "lesson 1 must stay playable")
             self.assertEqual([], errors)
             browser.close()

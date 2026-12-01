@@ -27,6 +27,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from importlib.util import find_spec
 from pathlib import Path
 
 # ---------------------------------------------------------------------------
@@ -807,23 +808,11 @@ class TestPracticeUrlDualLayout(unittest.TestCase):
 # ---------------------------------------------------------------------------
 
 REQUIRE_BROWSER = os.environ.get("SLIDES_REQUIRE_BROWSER", "").strip() not in ("", "0")
-_playwright_venv = Path(
-    "/private/tmp/claude-501/-Users-jorge-Documents-Apps/"
-    "ab6ef05f-bd50-4bda-9dc3-b87aa8a97d5a/scratchpad/venv/bin/python"
-)
-
-
-def _playwright_available() -> bool:
-    try:
-        import playwright  # noqa: F401
-        return True
-    except ImportError:
-        pass
-    return _playwright_venv.exists()
+HAVE_PLAYWRIGHT = find_spec("playwright") is not None
 
 
 @unittest.skipUnless(
-    REQUIRE_BROWSER or _playwright_available(),
+    REQUIRE_BROWSER or HAVE_PLAYWRIGHT,
     "Playwright not installed; set SLIDES_REQUIRE_BROWSER=1 to require this test"
 )
 class TestBrowser(unittest.TestCase):
@@ -838,11 +827,9 @@ class TestBrowser(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        try:
-            from playwright.sync_api import sync_playwright
-            cls._sync_playwright = staticmethod(sync_playwright)
-        except ImportError:
-            raise unittest.SkipTest("playwright Python package not installed")
+        from playwright.sync_api import sync_playwright
+
+        cls._sync_playwright = staticmethod(sync_playwright)
 
     def test_first_slide_loads(self):
         index_path = REPO / "course" / "slides" / "index.html"

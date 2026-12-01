@@ -107,7 +107,7 @@ def table_keys(text):
     enabled = True
     for line in text.splitlines():
         if line.startswith("## "):
-            enabled = line not in ("## Prefix Reference", "## Workflow Tips")
+            enabled = line.rstrip() not in ("## Prefix Reference", "## Workflow Tips")
         if enabled and line.startswith("| `"):
             found.update(re.findall(KEY_PATTERN, line.split("|")[1]))
     return found
