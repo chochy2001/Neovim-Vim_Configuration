@@ -17,6 +17,9 @@
   vez. Las pruebas de terminal usan procesos reales y comprueban la selección
   de trabajos ocultos, el cierre de un trabajo durante la selección y la
   recuperación del panel cuando era la única ventana abierta.
+- La barra de navegación descarta el identificador de una petición de
+  símbolos cuando termina. Así evita enviar una cancelación redundante.
+  El nivel del log de LSP y los avisos del servidor se conservan.
 - En macOS se comprobaron 23 LSP con archivos representativos y peticiones de
   símbolos. PostgreSQL también produjo y retiró un diagnóstico sintáctico sin
   base de datos. En VerificadorPrecio se probaron cinco saltos reales con

@@ -104,6 +104,28 @@ test("gd ignores a superseded definition response at the same cursor position", 
     assert(ok, tostring(err))
     eq({ 2 }, jumps)
 end)
+test("Dropbar forgets only the symbol request that completed", function()
+    local client = { _dropbar_request_id = 9 }
+    local get_client_by_id = vim.lsp.get_client_by_id
+    vim.lsp.get_client_by_id = function(id)
+        return id == 999 and client or get_client_by_id(id)
+    end
+    local ok, err = pcall(function()
+        local function event(kind, method, id)
+            vim.api.nvim_exec_autocmds("LspRequest", {
+                data = { client_id = 999, request_id = id, request = { type = kind, method = method } },
+            })
+        end
+        event("pending", "textDocument/documentSymbol", 9)
+        event("complete", "textDocument/definition", 9)
+        event("complete", "textDocument/documentSymbol", 8)
+        eq(9, client._dropbar_request_id)
+        event("complete", "textDocument/documentSymbol", 9)
+        eq(nil, client._dropbar_request_id)
+    end)
+    vim.lsp.get_client_by_id = get_client_by_id
+    assert(ok, tostring(err))
+end)
 test("Overseer templates resolve", function()
     local completed = false
     require("overseer.template").list({ dir = vim.fn.getcwd() }, function(templates, report)
@@ -410,6 +432,7 @@ test("terminal keys open, hide, restore and stop live split jobs", function()
         return vim.tbl_filter(is_term, vim.api.nvim_tabpage_list_wins(0))
     end
     press(" tv")
+    print("Terminal fixture: opened right")
     -- Right split: the screen becomes a row whose last cell is the terminal.
     local layout = vim.fn.winlayout()
     assert(layout[1] == "row", "<leader>tv layout: " .. vim.inspect(layout))
@@ -421,6 +444,7 @@ test("terminal keys open, hide, restore and stop live split jobs", function()
     vim.cmd.stopinsert()
     vim.cmd.wincmd("h")
     press("2 th")
+    print("Terminal fixture: opened bottom")
     -- Bottom split: a column whose last cell is a full-width terminal.
     layout = vim.fn.winlayout()
     assert(layout[1] == "col", "2<leader>th did not split at the bottom: " .. vim.inspect(layout))
@@ -440,14 +464,17 @@ test("terminal keys open, hide, restore and stop live split jobs", function()
         return vim.inspect(out)
     end
     press(" ta")
+    print("Terminal fixture: hid both")
     assert(#terms() == 0, "<leader>ta left terminals visible: " .. jobs())
     local job = vim.b[first].terminal_job_id
     assert(vim.fn.jobwait({ job }, 0)[1] == -1, "hidden terminal 1 stopped running: " .. jobs())
     local before = vim.api.nvim_get_current_win()
     press(" ta")
+    print("Terminal fixture: restored both")
     eq(2, #terms())
     eq(before, vim.api.nvim_get_current_win()) -- restored without stealing focus
     press(" tv") -- same key hides terminal 1 again
+    print("Terminal fixture: hid first")
     local left = terms()
     assert(#left == 1, "<leader>tv did not hide terminal 1: " .. vim.inspect({
         windows = #left,
@@ -469,12 +496,14 @@ test("terminal keys open, hide, restore and stop live split jobs", function()
         end
     end
     press(" tl")
+    print("Terminal fixture: opened pick")
     local listed
     vim.ui.select = function(items, _, choose)
         listed = vim.tbl_contains(items, first) and vim.tbl_contains(items, second)
         choose(second)
     end
     press(" rs")
+    print("Terminal fixture: selected stop")
     local status = vim.fn.jobwait({ second_job }, 3000)[1]
     local stopped = status >= 0 or status == -3
     vim.ui.select = select
@@ -482,12 +511,14 @@ test("terminal keys open, hide, restore and stop live split jobs", function()
         vim.api.nvim_buf_delete(second, { force = true })
     end
     local stale_ok, stale_error = pcall(pick_second)
+    print("Terminal fixture: handled stale item")
 
     -- A terminal can become the only window after closing the editor split.
     vim.cmd.only()
     local editor = vim.api.nvim_get_current_win()
     vim.api.nvim_win_set_buf(editor, first)
     local hide_ok, hide_error = pcall(terminals.toggle_all)
+    print("Terminal fixture: hid sole window")
     local hidden = hide_ok and vim.fn.bufwinid(first) == -1 and vim.fn.jobwait({ job }, 0)[1] == -1
     if hidden then
         terminals.toggle_all()

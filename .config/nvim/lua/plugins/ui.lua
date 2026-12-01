@@ -84,6 +84,25 @@ return {
                 lsp = { max_depth = 3 },
             },
         },
+        config = function(_, opts)
+            local group = vim.api.nvim_create_augroup("DropbarLspRequests", { clear = true })
+            vim.api.nvim_create_autocmd("LspRequest", {
+                group = group,
+                callback = function(ev)
+                    local data = ev.data
+                    local request = data and data.request
+                    if not request or request.type ~= "complete" or request.method ~= "textDocument/documentSymbol" then
+                        return
+                    end
+                    local client = vim.lsp.get_client_by_id(data.client_id)
+                    -- Dropbar keeps this ID after the response and tries to cancel it on the next update.
+                    if client and client._dropbar_request_id == data.request_id then
+                        client._dropbar_request_id = nil
+                    end
+                end,
+            })
+            require("dropbar").setup(opts)
+        end,
     },
     -- Noice: modern command line, messages, and popups UI
     {

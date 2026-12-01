@@ -194,7 +194,9 @@ def main() -> int:
             text = result.stdout.decode("utf-8", errors="replace")
             (sandbox / f"{name}.log").write_text(text, encoding="utf-8")
             print(text)
-            failures += int(not passed(result, summary))
+            if not passed(result, summary):
+                print(f"FAIL {name}: Neovim exit status {result.returncode}; expected a passing suite summary")
+                failures += 1
         except subprocess.TimeoutExpired as exc:
             (sandbox / f"{name}.log").write_bytes(exc.stdout or b"")
             print(f"FAIL {name}: timed out")
