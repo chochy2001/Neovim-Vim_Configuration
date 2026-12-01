@@ -82,6 +82,24 @@ bajó de 22,41 a 15,51 ms y se conservaron las 62 coincidencias de código.
 Ripgrep omite `.git` y `node_modules` antes de recorrerlos. El selector
 real se probó también con `.github` y con nombres de directorio parecidos.
 
+### Navegación y Rust
+
+Con Neovim 0.12.6 en macOS Apple Silicon, se alternaron 20 saltos por versión
+a `java.util.ArrayList` en el mismo `src.zip` del JDK 17, después de dos
+de calentamiento. La mediana del tiempo que `gd` mantuvo ocupado el editor
+bajó de 9,22 a 1,24 ms. La llegada a la definición pasó de 9,22 a 9,58 ms.
+La lectura del archivo ahora se completa en segundo plano.
+
+`:ProjectGrepWord` busca una palabra completa desde la raíz Git del archivo.
+`:LspStatus` distingue los clientes del búfer activo de los de la sesión
+completa, accesibles con `:LspStatus!`. La prueba de ejecución de JavaScript
+ejecuta Node sin abrir un cliente LSP para el archivo temporal.
+
+Ripgrep y StyLua ya usan Rust. Para un proyecto con `Cargo.toml`,
+`<leader>rp` ofrece las tareas de Cargo que detecta Overseer. Se comprobaron
+`cargo check`, `cargo test`, `cargo fmt --check` y una respuesta de
+`rust_analyzer` en un proyecto temporal sin dependencias.
+
 ## Registro histórico del 10 de noviembre de 2026
 
 Fecha: **10 de noviembre de 2026**. Plataforma ejecutada: macOS (Apple

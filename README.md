@@ -196,6 +196,9 @@ vigentes.
   `Ctrl-w h/j/k/l` desde el modo Normal.
 - `<leader>a` muestra los atajos de IA. `Ctrl-d` y `Ctrl-u` desplazan
   el menú. `<leader>fk` busca atajos por nombre.
+- `<leader>fw` busca la palabra bajo el cursor desde la raíz Git.
+  `<leader>xs` muestra los LSP del archivo activo y cuáles admiten `gd`.
+  `:LspStatus!` muestra todos los clientes de la sesión.
 - `Ctrl-q` cierra el archivo actual sin descartar cambios sin guardar.
   `<leader>so` deja un solo panel. `:q!` y `:Q!` cierran una ventana forzando el
   cierre y `:qa` sale de Neovim si todos los cambios están guardados.

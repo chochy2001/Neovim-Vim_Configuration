@@ -59,6 +59,7 @@ Leader prefixes and the chords listed in `.ideavimrc` match Neovim where Intelli
 |-----|------|--------|
 | `<leader>ff` | Normal | Find files |
 | `<leader>fg` | Normal | Live grep (search in files) |
+| `<leader>fw` | Normal | Find the whole word under the cursor in the Git project |
 | `<leader>fo` | Normal | Recent/old files |
 | `<leader>fb` | Normal | Buffers |
 | `<leader>fh` | Normal | Help tags |
@@ -198,6 +199,7 @@ Leader prefixes and the chords listed in `.ideavimrc` match Neovim where Intelli
 | `<leader>xx` | Normal | Toggle trouble |
 | `<leader>xw` | Normal | Workspace diagnostics |
 | `<leader>xd` | Normal | Document diagnostics |
+| `<leader>xs` | Normal | LSP clients for the current buffer |
 | `<leader>xl` | Normal | Location list |
 | `<leader>xq` | Normal | Quickfix list |
 | `<leader>xt` | Normal | TODOs in trouble |
@@ -471,7 +473,9 @@ These only work on the CAPDESIS dashboard (`nvim` with no file):
 | `:Mason` | Install/manage LSP servers, formatters, debuggers |
 | `:checkhealth vim.lsp` | Active LSP servers |
 | `:LspRestartDart` | Restart Dart LSP |
-| `:LspStatus` | Check LSP status |
+| `:LspStatus` | List LSP clients for the current buffer and their definition support |
+| `:LspStatus!` | List all LSP clients in this session |
+| `:ProjectGrepWord` | Search the Git project for the whole word under the cursor |
 | `:CheckFormatters` | List available formatters |
 | `:CopilotChat` | Open AI chat |
 | `:GrugFar` | Advanced find/replace |

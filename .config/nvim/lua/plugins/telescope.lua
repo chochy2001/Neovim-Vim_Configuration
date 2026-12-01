@@ -25,10 +25,11 @@ return {
             "nvim-telescope/telescope-ui-select.nvim",
         },
         -- Load on demand (command or any finder key) instead of at startup
-        cmd = "Telescope",
+        cmd = { "Telescope", "ProjectGrepWord" },
         keys = {
             { "<leader>ff", desc = "Find Files" },
             { "<leader>fg", desc = "Find Grep" },
+            { "<leader>fw", "<cmd>ProjectGrepWord<cr>", desc = "Find word under cursor in project" },
             { "<leader>fo", desc = "Find Old Files" },
             { "<leader>fb", desc = "Find Buffers" },
             { "<leader>fh", desc = "Find Help" },
@@ -85,6 +86,25 @@ return {
                 },
             })
             local builtin = require("telescope.builtin")
+            vim.api.nvim_create_user_command("ProjectGrepWord", function()
+                local word = vim.fn.expand("<cword>")
+                if word == "" then
+                    vim.notify("Move the cursor onto a word to search", vim.log.levels.INFO)
+                    return
+                end
+                if vim.fn.executable("rg") ~= 1 then
+                    vim.notify("ProjectGrepWord requires ripgrep (rg) on PATH", vim.log.levels.WARN)
+                    return
+                end
+                local cwd = vim.fn.getcwd()
+                local root = vim.bo.buftype == "" and vim.fs.root(0, ".git")
+                builtin.grep_string({
+                    cwd = root or vim.fs.root(cwd, ".git") or cwd,
+                    search = word,
+                    word_match = "-w",
+                    prompt_title = "Project matches for " .. word,
+                })
+            end, { desc = "Search the Git project for the whole word under the cursor" })
             -- Unified Find/Files category with <leader>f* prefix
             vim.keymap.set("n", "<leader>ff", builtin.find_files, { desc = "Find Files" })
             vim.keymap.set("n", "<leader>fg", builtin.live_grep, { desc = "Find Grep" })

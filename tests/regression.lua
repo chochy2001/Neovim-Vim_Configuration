@@ -25,6 +25,31 @@ test("AI copies only the selected characters", function()
     vim.cmd.normal({ args = { vim.keycode("<Esc>") }, bang = true })
     eq("SELECT", require("ai-terminals").get_visual_text())
 end)
+test("LspStatus scopes clients to the current buffer unless bang is given", function()
+    require("lsp-utils")
+    local get_clients, notify = vim.lsp.get_clients, vim.notify
+    local messages = {}
+    vim.lsp.get_clients = function(opts)
+        if opts.bufnr then
+            eq(vim.api.nvim_get_current_buf(), opts.bufnr)
+            return {}
+        end
+        return { { id = 42, name = "other-buffer-server" } }
+    end
+    vim.notify = function(message, level)
+        eq(vim.log.levels.INFO, level)
+        messages[#messages + 1] = message
+    end
+    local ok, err = pcall(function()
+        vim.cmd.LspStatus()
+        vim.cmd("LspStatus!")
+    end)
+    vim.lsp.get_clients, vim.notify = get_clients, notify
+    assert(ok, tostring(err))
+    eq(2, #messages)
+    eq("No LSP client attached to this buffer", messages[1])
+    assert(messages[2]:find("other-buffer-server", 1, true), messages[2])
+end)
 test("Dart restart delegates to flutter-tools without stopping other projects", function()
     local stopped, restarted = 0, 0
     local get_clients = vim.lsp.get_clients

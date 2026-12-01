@@ -77,6 +77,37 @@ test("Telescope ignores exact directory names with either path separator", funct
         assert(not ignored("src" .. sep .. "my_node_modules.md"))
     end
 end)
+test("project word search starts at the current file's Git root", function()
+    local dir = vim.fn.tempname()
+    vim.fn.mkdir(dir .. "/.git", "p")
+    vim.fn.mkdir(dir .. "/nested", "p")
+    local buf = vim.api.nvim_create_buf(false, true)
+    vim.bo[buf].buftype = ""
+    vim.api.nvim_buf_set_name(buf, dir .. "/nested/source.txt")
+    vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "searchTarget" })
+    local builtin = require("telescope.builtin")
+    local grep = builtin.grep_string
+    local executable = vim.fn.executable
+    local args
+    builtin.grep_string = function(opts)
+        args = opts
+    end
+    vim.fn.executable = function(exe)
+        return exe == "rg" and 1 or executable(exe)
+    end
+    local ok, err = pcall(vim.api.nvim_buf_call, buf, function()
+        vim.api.nvim_win_set_cursor(0, { 1, 0 })
+        vim.cmd.ProjectGrepWord()
+    end)
+    builtin.grep_string = grep
+    vim.fn.executable = executable
+    vim.api.nvim_buf_delete(buf, { force = true })
+    vim.fn.delete(dir, "rf")
+    assert(ok, tostring(err))
+    eq(vim.fs.normalize(dir), vim.fs.normalize(args.cwd))
+    eq("searchTarget", args.search)
+    eq("-w", args.word_match)
+end)
 test("gd ignores a superseded definition response at the same cursor position", function()
     local buf = vim.api.nvim_create_buf(false, true)
     vim.api.nvim_buf_set_name(buf, vim.fn.tempname())
@@ -408,7 +439,10 @@ test("RunFile preserves literal template words in paths", function()
     vim.fn.mkdir(dir, "p")
     local path = dir .. "/test.js"
     vim.fn.writefile({ "console.log('runner-dispatch-ok')" }, path)
-    vim.cmd.edit(vim.fn.fnameescape(path))
+    -- The fixture tests shell dispatch. Starting vtsls here races its
+    -- attachment against the immediate cleanup of the temporary buffer.
+    vim.cmd("noautocmd edit " .. vim.fn.fnameescape(path))
+    vim.cmd("noautocmd setfiletype javascript")
     local utils = require("code_runner.utils")
     local dispatch, rendered = utils.runMode, nil
     utils.runMode = function(_, command)

@@ -1,7 +1,7 @@
 {
   "version": "0.1.0",
   "neovim_version": "0.12.6",
-  "built_at": "2026-12-01T02:15:50Z",
+  "built_at": "2026-12-01T17:21:57Z",
   "lessons": [
     {
       "id": "lesson-1",
@@ -1911,6 +1911,11 @@
           "desc": "Live grep (search in files)"
         },
         {
+          "key": "<leader>fw",
+          "mode": "Normal",
+          "desc": "Find the whole word under the cursor in the Git project"
+        },
+        {
           "key": "<leader>fo",
           "mode": "Normal",
           "desc": "Recent/old files"
@@ -2304,6 +2309,11 @@
           "key": "<leader>xd",
           "mode": "Normal",
           "desc": "Document diagnostics"
+        },
+        {
+          "key": "<leader>xs",
+          "mode": "Normal",
+          "desc": "LSP clients for the current buffer"
         },
         {
           "key": "<leader>xl",
