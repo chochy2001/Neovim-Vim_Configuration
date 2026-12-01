@@ -1,4 +1,43 @@
-# Validación de la revisión
+# Validación y mantenimiento
+
+## Configuración actual
+
+- La instalación limpia verifica la revisión de cada plugin configurado y falla
+  ante errores de Neovim, señales y resúmenes ausentes, incluso con código de
+  salida cero. La [matriz validate](https://github.com/chochy2001/Neovim-Vim_Configuration/actions/runs/46560843634)
+  confirmó Windows, macOS y Linux después del cambio de la prueba de terminales.
+- La integración comprueba la apertura de agentes desde el archivo y desde
+  una selección, con CLI local simulada. Verifica directorio, ruta absoluta,
+  prompt, ocultación, reapertura y recarga de archivos. Las respuestas de
+  proveedores y sus políticas administradas se comprueban por separado.
+- Telescope prueba dos archivos del mismo nombre en distintos directorios,
+  el nombre completo en la fila, las coordenadas y la ruta real de la entrada.
+- En macOS se comprobaron 23 LSP con archivos representativos y peticiones de
+  símbolos. PostgreSQL también produjo y retiró un diagnóstico sintáctico sin
+  base de datos. En VerificadorPrecio se probaron cinco saltos reales con
+  `gd` y sus regresos con `Ctrl-o`, y dos instancias de Kotlin simultáneas.
+  Son comprobaciones representativas por lenguaje, no un análisis de todos los
+  archivos de cada repositorio.
+- [practice-pages](https://github.com/chochy2001/Neovim-Vim_Configuration/actions/workflows/pages.yml)
+  prueba en Chromium el sitio generado y publica ese mismo artefacto. La
+  comprobación posterior pide `revision.txt` al sitio público y compara su
+  contenido con el commit del workflow.
+
+### Actualizar otro equipo
+
+1. Guarda los archivos, sal con `:qa` y ejecuta `git pull --ff-only` en la
+   copia del repositorio enlazada a Neovim.
+2. Abre una sesión nueva. Ejecuta `:Lazy restore` si cambió el lockfile y
+   `:checkhealth` para revisar el entorno. Abre un archivo de cada lenguaje
+   que uses y consulta `:LspStatus` y `:Mason` si falta un servidor.
+3. Desde la raíz, ejecuta `python scripts/verify.py`, y añade `--tools`
+   para comprobar parsers y formateadores instalados. Para una instalación
+   aislada desde cero, usa `python scripts/verify.py --install`.
+4. Las revisiones programadas detectan regresiones externas. Si un paso
+   falla, conserva el log, reproduce el error y corrige la causa antes de
+   publicar. Evita reemplazar un fallo por un salto silencioso de la prueba.
+
+## Registro histórico del 10 de noviembre de 2026
 
 Fecha: **10 de noviembre de 2026**. Plataforma ejecutada: macOS (Apple
 Silicon), Neovim **0.12.6**; la CI repite las suites en Windows, Linux y macOS.

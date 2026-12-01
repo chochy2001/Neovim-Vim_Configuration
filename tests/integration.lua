@@ -40,6 +40,26 @@ test("compatibility adapter preserves Neovim APIs", function()
     local colors = require("git-conflict.colors")
     assert(colors.shade_color(0x808080, -50) == "#404040")
 end)
+test("long Telescope paths show the full basename and distinguish source sets", function()
+    local make_entry = require("telescope.make_entry").gen_from_vimgrep({ cwd = vim.fn.getcwd() })
+    local filename = "PoliticasKioscoContractTest.kt"
+    local sep = package.config:sub(1, 1)
+    local results = {}
+    for _, source_set in ipairs({ "main", "test" }) do
+        local relative = table.concat({
+            "applicationmodule", "src", source_set, "java", "companynamespace", "kiosco", filename,
+        }, sep)
+        local entry = make_entry(relative .. ":12:7: matched text")
+        local display = entry.display(entry)
+        assert(display:find(filename, 1, true), display)
+        assert(display:find(source_set, 1, true), display)
+        assert(not display:find("applicationmodule", 1, true), display)
+        assert(display:find(":12:7:", 1, true), display)
+        eq(vim.fs.normalize(vim.fs.joinpath(vim.fn.getcwd(), relative)), vim.fs.normalize(entry.path))
+        results[source_set] = display
+    end
+    assert(results.main ~= results.test, "same-name files collapsed into the same result")
+end)
 test("Overseer templates resolve", function()
     local completed = false
     require("overseer.template").list({ dir = vim.fn.getcwd() }, function(templates, report)

@@ -295,7 +295,7 @@ Esta config añade (mismo significado, con leader): `<leader>sv` vertical, `sh` 
 
 Buffers con pestañas de bufferline: `Shift-l` / `Shift-h` siguiente/anterior, `<leader>bn` `bp` `bd`.
 
-**Saltos.** Cada vez que haces un salto grande (`G`, `/`, `gd` más adelante), Vim guarda el sitio. `Ctrl-o` vuelve atrás, `Ctrl-i` adelante. `:jumps` lista. `<leader>b` en esta config es “atrás” de historial (como el Back del IDE); espera 300 ms porque `bn`/`bp` empiezan igual.
+**Saltos.** Cada vez que haces un salto grande (`G`, `/`, `gd` más adelante), Vim guarda el sitio. `Ctrl-o` vuelve atrás, `Ctrl-i` adelante. `:jumps` lista. `<leader>b` en esta config es “atrás” de historial (como el Back del IDE); espera a que venza el tiempo de la secuencia porque `bn` y `bp` empiezan igual.
 
 **Marcas.** `ma` guarda la posición en la marca `a`. `'a` vuelve al inicio de esa línea, `` `a `` a la columna exacta. Marcas `A` a `Z` son globales (otro archivo).
 
@@ -385,18 +385,19 @@ Flujo típico: `<leader>ff` abre → `ciw` edita → `gd` definición (si hay LS
 
 # 10. IA con Neovim
 
-Los agentes de IA son programas de terminal (opencode, Codex, Claude, Gemini, Grok, Copilot, muse, Cursor, Antigravity, kimi) que leen tu proyecto y editan archivos. Esta config los abre en una terminal flotante: `<leader>aa` opencode, `<leader>ax` Codex, `<leader>ac` Claude, `<leader>ag` Gemini, `<leader>ak` Grok, `<leader>ap` Copilot, `<leader>am` muse, `<leader>au` Cursor, `<leader>an` Antigravity y `<leader>ai` kimi. Cada uno usa su propia cuenta; la config no guarda claves.
-
-Pedir un cambio sobre código concreto: selecciona en Visual y pulsa `<leader>as`. Eliges el agente y escribes qué quieres ("refactoriza esto", "añade pruebas"). El archivo se guarda y el agente se abre a la derecha, en la raíz del repo, ya trabajando con tu instrucción, el archivo, las líneas y el código seleccionado. Con kimi, o en Windows con CLIs instalados por npm, el texto queda en el portapapeles y en el registro `a`: pégalo, revisa y envía.
+Los agentes de IA usan las cuentas de sus propias CLI. Abre un archivo y pulsa
+`<leader>aa` para preguntar a OpenCode o `<leader>as` para buscar un agente.
+En modo Normal se adjuntan la ruta absoluta y la línea activa. En modo Visual
+también se adjunta el fragmento seleccionado. La CLI se abre desde la raíz Git.
 
 El flujo completo de un día de trabajo:
 
-1. `nvim` en la carpeta de tus proyectos; `<leader>fp` abre un proyecto reciente y `<leader>ff` busca un archivo.
-2. `<leader>pv` abre el árbol de carpetas: `j`/`k` para moverte, `Enter` abre, `<leader>pv` lo cierra.
-3. Lee el código: `gd` va a la definición, `K` muestra la documentación, `gR` lista las referencias y `Ctrl-o` vuelve.
-4. Selecciona con `V` y pide el cambio con `<leader>as`.
-5. Mira trabajar al agente a la derecha; cuando guarda, el archivo se recarga solo.
-6. Revisa: `<leader>gsp` muestra el cambio del bloque, `<leader>gdo` el diff completo y `<leader>gsr` deshace un bloque que no te guste.
+1. Abre Neovim desde el repositorio. `<leader>fp` busca proyectos recientes y `<leader>ff` busca archivos. Las búsquedas muestran primero el nombre y después una ruta abreviada.
+2. `<leader>pv` abre el árbol de carpetas. Muévete con `j` y `k`, abre con `Enter` y consulta el nombre y los detalles con `i`.
+3. `gd` busca una definición y `Ctrl-o` vuelve. Si el servidor no devuelve un destino y no hay una declaración exacta, Neovim ofrece coincidencias de texto.
+4. Selecciona con `V` y pulsa `<leader>aa` o `<leader>as`. Con Kimi o algunos instaladores npm de Windows, pega el prompt preparado desde el portapapeles o el registro `a`.
+5. Pulsa `jj` y luego `<leader>ah` para ocultar el panel mientras trabaja. Pulsa `<leader>ah` para recuperarlo e `i` para escribir. En OpenCode, `Ctrl-Left` y `Ctrl-Right` cambian de conversación.
+6. Revisa con `<leader>gdo` y cierra el diff con `<leader>gdq`. `Ctrl-q` cierra el archivo activo y protege tu edición si hay cambios sin guardar.
 
 Si el agente edita un archivo que tienes abierto, Neovim lo recarga solo, también si el agente corre en otro panel de herdr o tmux. Si tú tenías cambios sin guardar, Neovim avisa y no los pisa: `:e!` toma la versión del disco y `:w` guarda la tuya. Revisa lo que cambió con `<leader>gsp` (vista del cambio) o `<leader>gdo` (diff).
 
@@ -432,7 +433,7 @@ Tablas largas: [WORKFLOW.md](WORKFLOW.md). Aquí los atajos abreviados como `fg`
 
 **Flutter**: `fla` run, `flr` reload, `fls` restart, `flq` quit.
 
-**Copilot / AI**: CopilotChat `cc`. Visual `<leader>as` envía la selección al agente que elijas con tu instrucción, y el agente empieza a trabajar. Siempre queda una copia en el registro `a`.
+**Copilot / AI**: CopilotChat `cc`. `<leader>as` envía el archivo o la selección con una instrucción. Siempre queda una copia del prompt en el registro `a`.
 
 **undotree**: `<leader>u` en *normal* es el árbol de undo. En *visual*, `<leader>u` convierte a minúsculas; no activa el árbol.
 

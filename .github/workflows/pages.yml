@@ -99,6 +99,13 @@ jobs:
           SLIDES_REQUIRE_BROWSER: "1"
         run: python -m unittest tests/test_pages_teaser.py -v
         timeout-minutes: 5
+      - name: Stamp verified Pages site
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        run: printf '%s\n' "$GITHUB_SHA" > _site/revision.txt
+      - uses: actions/upload-pages-artifact@v5
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        with:
+          path: _site/
 
   deploy:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -114,17 +121,20 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.13"
       - uses: actions/configure-pages@v6
-      # Practice page at the root (lessons 1-2 free; rest locked),
-      # slides under /slides/ (modules 0-2 free; rest locked).
-      - name: Assemble site
-        run: python scripts/build_pages_site.py --out _site
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: _site/
       - id: deployment
         uses: actions/deploy-pages@v5
+      - name: Verify the public revision
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          for attempt in {1..12}; do
+            revision=$(curl --fail --silent --max-time 10 --location "${PAGE_URL%/}/revision.txt?sha=$GITHUB_SHA" || true)
+            if [[ "$revision" == "$GITHUB_SHA" ]]; then
+              echo "Verified public Pages revision $revision"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Published revision did not match $GITHUB_SHA"
+          exit 1
