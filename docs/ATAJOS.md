@@ -56,7 +56,9 @@ con `ysiw)` y elimina los paréntesis con `ds)`.
 
 **Usa** Flash, Tagbar y nvim-treesitter-textobjects en un archivo de código.
 Tagbar requiere un ctags compatible. Los objetos dependen del parser y
-de las consultas del lenguaje.
+de las consultas del lenguaje. Con un operador, los saltos de Tree-sitter
+incluyen el carácter de destino. Para borrar una declaración completa,
+usa el objeto de texto de la función o de la clase.
 **Prueba** Entra en una función y pulsa `vif`. Comprueba la selección.
 Sal con Esc y pulsa `]f` para ir al comienzo de la siguiente función.
 
@@ -69,6 +71,7 @@ Sal con Esc y pulsa `]f` para ir al comienzo de la siguiente función.
 | `<leader>tb` | Normal | Abre o cierra el esquema de símbolos de Tagbar. |
 | `af` / `if` | Visual / operador | Selecciona la función completa o su interior. |
 | `ac` / `ic` | Visual / operador | Selecciona la clase completa o su interior. |
+| `daf` / `dac` | Normal | Borra la función o clase completa. La declaración siguiente conserva su primera letra. |
 | `aa` / `ia` | Visual / operador | Selecciona el argumento con su contexto o solo su interior. |
 | `ai` / `ii` | Visual / operador | Selecciona el condicional completo o su interior. |
 | `al` / `il` | Visual / operador | Selecciona el bucle completo o su interior. |

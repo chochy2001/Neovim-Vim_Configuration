@@ -51,6 +51,9 @@ Leader prefixes and the chords listed in `.ideavimrc` match Neovim where Intelli
 | `<leader>sa` | Normal | Swap argument with next |
 | `<leader>sA` | Normal | Swap argument with previous |
 
+Tree-sitter motions include the destination character when used with an
+operator. Use `daf` or `dac` to delete the whole function or class.
+
 ---
 
 ## Find & Search (Telescope)
