@@ -511,22 +511,25 @@ test("terminal keys open, hide, restore and stop live split jobs", function()
     local status = vim.fn.jobwait({ second_job }, 3000)[1]
     local stopped = status >= 0 or status == -3
     vim.ui.select = select
+    local before_pick = vim.api.nvim_get_current_win()
     local stale_ok, stale_error = pcall(pick_second)
+    local stale_ignored = vim.api.nvim_get_current_win() == before_pick
     print("Terminal fixture: handled stale item")
 
     -- A terminal can become the only window after closing the editor split.
     vim.cmd.only()
-    local editor = vim.api.nvim_get_current_win()
-    vim.api.nvim_win_set_buf(editor, first)
+    vim.api.nvim_win_set_buf(0, first)
     local hide_ok, hide_error = pcall(terminals.toggle_all)
     print("Terminal fixture: hid sole window")
     local hidden = hide_ok and vim.fn.bufwinid(first) == -1 and vim.fn.jobwait({ job }, 0)[1] == -1
+    local editor = vim.api.nvim_get_current_win()
     if hidden then
         terminals.toggle_all()
     end
     local restored = vim.fn.bufwinid(first) ~= -1 and vim.api.nvim_get_current_win() == editor
     print("Terminal fixture: restored sole window")
     vim.cmd("silent! only")
+    print("Terminal fixture: detached restored split")
     vim.fn.writefile({}, release)
     local released = vim.fn.jobwait({ job }, 5000)[1] == 0
     print("Terminal fixture: released first job")
@@ -545,6 +548,7 @@ test("terminal keys open, hide, restore and stop live split jobs", function()
     vim.fn.delete(release)
     assert(listed and stopped, "the stop picker did not list and stop the requested split job")
     assert(stale_ok, tostring(stale_error))
+    assert(stale_ignored, "selecting a stopped terminal changed focus")
     assert(hidden, tostring(hide_error))
     assert(restored, "the terminal did not reopen without stealing focus")
     assert(released, "the remaining terminal did not exit cleanly")

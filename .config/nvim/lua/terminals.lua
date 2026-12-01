@@ -42,8 +42,7 @@ end
 local function hide(win)
     if vim.fn.winlayout()[1] == "leaf" then
         -- Keep an editor window when the terminal is the last split.
-        vim.api.nvim_win_set_buf(win, vim.api.nvim_create_buf(true, false))
-        return
+        vim.api.nvim_open_win(vim.api.nvim_create_buf(true, false), true, { split = "left", win = win })
     end
     vim.api.nvim_win_hide(win)
 end
