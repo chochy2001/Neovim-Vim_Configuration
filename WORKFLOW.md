@@ -59,7 +59,8 @@ Leader prefixes and the chords listed in `.ideavimrc` match Neovim where Intelli
 |-----|------|--------|
 | `<leader>ff` | Normal | Find files |
 | `<leader>fg` | Normal | Live grep (search in files) |
-| `<leader>fw` | Normal | Find the whole word under the cursor in the Git project |
+| `<leader>fw` | Normal | Find the whole word under the cursor in the repository |
+| `<leader>fs` | Normal | Fuzzy-find classes, methods and functions in the current file |
 | `<leader>fo` | Normal | Recent/old files |
 | `<leader>fb` | Normal | Buffers |
 | `<leader>fh` | Normal | Help tags |
@@ -251,7 +252,7 @@ tmux-style workflow: `<leader>tv` opens a shell on the right, `2<leader>th` a se
 | `<leader>oo` | Normal | Toggle overseer |
 | `<leader>or` | Normal | Run task |
 | `<leader>ob` | Normal | Build |
-| `<leader>oi` | Normal | Edit configurations |
+| `<leader>oi` | Normal | Choose an action for an existing task |
 
 ---
 

@@ -26,11 +26,12 @@ return {
             "nvim-telescope/telescope-ui-select.nvim",
         },
         -- Load on demand (command or any finder key) instead of at startup
-        cmd = { "Telescope", "ProjectGrepWord" },
+        cmd = { "Telescope", "ProjectGrepWord", "DocumentSymbols" },
         keys = {
             { "<leader>ff", desc = "Find Files" },
             { "<leader>fg", desc = "Find Grep" },
             { "<leader>fw", "<cmd>ProjectGrepWord<cr>", desc = "Find word under cursor in project" },
+            { "<leader>fs", "<cmd>DocumentSymbols<cr>", desc = "Find symbols in current file" },
             { "<leader>fo", desc = "Find Old Files" },
             { "<leader>fb", desc = "Find Buffers" },
             { "<leader>fh", desc = "Find Help" },
@@ -50,6 +51,10 @@ return {
                     file_ignore_patterns = {
                         "^%.git[/\\]",
                         "[/\\]%.git[/\\]",
+                        "^%.hg[/\\]",
+                        "[/\\]%.hg[/\\]",
+                        "^%.svn[/\\]",
+                        "[/\\]%.svn[/\\]",
                         "^node_modules[/\\]",
                         "[/\\]node_modules[/\\]",
                     },
@@ -64,6 +69,10 @@ return {
                         "--hidden",
                         "--glob",
                         "!.git",
+                        "--glob",
+                        "!.hg",
+                        "--glob",
+                        "!.svn",
                         "--glob",
                         "!node_modules",
                     },
@@ -87,29 +96,47 @@ return {
                 },
             })
             local builtin = require("telescope.builtin")
+            local function has_ripgrep()
+                if vim.fn.executable("rg") == 1 then
+                    return true
+                end
+                vim.notify("Project text search requires ripgrep (rg) on PATH", vim.log.levels.WARN)
+                return false
+            end
             vim.api.nvim_create_user_command("ProjectGrepWord", function()
                 local word = vim.fn.expand("<cword>")
                 if word == "" then
                     vim.notify("Move the cursor onto a word to search", vim.log.levels.INFO)
                     return
                 end
-                if vim.fn.executable("rg") ~= 1 then
-                    vim.notify("ProjectGrepWord requires ripgrep (rg) on PATH", vim.log.levels.WARN)
+                if not has_ripgrep() then
                     return
                 end
-                local cwd = vim.fn.getcwd()
-                local root = vim.bo.buftype == "" and vim.fs.root(0, ".git")
                 builtin.grep_string({
-                    cwd = root or vim.fs.root(cwd, ".git") or cwd,
+                    cwd = require("project-root").current(),
                     search = word,
                     word_match = "-w",
                     additional_args = { "--case-sensitive" },
                     prompt_title = "Project matches for " .. word,
                 })
-            end, { desc = "Search the Git project for the whole word under the cursor" })
+            end, { desc = "Search the project for the whole word under the cursor" })
+            vim.api.nvim_create_user_command("DocumentSymbols", function()
+                if #vim.lsp.get_clients({ bufnr = 0, method = "textDocument/documentSymbol" }) == 0 then
+                    vim.notify(
+                        "No document-symbol server attached. Check :LspStatus or use <leader>fw to search a word.",
+                        vim.log.levels.INFO
+                    )
+                    return
+                end
+                builtin.lsp_document_symbols()
+            end, { desc = "Find classes, functions and other symbols in the current file" })
             -- Unified Find/Files category with <leader>f* prefix
             vim.keymap.set("n", "<leader>ff", builtin.find_files, { desc = "Find Files" })
-            vim.keymap.set("n", "<leader>fg", builtin.live_grep, { desc = "Find Grep" })
+            vim.keymap.set("n", "<leader>fg", function()
+                if has_ripgrep() then
+                    builtin.live_grep({ cwd = require("project-root").current() })
+                end
+            end, { desc = "Find Grep" })
             vim.keymap.set("n", "<leader>fo", builtin.oldfiles, { desc = "Find Old Files" })
             vim.keymap.set("n", "<leader>fb", builtin.buffers, { desc = "Find Buffers" })
             vim.keymap.set("n", "<leader>fh", builtin.help_tags, { desc = "Find Help" })

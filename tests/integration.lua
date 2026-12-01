@@ -71,7 +71,7 @@ test("Telescope ignores exact directory names with either path separator", funct
         end)
     end
     for _, sep in ipairs({ "/", "\\" }) do
-        for _, name in ipairs({ ".git", "node_modules" }) do
+        for _, name in ipairs({ ".git", ".hg", ".svn", "node_modules" }) do
             assert(ignored(name .. sep .. "sample.txt"), name)
             assert(ignored("nested" .. sep .. name .. sep .. "sample.txt"), name)
         end
@@ -80,13 +80,14 @@ test("Telescope ignores exact directory names with either path separator", funct
         assert(not ignored("src" .. sep .. "my_node_modules.md"))
     end
 end)
-test("project word search starts at the current file's Git root", function()
+test("project word search starts at the current file's nearest repository root", function()
     local dir = vim.fn.tempname()
     vim.fn.mkdir(dir .. "/.git", "p")
-    vim.fn.mkdir(dir .. "/nested", "p")
+    vim.fn.mkdir(dir .. "/nested/.hg", "p")
+    vim.fn.mkdir(dir .. "/nested/src", "p")
     local buf = vim.api.nvim_create_buf(false, true)
     vim.bo[buf].buftype = ""
-    vim.api.nvim_buf_set_name(buf, dir .. "/nested/source.txt")
+    vim.api.nvim_buf_set_name(buf, dir .. "/nested/src/source.txt")
     vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "searchTarget" })
     local builtin = require("telescope.builtin")
     local grep = builtin.grep_string
@@ -104,7 +105,7 @@ test("project word search starts at the current file's Git root", function()
     end)
     builtin.grep_string = grep
     vim.fn.executable = executable
-    local expected_root = vim.uv.fs_realpath(dir)
+    local expected_root = vim.uv.fs_realpath(dir .. "/nested")
     local actual_root = args and vim.uv.fs_realpath(args.cwd)
     vim.api.nvim_buf_delete(buf, { force = true })
     vim.fn.delete(dir, "rf")
@@ -114,6 +115,35 @@ test("project word search starts at the current file's Git root", function()
     eq("searchTarget", args.search)
     eq("-w", args.word_match)
     eq({ "--case-sensitive" }, args.additional_args)
+end)
+test("document symbols only use clients that support the current buffer", function()
+    local builtin = require("telescope.builtin")
+    local get_clients, symbols, notify = vim.lsp.get_clients, builtin.lsp_document_symbols, vim.notify
+    local eligible = false
+    local calls, messages = 0, {}
+    vim.lsp.get_clients = function(opts)
+        eq({ bufnr = 0, method = "textDocument/documentSymbol" }, opts)
+        return eligible and { {} } or {}
+    end
+    builtin.lsp_document_symbols = function()
+        calls = calls + 1
+    end
+    vim.notify = function(msg, level)
+        messages[#messages + 1] = { msg, level }
+    end
+    local ok, err = pcall(function()
+        vim.cmd.DocumentSymbols()
+        eq(0, calls)
+        eq(1, #messages)
+        eq(vim.log.levels.INFO, messages[1][2])
+        assert(messages[1][1]:find(":LspStatus", 1, true))
+        eligible = true
+        vim.cmd.DocumentSymbols()
+        eq(1, calls)
+        eq(1, #messages)
+    end)
+    vim.lsp.get_clients, builtin.lsp_document_symbols, vim.notify = get_clients, symbols, notify
+    assert(ok, tostring(err))
 end)
 test("gd ignores a superseded definition response at the same cursor position", function()
     local buf = vim.api.nvim_create_buf(false, true)
@@ -193,6 +223,42 @@ test("Overseer templates resolve", function()
         end),
         "template discovery timed out"
     )
+end)
+test("Overseer discovers the Gradle wrapper above the current file", function()
+    local root = vim.fn.tempname() .. " project"
+    local nested = vim.fs.joinpath(root, "app", "src")
+    vim.fn.mkdir(nested, "p")
+    if vim.fn.has("win32") == 1 then
+        vim.fn.writefile({ "@echo off", "if \"%1\"==\"test\" exit /b 0", "exit /b 9" }, root .. "/gradlew.bat")
+    else
+        vim.fn.writefile({ 'test "$1" = test' }, root .. "/gradlew")
+    end
+    local completed, task, failure
+    require("overseer").run_task({
+        name = "gradlew test",
+        autostart = false,
+        search_params = { dir = nested, filetype = "kotlin" },
+    }, function(result, err)
+        task, failure, completed = result, err, true
+    end)
+    local found = vim.wait(10000, function()
+        return completed
+    end)
+    local expected = vim.uv.fs_realpath(root)
+    local actual = task and vim.uv.fs_realpath(task.cwd)
+    local status
+    if task then
+        task:start()
+        vim.wait(5000, function()
+            return task:is_complete()
+        end)
+        status = task.status
+        task:dispose()
+    end
+    vim.fn.delete(root, "rf")
+    assert(found and task, failure or "Gradle task was not discovered")
+    eq(expected, actual)
+    eq("SUCCESS", status)
 end)
 test("completion sources are registered", function()
     vim.api.nvim_exec_autocmds("InsertEnter", {})
@@ -701,7 +767,7 @@ test("IdeaVim keys do the same thing as in Neovim", function()
         ExpandAllRegions = "expand all",
         ExpandCollapseToggleAction = "toggle fold",
         ExpandRegion = "expand",
-        FileStructurePopup = "outline|tagbar",
+        FileStructurePopup = "outline|tagbar|symbols",
         FindInPath = "grep",
         FindUsages = "references",
         ["Flutter.DeviceSelector"] = "device",

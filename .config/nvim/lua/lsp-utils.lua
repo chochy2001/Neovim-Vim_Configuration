@@ -27,6 +27,28 @@ M.check_lsp_status = function(all)
         if not all then
             local definition = client:supports_method("textDocument/definition", buf)
             text = text .. (definition and " — supports go to definition" or " — no definition support")
+            local root = client.root_dir
+            if client.name == "sourcekit" and root then
+                local xcode = false
+                for name, kind in vim.fs.dir(root) do
+                    if
+                        kind == "directory" and (name:match("%.xcodeproj$") or name:match("%.xcworkspace$"))
+                    then
+                        xcode = true
+                        break
+                    end
+                end
+                local metadata = { "buildServer.json", ".bsp", "Package.swift", "compile_commands.json" }
+                if
+                    xcode
+                    and not vim.iter(metadata):any(function(name)
+                        return vim.uv.fs_stat(vim.fs.joinpath(root, name)) ~= nil
+                    end)
+                then
+                    text = text
+                        .. "\nXcode build settings missing: configure an Xcode build server and build the scheme."
+                end
+            end
         end
         status[#status + 1] = text
     end
@@ -179,7 +201,7 @@ function M.definition()
     local changedtick = api.nvim_buf_get_changedtick(buf)
     local word = vim.fn.expand("<cword>")
     local method = "textDocument/definition"
-    local cwd = vim.fs.root(buf, ".git") or vim.fn.getcwd()
+    local cwd = require("project-root").repository(buf) or vim.fn.getcwd()
     local function unchanged()
         return latest_definition == request
             and api.nvim_get_current_win() == win

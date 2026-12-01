@@ -212,10 +212,15 @@ return {
                 end
 
                 -- Prefer the JetBrains server, with the legacy server for older installations.
-                if vim.fn.executable("intellij-server") == 1 then
+                local kotlin = vim.fn.exepath("kotlin-lsp")
+                if kotlin == "" then
+                    kotlin = vim.fn.exepath("intellij-server")
+                end
+                if kotlin ~= "" then
                     vim.lsp.enable("kotlin_language_server", false)
                     vim.lsp.config("kotlin_lsp", {
                         capabilities = capabilities,
+                        cmd = { kotlin, "--stdio" },
                         before_init = kotlin_before_init,
                     })
                     table.insert(enabled, "kotlin_lsp")
@@ -550,39 +555,90 @@ return {
         "mason-org/mason-lspconfig.nvim",
         event = { "BufReadPre", "BufNewFile" },
         dependencies = { "mason-org/mason.nvim", "neovim/nvim-lspconfig" },
-        opts = function()
-            local servers = {
-                "lua_ls",
-                "clangd",
-                "jsonls",
-                "yamlls",
-                "gopls",
-                "pyright",
-                "vtsls",
-                "astro",
-                "intelephense",
-                "bashls",
-                "dockerls",
-                "html",
-                "cssls",
-                "taplo",
-                "kotlin_lsp",
-                "jdtls",
-                "ruby_lsp",
-                "postgres_lsp",
-                "lemminx",
-                "svelte",
+        opts = { automatic_enable = false },
+        config = function(_, opts)
+            require("mason-lspconfig").setup(opts)
+            if vim.env.NVIM_OFFLINE == "1" then
+                return
+            end
+            local by_filetype = {
+                lua = { "lua_ls", "lua-language-server" },
+                c = { "clangd", "clangd" },
+                json = { "jsonls", "json-lsp" },
+                yaml = { "yamlls", "yaml-language-server" },
+                go = { "gopls", "gopls" },
+                python = { "pyright", "pyright" },
+                typescript = { "vtsls", "vtsls" },
+                astro = { "astro", "astro-language-server" },
+                php = { "intelephense", "intelephense" },
+                sh = { "bashls", "bash-language-server" },
+                dockerfile = { "dockerls", "dockerfile-language-server" },
+                html = { "html", "html-lsp" },
+                css = { "cssls", "css-lsp" },
+                toml = { "taplo", "taplo" },
+                kotlin = { "kotlin_lsp", "kotlin-lsp" },
+                java = { "jdtls", "jdtls" },
+                ruby = { "ruby_lsp", "ruby-lsp" },
+                sql = { "postgres_lsp", "postgres-language-server" },
+                xml = { "lemminx", "lemminx" },
+                svelte = { "svelte", "svelte-language-server" },
             }
             -- Mason's macOS OmniSharp manifest still references the old
             -- net6.0 filenames. Use the official standalone build there.
             if vim.fn.has("mac") == 0 then
-                table.insert(servers, "omnisharp")
+                by_filetype.cs = { "omnisharp", "omnisharp" }
             end
-            return {
-                ensure_installed = vim.env.NVIM_OFFLINE == "1" and {} or servers,
-                -- Only configure_servers owns enablement.
-                automatic_enable = false,
-            }
+            by_filetype.cpp = by_filetype.c
+            by_filetype.objc = by_filetype.c
+            by_filetype.objcpp = by_filetype.c
+            by_filetype.jsonc = by_filetype.json
+            by_filetype.javascript = by_filetype.typescript
+            by_filetype.javascriptreact = by_filetype.typescript
+            by_filetype.typescriptreact = by_filetype.typescript
+            by_filetype.scss = by_filetype.css
+            by_filetype.less = by_filetype.css
+
+            local requested = {}
+            local registry = require("mason-registry")
+            vim.api.nvim_create_autocmd("FileType", {
+                group = vim.api.nvim_create_augroup("MasonProjectLanguages", { clear = true }),
+                callback = function(ev)
+                    local entry = by_filetype[vim.bo[ev.buf].filetype]
+                    if not entry or vim.bo[ev.buf].buftype ~= "" or #vim.api.nvim_list_uis() == 0 then
+                        return
+                    end
+                    local server, package = unpack(entry)
+                    if vim.lsp.is_enabled(server) or requested[package] or registry.is_installed(package) then
+                        return
+                    end
+                    requested[package] = true
+                    local function install()
+                        local ok, pkg = pcall(registry.get_package, package)
+                        if not ok then
+                            vim.notify("Check :Mason for " .. package, vim.log.levels.WARN)
+                        elseif not (pkg:is_installed() or pkg:is_installing()) then
+                            pkg:install(
+                                {},
+                                vim.schedule_wrap(function(success)
+                                    if not success then
+                                        vim.notify(
+                                            "Installation failed for " .. package .. ". See :MasonLog.",
+                                            vim.log.levels.WARN
+                                        )
+                                    end
+                                end)
+                            )
+                        end
+                    end
+                    vim.schedule(function()
+                        if registry.has_package(package) then
+                            install()
+                        else
+                            registry.refresh(vim.schedule_wrap(install))
+                        end
+                    end)
+                end,
+            })
         end,
     },
 
@@ -594,7 +650,6 @@ return {
         dependencies = { "mason-org/mason.nvim" },
         opts = {
             ensure_installed = vim.env.NVIM_OFFLINE == "1" and {} or {
-                "lua-language-server",
                 "stylua",
                 "prettier",
                 -- NOTE: no "black"/"clang-format": Mason needs `python3` on

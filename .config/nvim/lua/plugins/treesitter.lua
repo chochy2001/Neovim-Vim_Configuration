@@ -6,50 +6,70 @@ return {
         lazy = false, -- upstream explicitly does not support lazy-loading
         build = ":TSUpdate",
         config = function()
-            local langs = require("treesitter-parsers")
-
-            -- Install missing parsers
             local ts = require("nvim-treesitter")
-            local installed = ts.get_installed("parsers")
-            local installed_set = {}
-            for _, l in ipairs(installed) do
-                installed_set[l] = true
+            local supported = {}
+            for _, lang in ipairs(require("treesitter-parsers")) do
+                supported[lang] = true
             end
-            local to_install = {}
-            for _, l in ipairs(langs) do
-                local revision = vim.fn.stdpath("data") .. "/site/parser-info/" .. l .. ".revision"
-                if not installed_set[l] or not vim.uv.fs_stat(revision) then
-                    table.insert(to_install, l)
-                end
-            end
-            if #to_install > 0 and vim.env.NVIM_OFFLINE ~= "1" then
-                vim.schedule(function()
-                    local missing = {}
-                    for _, cmd in ipairs({ "tree-sitter", "curl", "tar" }) do
-                        if vim.fn.executable(cmd) ~= 1 then
-                            table.insert(missing, cmd)
-                        end
-                    end
-                    if #missing > 0 then
-                        vim.notify(
-                            "Parser installation needs: " .. table.concat(missing, ", ") .. ". See README.",
-                            vim.log.levels.WARN
-                        )
-                        return
-                    end
-                    -- Repair parsers copied from an older installation without revision metadata.
-                    ts.install(to_install, { force = true })
-                end)
-            end
+            vim.treesitter.language.register("c_sharp", "cs")
+            vim.treesitter.language.register("powershell", "ps1")
+            local attempted = {}
 
             -- Enable treesitter highlighting via FileType autocmd (required in new nvim-treesitter)
             vim.api.nvim_create_autocmd("FileType", {
                 group = vim.api.nvim_create_augroup("TreesitterHighlight", { clear = true }),
                 callback = function(ev)
                     local lang = vim.treesitter.language.get_lang(vim.bo[ev.buf].filetype)
-                    if lang and pcall(vim.treesitter.query.get, lang, "highlights") then
+                    if not lang then
+                        return
+                    end
+                    local ok, query = pcall(vim.treesitter.query.get, lang, "highlights")
+                    if ok and query then
                         pcall(vim.treesitter.start, ev.buf)
                     end
+                    if
+                        not supported[lang]
+                        or vim.bo[ev.buf].buftype ~= ""
+                        or attempted[lang]
+                        or vim.env.NVIM_OFFLINE == "1"
+                        or vim.api.nvim_list_uis()[1] == nil
+                    then
+                        return
+                    end
+                    attempted[lang] = true
+                    local missing = vim.tbl_filter(function(parser)
+                        local loaded, available = pcall(vim.treesitter.language.add, parser)
+                        return not loaded or not available
+                    end, lang == "markdown" and { lang, "markdown_inline" } or { lang })
+                    if #missing == 0 then
+                        return
+                    end
+                    for _, cmd in ipairs({ "tree-sitter", "curl", "tar" }) do
+                        if vim.fn.executable(cmd) ~= 1 then
+                            return
+                        end
+                    end
+                    vim.schedule(function()
+                        ts.install(missing):await(vim.schedule_wrap(function(err, installed)
+                            if err or not installed then
+                                return -- nvim-treesitter reports the download/build error.
+                            end
+                            -- lazy.nvim drops runtime directories that did not exist at startup.
+                            local site = vim.fs.joinpath(vim.fn.stdpath("data"), "site")
+                            if not vim.tbl_contains(vim.opt.runtimepath:get(), site) then
+                                vim.opt.runtimepath:append(site)
+                            end
+                            for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+                                if
+                                    vim.api.nvim_buf_is_loaded(buf)
+                                    and vim.bo[buf].buftype == ""
+                                    and vim.treesitter.language.get_lang(vim.bo[buf].filetype) == lang
+                                then
+                                    pcall(vim.treesitter.start, buf)
+                                end
+                            end
+                        end))
+                    end)
                 end,
             })
         end,

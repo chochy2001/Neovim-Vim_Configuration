@@ -134,8 +134,10 @@ usa la release oficial para tu arquitectura.
 ## 🔄 Primer arranque y actualizaciones
 
 lazy.nvim instala plugins usando [lazy-lock.json](.config/nvim/lazy-lock.json).
-Tree-sitter instala parsers faltantes. Mason instala los servidores configurados
-al abrir archivos y los formateadores al quedar inactivo. Espera a que terminen.
+En una sesión interactiva, Tree-sitter instala el parser faltante del archivo abierto.
+Mason solicita el servidor de ese lenguaje si falta y configura los formateadores
+StyLua y Prettier al quedar inactivo. Puedes preparar otro lenguaje con
+`:TSInstall <parser>` o `:MasonInstall <paquete>`.
 Revisa fallos de red/compilación en `:Lazy`, `:Mason` y `:checkhealth nvim-treesitter`.
 Arrancar no verifica por sí solo estas funciones.
 
@@ -196,7 +198,11 @@ vigentes.
   `Ctrl-w h/j/k/l` desde el modo Normal.
 - `<leader>a` muestra los atajos de IA. `Ctrl-d` y `Ctrl-u` desplazan
   el menú. `<leader>fk` busca atajos por nombre.
-- `<leader>fw` busca la palabra bajo el cursor desde la raíz Git y distingue mayúsculas.
+- `<leader>fw` busca la palabra bajo el cursor desde la raíz del repositorio y distingue mayúsculas.
+- `<leader>fs` busca clases, métodos y funciones del archivo actual. Escribe
+  parte del nombre, elige con `Ctrl-n` / `Ctrl-p` y confirma con `Enter`.
+  `Ctrl-o` regresa a la posición anterior. `<leader>ps` busca símbolos en el workspace.
+  Si `gd` encuentra varias definiciones, elige una con `j` / `k` y `Enter`.
   `<leader>xs` muestra los LSP del archivo activo y cuáles admiten `gd`.
   `:LspStatus!` muestra todos los clientes de la sesión.
 - `Ctrl-q` cierra el archivo actual sin descartar cambios sin guardar.
@@ -218,7 +224,7 @@ el prompt queda en el portapapeles y en el registro `a` para pegarlo y enviarlo.
 | Astro | astro (Mason) | Prettier **con prettier-plugin-astro en el proyecto** |
 | JSON/YAML | jsonls/yamlls (Mason) | Prettier |
 | C/C++ | clangd (Mason) | clang-format en PATH |
-| Kotlin | kotlin_lsp (JetBrains, Mason) | Según servidor/proyecto |
+| Kotlin | Kotlin LSP de JetBrains (`kotlin-lsp` en PATH o Mason) | Según servidor/proyecto |
 | Java | jdtls (Mason, JDK 21+) | Según servidor/proyecto |
 | C# | OmniSharp (necesita .NET) | Según servidor/proyecto |
 | Ruby | ruby_lsp (Mason) | Según servidor/proyecto |
@@ -232,10 +238,26 @@ el prompt queda en el portapapeles y en el registro `a` para pegarlo y enviarlo.
 | TOML | taplo (Mason) | Taplo LSP |
 | Rust | rust-analyzer de rustup (`rustup component add rust-analyzer`) | rustfmt a través de rust-analyzer |
 | Markdown | Sin LSP | Prettier; se ve renderizado (`<leader>tm`) |
+| Groovy / PowerShell | Resaltado Tree-sitter | Según el proyecto |
 
 Mason configura su PATH antes de comprobar ejecutables. Los servidores recién
 instalados se configuran al terminar; no se habilitan otros automáticamente.
 Dart tiene un solo dueño; `:LspRestartDart` actúa desde un buffer Dart.
+
+### Swift y Android desde el teclado
+
+- En un proyecto con `Package.swift`, abre un archivo y usa `<leader>rp`
+  para elegir `swift build` o `swift test`.
+- En un proyecto Gradle con wrapper, el mismo menú ofrece `gradlew assemble` y
+  `gradlew test` desde la raíz del wrapper. También acepta `:OverseerRun` y
+  `<leader>oo` muestra la lista de tareas.
+- En un proyecto de Xcode, `<leader>xs` (`:LspStatus`) indica si SourceKit
+  encuentra el proyecto sin metadatos de compilación. En macOS, instala
+  `brew install xcode-build-server`, abre la carpeta que contiene el proyecto
+  y ejecuta `xcode-build-server config -project App.xcodeproj -scheme App`.
+  Usa `-workspace App.xcworkspace` si corresponde. Compila el esquema y abre
+  una sesión nueva de Neovim. Conserva `buildServer.json` como archivo local
+  porque contiene las rutas de esa máquina. [Xcode Build Server](https://github.com/SolaWing/xcode-build-server#usage)
 
 none-ls no se adjunta a archivos de más de 50 KiB en disco; el formateo puede usar
 el LSP adjunto. Solo Lua/JSON tienen formato al guardar. Se respetan las opciones

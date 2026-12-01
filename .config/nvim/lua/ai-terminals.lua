@@ -169,7 +169,7 @@ local function context(selection, first, last)
     local buf = vim.api.nvim_get_current_buf()
     local file = vim.bo[buf].buftype == "" and vim.api.nvim_buf_get_name(buf) or ""
     local origin = file ~= "" and file or vim.fn.getcwd()
-    local root = vim.fs.root(origin, ".git")
+    local root = require("project-root").repository(origin)
         or vim.fs.root(origin, "AGENTS.md")
         or (file ~= "" and vim.fs.dirname(file) or origin)
     local rel = file ~= "" and (vim.fs.relpath(root, file) or file) or nil

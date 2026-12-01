@@ -5,6 +5,8 @@ return {
     "query",
     "dart",
     "kotlin",
+    "java",
+    "groovy",
     "c",
     "cpp",
     "go",
@@ -26,4 +28,8 @@ return {
     "bash",
     "swift",
     "rust",
+    "c_sharp",
+    "xml",
+    "svelte",
+    "powershell",
 }

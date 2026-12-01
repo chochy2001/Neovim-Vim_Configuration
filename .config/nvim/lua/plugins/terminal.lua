@@ -154,39 +154,15 @@ return {
     -- Modern task runner
     {
         "stevearc/overseer.nvim",
-        dependencies = { "akinsho/toggleterm.nvim" },
-        cmd = { "OverseerRun", "OverseerToggle", "OverseerInfo", "OverseerBuild" },
+        cmd = { "OverseerRun", "OverseerToggle", "OverseerTaskAction" },
         -- keys here so the first press loads the plugin (not only in config)
         keys = {
             { "<leader>oo", "<cmd>OverseerToggle<cr>", desc = "Overseer: Toggle" },
             { "<leader>or", "<cmd>OverseerRun<cr>", desc = "Overseer: Run Task" },
-            { "<leader>ob", "<cmd>OverseerBuild<cr>", desc = "Overseer: Build" },
-            { "<leader>oi", "<cmd>OverseerInfo<cr>", desc = "Overseer: Info/Edit Configurations" },
+            { "<leader>ob", "<cmd>OverseerRun BUILD<cr>", desc = "Overseer: Build" },
+            { "<leader>oi", "<cmd>OverseerTaskAction<cr>", desc = "Overseer: Task Configuration and Actions" },
         },
-        opts = {
-            templates = { "builtin" },
-            strategy = {
-                "toggleterm",
-                direction = "horizontal",
-                auto_scroll = true,
-                quit_on_exit = "success",
-            },
-            component_aliases = {
-                default = {
-                    { "display_duration", detail_level = 2 },
-                    "on_output_summarize",
-                    "on_exit_set_status",
-                    "on_complete_notify",
-                    "on_complete_dispose",
-                },
-            },
-        },
-        config = function(_, opts)
-            require("overseer").setup(opts)
-            -- NOTE: `oo/or/ob/oi` live in the spec `keys` above so the
-            -- first press loads the plugin (not duplicated here).
-            -- QuickAction and TaskAction commands removed due to infrequent use
-        end,
+        opts = {},
     },
 
     -- Standalone file runner; all keys load it on first press.

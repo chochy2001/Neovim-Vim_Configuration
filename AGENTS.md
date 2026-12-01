@@ -28,7 +28,7 @@ Cross-platform Neovim 0.12+ config (`lazy.nvim`) plus a synced `.ideavimrc` for 
 ### How to add a language tomorrow
 
 1. Add the server to `lua/plugins/lsp-config.lua` behind an `executable()` guard and `table.insert(enabled, ...)`.
-2. Add the Mason package name to `mason-lspconfig` `ensure_installed` **only** if Mason ships it (not Dart).
+2. If Mason ships the server and the language is used, register its filetype and package in the on-demand Mason map (Dart uses the SDK).
 3. Add a formatter to `lua/plugins/none-ls.lua` if it is a CLI (gofmt, black, prettier, stylua, dart_format, clang-format).
 4. If Mason cannot install it on Windows (needs `python3`), document `uv tool install <tool>` instead.
 5. Update the language table in root `README.md` and this file.
@@ -60,7 +60,7 @@ Run `python scripts/verify.py` and `python scripts/vim_reference.py --check`. Fi
 ### Performance rules
 
 - Default every new plugin to `event` / `cmd` / `keys` / `ft`. Never add a bare spec that loads at startup unless it is the colorscheme, `nvim-web-devicons`, or nvim-treesitter (upstream requires eager loading).
-- Automatic downloads are limited to missing lazy plugins, missing/outdated parser metadata and the Mason subset; `NVIM_OFFLINE=1` disables these startup downloads.
+- Missing Tree-sitter parsers and Mason servers are requested by filetype during interactive sessions. `NVIM_OFFLINE=1` disables automatic installs.
 - Treesitter parsers need a C compiler and tree-sitter CLI >= 0.26.1 installed outside npm (official binaries/Cargo/package manager). nvim-treesitter must use lazy=false per upstream.
 
 ### Cross-platform checklist
@@ -98,7 +98,7 @@ Configuración de Neovim 0.12+ multiplataforma (`lazy.nvim`) más `.ideavimrc` s
 ### Cómo añadir un lenguaje mañana
 
 1. Añade el servidor en `lua/plugins/lsp-config.lua` detrás de un guard `executable()` y `table.insert(enabled, ...)`.
-2. Añade el nombre del paquete Mason a `ensure_installed` de `mason-lspconfig` **solo** si Mason lo publica (no Dart).
+2. Si Mason publica el servidor y se usa el lenguaje, registra su tipo de archivo y paquete en el mapa de instalación bajo demanda. Dart usa el SDK.
 3. Añade un formateador a `lua/plugins/none-ls.lua` si es un CLI.
 4. Si Mason no puede instalarlo en Windows (necesita `python3`), documenta `uv tool install <herramienta>`.
 5. Actualiza la tabla de lenguajes en el `README.md` raíz y este archivo.

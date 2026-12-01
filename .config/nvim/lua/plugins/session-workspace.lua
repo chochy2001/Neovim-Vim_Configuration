@@ -74,9 +74,9 @@ return {
             local project = require("project_nvim.project")
             local detect_root = project.get_project_root
             project.get_project_root = function()
-                local root = vim.fs.root(0, ".git")
+                local root = require("project-root").repository(0)
                 if root then
-                    return root, "git repository"
+                    return root, "version control repository"
                 end
                 return detect_root()
             end

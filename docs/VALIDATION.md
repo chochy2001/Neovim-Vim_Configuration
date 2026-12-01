@@ -62,6 +62,37 @@
    falla, conserva el log, reproduce el error y corrige la causa antes de
    publicar. Evita reemplazar un fallo por un salto silencioso de la prueba.
 
+### Cobertura de repositorios y selección de plugins
+
+El inventario local contó archivos versionados con `git ls-files` y
+`hg files`, excluyendo dependencias y salidas de compilación. Encontró 153
+copias Git en el SSD y, en las rutas de desarrollo del Mac fuera del SSD,
+9 Git y 2 Mercurial. Las cifras incluyen clones de un mismo proyecto.
+Entre las copias Git, 34 contienen Dart, 32 Swift, 32 Go, 26 Kotlin,
+26 TypeScript, 18 Java, 14 Astro, 11 PHP, 4 Rust, 3 C# y 1 Svelte.
+También se encontraron 27 copias con proyectos Xcode y 30 con Gradle.
+
+En perfiles interactivos sin herramientas previas se comprobó que abrir un
+JSON solicitó `json-lsp` y lo adjuntó al archivo. En un perfil sin parsers,
+abrir Java compiló el parser de Java y activó el resaltado en esa misma
+sesión. La detección de raíz se comprobó también con un archivo Java de un
+proyecto Mercurial real.
+
+| Flujo | Opción revisada | Integración en esta configuración |
+|---|---|---|
+| Símbolos de código | [Telescope](https://github.com/nvim-telescope/telescope.nvim#pickers), [Aerial](https://github.com/stevearc/aerial.nvim) | `<leader>fs` usa el selector LSP de Telescope y complementa la ruta de símbolos de Dropbar. |
+| Contexto e IA | [opencode.nvim](https://github.com/NickvanDyke/opencode.nvim), [CodeCompanion](https://github.com/olimorris/codecompanion.nvim) | El menú existente abre los CLIs, comparte archivo o selección y mantiene los trabajos vivos al ocultarlos. |
+| Swift y Android | [xcodebuild.nvim](https://github.com/wojciech-kulik/xcodebuild.nvim), [Overseer](https://github.com/stevearc/overseer.nvim/blob/master/doc/guides.md) | Overseer descubre tareas SwiftPM y Gradle. Para proyectos Xcode, [Xcode Build Server](https://github.com/SolaWing/xcode-build-server) comparte el contexto de compilación con SourceKit. |
+| Rust | [rustaceanvim](https://github.com/mrcjkb/rustaceanvim), [rust-analyzer](https://github.com/rust-lang/rust-analyzer) | Se conserva el servidor del toolchain y las tareas Cargo de Overseer. |
+
+En la copia local de TiendaUNAM se compiló el esquema de iOS para simulador.
+Antes de configurar BSP, SourceKit devolvía símbolos del archivo, pero la
+petición de definición de `ProductRepository` no devolvía destinos. Con
+`xcode-build-server` 1.3.0, `gd` devolvió el tipo y el inicializador en
+`ProductRepository.swift`. Se abrió la primera entrada y `Ctrl-o` volvió al
+archivo y la línea originales. El build salió con código 0 y emitió un aviso
+del enlazador de RealmSwift.
+
 ### Rendimiento de arranque
 
 En macOS Apple Silicon con Neovim 0.12.6 y plugins instalados, se comparó

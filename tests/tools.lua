@@ -19,24 +19,13 @@ vim.schedule(function()
         local parsers = {}
         local config = require("nvim-treesitter.config")
         local parser_dir = config.get_install_dir("parser")
-        local revision_dir = config.get_install_dir("parser-info")
-        local missing = {}
-        for _, lang in ipairs(require("treesitter-parsers")) do
-            if
-                vim.fn.filereadable(vim.fs.joinpath(parser_dir, lang .. ".so")) ~= 1
-                or vim.fn.filereadable(vim.fs.joinpath(revision_dir, lang .. ".revision")) ~= 1
-            then
-                table.insert(missing, lang)
-            end
-        end
-        assert(#missing == 0, "missing configured parsers or revision files: " .. table.concat(missing, ", "))
         for file in vim.fs.dir(parser_dir) do
             local lang = file:match("^(.-)%.so$")
             if lang then
                 table.insert(parsers, lang)
             end
         end
-        assert(#parsers > 0, "No parsers installed")
+        assert(#parsers > 0, "No external parsers installed. Open an applicable file or use :TSInstall <language>.")
         for _, lang in ipairs(parsers) do
             local path = vim.fs.joinpath(parser_dir, lang .. ".so")
             assert(vim.treesitter.language.add(lang, { path = path }), lang .. " parser did not load")

@@ -1,7 +1,7 @@
 {
   "version": "0.1.0",
   "neovim_version": "0.12.6",
-  "built_at": "2026-12-01T17:21:57Z",
+  "built_at": "2026-12-01T18:14:09Z",
   "lessons": [
     {
       "id": "lesson-1",
@@ -1913,7 +1913,12 @@
         {
           "key": "<leader>fw",
           "mode": "Normal",
-          "desc": "Find the whole word under the cursor in the Git project"
+          "desc": "Find the whole word under the cursor in the repository"
+        },
+        {
+          "key": "<leader>fs",
+          "mode": "Normal",
+          "desc": "Fuzzy-find classes, methods and functions in the current file"
         },
         {
           "key": "<leader>fo",
@@ -2483,7 +2488,7 @@
         {
           "key": "<leader>oi",
           "mode": "Normal",
-          "desc": "Edit configurations"
+          "desc": "Choose an action for an existing task"
         }
       ]
     },
