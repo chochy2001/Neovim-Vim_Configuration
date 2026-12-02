@@ -25,7 +25,10 @@ vim.schedule(function()
                 table.insert(parsers, lang)
             end
         end
-        assert(#parsers > 0, "No external parsers installed. Open an applicable file or use :TSInstall <language>.")
+        assert(
+            #parsers > 0,
+            "No external parsers installed. Open an applicable file or use :TSInstall <language>."
+        )
         for _, lang in ipairs(parsers) do
             local path = vim.fs.joinpath(parser_dir, lang .. ".so")
             assert(vim.treesitter.language.add(lang, { path = path }), lang .. " parser did not load")
@@ -38,6 +41,36 @@ vim.schedule(function()
         end
         print("Validated " .. #parsers .. " installed parsers")
     end)
+    local brew_ctags = vim.uv.os_uname().machine == "arm64" and "/opt/homebrew/opt/universal-ctags/bin/ctags"
+        or "/usr/local/opt/universal-ctags/bin/ctags"
+    if vim.fn.has("mac") == 1 and vim.fn.executable(brew_ctags) == 1 then
+        test("Tagbar opens Kotlin symbols with Xcode ctags ahead of Homebrew", function()
+            local path = vim.fs.joinpath(fixture_dir, "Practica.kt")
+            vim.fn.writefile({ "class Calculadora {", "    fun sumar() = 5", "}" }, path)
+            vim.cmd.edit(vim.fn.fnameescape(path))
+            local buf = vim.api.nvim_get_current_buf()
+            local previous_path = vim.env.PATH
+            vim.env.PATH = "/usr/bin:" .. previous_path
+            local ok, err = pcall(function()
+                assert(vim.fn.exepath("ctags") == "/usr/bin/ctags")
+                vim.api.nvim_feedkeys(vim.keycode("<leader>tb"), "mx", false)
+                local tagbar = vim.iter(vim.api.nvim_list_wins())
+                    :map(vim.api.nvim_win_get_buf)
+                    :find(function(buf)
+                        return vim.bo[buf].filetype == "tagbar"
+                    end)
+                assert(tagbar, "Tagbar did not open with Xcode ctags first")
+                local symbols = table.concat(vim.api.nvim_buf_get_lines(tagbar, 0, -1, false), "\n")
+                assert(symbols:find("Calculadora", 1, true) and symbols:find("sumar", 1, true), symbols)
+                vim.api.nvim_feedkeys(vim.keycode("<leader>tb"), "mx", false)
+                assert(vim.fn.bufwinid(tagbar) == -1, "Tagbar did not close")
+            end)
+            vim.env.PATH = previous_path
+            vim.api.nvim_buf_delete(buf, { force = true })
+            vim.fn.delete(path)
+            assert(ok, err)
+        end)
+    end
     for _, fixture in ipairs({
         { ft = "lua", input = "local x={a=1,b=2}", expected = "local x = { a = 1, b = 2 }", tool = "stylua" },
         { ft = "json", input = '{"a":1,"b":2}', expected = '{ "a": 1, "b": 2 }', tool = "prettier" },

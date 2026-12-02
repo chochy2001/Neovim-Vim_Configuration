@@ -53,6 +53,7 @@ class Section:
     title: str
     use: str
     exercise: str
+    snippet: tuple[str, ...]
     cards: list[Card]
 
 
@@ -66,7 +67,14 @@ def read_sections():
     sections = []
     for block in re.split(r"(?m)^## ", SOURCE.read_text(encoding="utf-8"))[1:]:
         title, body = block.split("\n", 1)
-        directions, table = body.split("\n| ", 1)
+        directions, _, table = body.partition("\n| ")
+        directions, fence, code = directions.partition("\n```")
+        snippet = ()
+        if fence:
+            _, _, content = code.partition("\n")
+            example, closing_fence, trailing = content.partition("\n```")
+            assert example and closing_fence and not trailing.strip(), f"Bloque de código incompleto: {title}"
+            snippet = tuple(example.splitlines())
         match = re.search(r"\*\*Usa\*\* (.+?)\*\*Prueba\*\* (.+)", directions, re.S)
         assert match, title
         use, exercise = (" ".join(text.split()) for text in match.groups())
@@ -81,8 +89,8 @@ def read_sections():
             else:
                 keys, action = cells
                 cards.append(Card(keys, "", action))
-        assert cards, title
-        sections.append(Section(title, use, exercise, cards))
+        assert cards or snippet, title
+        sections.append(Section(title, use, exercise, snippet, cards))
     return sections
 
 
@@ -261,6 +269,18 @@ def start_section(pdf, section, number, y, continued=False):
         pdf.setFont("Helvetica-Bold", 10)
         pdf.drawString(MARGIN, y, "PRUÉBALO")
         y = draw_paragraph(pdf, section.exercise, MARGIN, y - 5, WIDTH)
+        if section.snippet:
+            height = 22 + 14 * len(section.snippet)
+            y -= 10
+            assert y - height > 56, f"Ejemplo demasiado alto: {section.title}"
+            pdf.setFillColor(PALE)
+            pdf.roundRect(MARGIN, y - height, WIDTH, height, 8, stroke=0, fill=1)
+            pdf.setFillColor(INK)
+            pdf.setFont("Courier", 11)
+            for i, line in enumerate(section.snippet):
+                assert stringWidth(line, "Courier", 11) < WIDTH - 24, f"Línea demasiado larga: {line}"
+                pdf.drawString(MARGIN + 12, y - 18 - 14 * i, line)
+            y -= height
     return y - 17
 
 
@@ -292,7 +312,7 @@ def draw_cover(pdf, sections):
     pdf.drawString(MARGIN, PAGE_H - 129, "Neovim con")
     pdf.drawString(MARGIN, PAGE_H - 185, "el teclado")
     draw_paragraph(
-        pdf, "Comandos grandes, contexto y un ejemplo para cada tecla.",
+        pdf, "Atajos de uso diario, ejercicios en Kotlin y ejemplos para Lua.",
         MARGIN, PAGE_H - 218, WIDTH, size=15, leading=20, color=WHITE
     )
     pdf.setFillColor(ACCENT)
@@ -334,7 +354,7 @@ def build(destination=PDF):
     draw_cover(pdf, sections)
     y = start_page(pdf)
     for number, section in enumerate(sections):
-        if y < 390:
+        if y < (PAGE_H - 77 if section.snippet else 390):
             end_page(pdf)
             y = start_page(pdf)
         y = start_section(pdf, section, number, y)
@@ -359,6 +379,8 @@ def check_pdf():
     count = 0
     for section in sections:
         assert section.title in text, f"Falta sección del PDF: {section.title}"
+        if section.snippet:
+            assert " ".join(" ".join(section.snippet).split()) in text, f"Falta código del PDF: {section.title}"
         for card in section.cards:
             assert card.label in text, f"Falta ficha del PDF: {card.label}"
             for detail in (card.before, *card.examples) if card.mode else ():

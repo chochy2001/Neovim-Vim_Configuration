@@ -97,7 +97,13 @@ pide instalar la CLI **fuera de npm**: usa el gestor del SO,
 con Rust instalado, `cargo install tree-sitter-cli --locked`.
 
 El entrenador usa **Flutter 3.47.7 / Dart 3.13** en CI. Cada lenguaje necesita su
-SDK. ctags, LazyGit, codelldb, cuentas de IA y swagger-ui-watcher son opcionales.
+SDK. LazyGit, codelldb, cuentas de IA y swagger-ui-watcher son opcionales.
+
+Para abrir el panel Tagbar con `<leader>tb`, instala Universal Ctags
+(`brew install universal-ctags` en macOS, `sudo apt install universal-ctags`
+en Debian/Ubuntu o `winget install --id UniversalCtags.Ctags -e` en Windows).
+En macOS se detecta el binario de Homebrew aunque Xcode preceda en el
+`PATH`. `<leader>fs` lista los símbolos del archivo mediante su LSP.
 
 ## 💻 Instalación
 

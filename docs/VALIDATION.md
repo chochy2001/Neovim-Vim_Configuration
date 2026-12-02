@@ -73,12 +73,27 @@ botón de descarga en Chromium y verifica el SHA-256 público al terminar.
 ### Cobertura de repositorios y selección de plugins
 
 El inventario local contó archivos versionados con `git ls-files` y
-`hg files`, excluyendo dependencias y salidas de compilación. Encontró 153
+`hg files`, excluyendo dependencias y salidas de compilación. Encontró 160
 copias Git en el SSD y, en las rutas de desarrollo del Mac fuera del SSD,
 9 Git y 2 Mercurial. Las cifras incluyen clones de un mismo proyecto.
-Entre las copias Git, 34 contienen Dart, 32 Swift, 32 Go, 26 Kotlin,
-26 TypeScript, 18 Java, 14 Astro, 11 PHP, 4 Rust, 3 C# y 1 Svelte.
-También se encontraron 27 copias con proyectos Xcode y 30 con Gradle.
+De esas 171 copias, 37 contienen Dart, 35 Swift, 33 Go, 28 Kotlin,
+26 TypeScript, 21 Java, 14 Astro, 12 PHP, 4 Rust, 4 C# y 1 Svelte.
+Los archivos de configuración identificaron 34 copias con pubspec y 34
+con Gradle, 32 con Android, 30 con Xcode, 5 con Next.js, 4 con SwiftPM
+y 2 con proyectos .NET.
+
+En el Mac se instalaron los parsers faltantes de Java, C#, XML, Groovy,
+Svelte y PowerShell. XML instaló también DTD. La validación compiló las
+consultas de los 35 parsers presentes. Las instalaciones automáticas
+siguen el tipo de archivo que se abre.
+
+Se probó el ejemplo de [Kotlin y Android](ATAJOS.md#kotlin-y-android) con
+`s`, `S`, `yr` y `R` en el TUI, además de los objetos de texto, los
+saltos y el intercambio de argumentos. Con el `ctags` de Xcode primero
+en el `PATH`, `<leader>tb` encontró Universal Ctags y mostró los símbolos
+Kotlin del ejercicio.
+En VerificadorPrecio, `gd` abrió `ProductItem.kt` desde la referencia en
+`Api.kt` y `Ctrl+o` devolvió el cursor a la referencia original.
 
 En perfiles interactivos sin herramientas previas se comprobó que abrir un
 JSON solicitó `json-lsp` y lo adjuntó al archivo. En un perfil sin parsers,

@@ -1,3 +1,37 @@
+local tagbar_bin, tagbar_universal
+local function tagbar_ctags()
+    local candidates = {}
+    if vim.g.tagbar_ctags_bin then
+        candidates = { vim.fn.expand(vim.g.tagbar_ctags_bin) }
+    else
+        if vim.fn.has("mac") == 1 then
+            -- A launcher can put the Xcode/BSD ctags ahead of Homebrew in PATH.
+            for _, prefix in ipairs({ vim.env.HOMEBREW_PREFIX or "", "/opt/homebrew", "/usr/local" }) do
+                if prefix ~= "" then
+                    table.insert(candidates, vim.fs.joinpath(prefix, "opt/universal-ctags/bin/ctags"))
+                end
+            end
+        end
+        vim.list_extend(
+            candidates,
+            { "ctags-universal", "universal-ctags", "uctags", "ctags", "ctags-exuberant" }
+        )
+    end
+    for _, candidate in ipairs(candidates) do
+        local bin = vim.fn.exepath(candidate)
+        if bin ~= "" then
+            local result = vim.system({ bin, "--version" }, { text = true }):wait(1000)
+            if result.code == 0 and result.stdout then
+                if result.stdout:find("Universal Ctags", 1, true) then
+                    return bin, true
+                elseif result.stdout:find("Exuberant Ctags", 1, true) then
+                    return bin, false
+                end
+            end
+        end
+    end
+end
+
 -- Editing tools: motion, surround, comments, pairs, search
 return {
     -- Flash: modern jump/motion (replaces easymotion, treesitter-aware)
@@ -67,13 +101,31 @@ return {
             require("Comment").setup()
         end,
     },
-    -- Tag bar (requires ctags installed externally: `winget install UniversalCtags`,
-    -- `brew install ctags`, or `apt install universal-ctags`)
+    -- Tagbar uses Universal Ctags for Kotlin. Resolve it only on first use.
     {
         "preservim/tagbar",
         cmd = "TagbarToggle",
+        config = function()
+            tagbar_bin, tagbar_universal = tagbar_ctags()
+            if tagbar_bin then
+                vim.g.tagbar_ctags_bin = tagbar_bin
+            end
+        end,
         keys = {
-            { "<leader>tb", "<cmd>TagbarToggle<CR>", desc = "Toggle Tagbar" },
+            {
+                "<leader>tb",
+                function()
+                    if not tagbar_bin or (vim.bo.filetype == "kotlin" and not tagbar_universal) then
+                        vim.notify(
+                            "Tagbar needs Universal Ctags. Use <leader>fs for LSP symbols.",
+                            vim.log.levels.INFO
+                        )
+                        return
+                    end
+                    vim.cmd.TagbarToggle()
+                end,
+                desc = "Toggle Tagbar",
+            },
         },
     },
     -- Highlight TODO/FIXME/HACK/NOTE in code
