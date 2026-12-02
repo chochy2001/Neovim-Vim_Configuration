@@ -16,6 +16,9 @@ indican cuándo necesitas el LSP, Tree-sitter u otra herramienta.
 ## Orientación y modos
 
 **Usa** Neovim y Which-key al abrir un archivo o un repositorio con `nvim .`.
+Recuerda f de Find, b de Buffers (Open files en el menú), w de Windows
+y a de AI Assistants. Los comandos nativos usan d de Delete, c de Change,
+y de Yank (copiar) y p de Put (pegar).
 **Prueba** Pulsa Espacio y espera el menú. Pulsa f para entrar en búsquedas.
 Vuelve con Retroceso y cierra con Esc. Usa `:verbose nmap` y el atajo para
 ver qué archivo configuró la acción.
@@ -68,9 +71,9 @@ con `ysiw)` y elimina los paréntesis con `ds)`.
 
 ## Buscar archivos, texto y símbolos
 
-**Usa** Telescope. Abre archivos con `Espacio f f`, busca texto con
-`Espacio f g` y busca la palabra bajo el cursor con `Espacio f w`.
-Con el LSP activo, `Espacio f s` muestra las declaraciones del archivo.
+**Usa** Telescope. `Espacio f f` muestra Find project files.
+`Espacio f g` muestra Search project text. Si recuerdas la acción y
+olvidas las teclas, búscala por su nombre en inglés con `Espacio f k`.
 **Prueba** Guarda este archivo como PracticaBusqueda.kt en un repositorio
 desechable con ripgrep disponible. En Normal, pon el cursor en la p de
 `porcentaje` y pulsa `Espacio f w`. Deben aparecer dos filas.
@@ -93,7 +96,8 @@ fun mostrarAvance() {
 | `Enter` / `<C-c>` | Telescope | Abre el resultado seleccionado o cancela el selector. | Abre Telescope con Espacio f f y deja el foco en el campo de búsqueda. Selecciona README.md. | Pulsa `Enter`. Abres README.md en el editor.<br>Abre otra vez el selector y pulsa `Ctrl+c`. El selector se cierra y conservas el archivo abierto. |
 | `<leader>fs` / `:DocumentSymbols` | Editor | Filtra clases, métodos y funciones del archivo actual. | Abre PracticaBusqueda.kt dentro de un proyecto Kotlin con kotlin_lsp adjunto. En Normal, pon el cursor al final del archivo. | Pulsa `Espacio f s`, escribe mostrarAvance y pulsa Enter sobre la función. Vas a su declaración en la primera línea.<br>Ejecuta `:DocumentSymbols` en ese archivo. Se abre el mismo selector. |
 | `<leader>fo` / `<leader>fb` | Normal | Lista archivos recientes o búferes abiertos. | Primero visita README.md y vuelve a abrir otro archivo. Mantén dos búferes. Usa Normal. | Pulsa `Espacio f o` y busca README.md. Aparece en la lista de recientes.<br>Pulsa `Espacio f b` con los dos archivos abiertos. Elige uno para traer su búfer a la vista. |
-| `<leader>fh` / `<leader>fc` / `<leader>fk` | Normal | Busca temas de ayuda, comandos Ex o mapeos instalados. | En cualquier archivo, vuelve a Normal. Escribe el filtro después de que abra Telescope. | Pulsa `Espacio f h` y busca motion. Enter abre el tema de ayuda.<br>Pulsa `Espacio f c` y busca LspStatus. Enter permite usar el comando encontrado.<br>Pulsa `Espacio f k` y busca Go to right split. Encuentras el mapeo de esa acción. |
+| `<leader>fh` / `<leader>fc` / `<leader>fk` | Normal | Busca temas de ayuda, comandos Ex o atajos por su nombre en inglés. | Enfoca un archivo en Normal. Teclea lo que recuerdas al abrir Telescope. | Pulsa `Espacio f h` y busca motion. Enter abre la ayuda.<br>Pulsa `Espacio f c` y busca LspStatus. Enter selecciona el comando.<br>Pulsa `Espacio f k` y busca Search project text. Enter muestra la tecla y el modo. |
+| `:FindShortcuts` | Línea de comandos | Abre el buscador de atajos por nombre de acción. | Desde el editor en Normal, abre la línea de comandos con dos puntos. | Ejecuta `:FindShortcuts`, escribe Next diagnostic y selecciona la fila. Aparece Espacio x n y su modo. |
 | `<leader>fp` | Normal | Cambia a un proyecto reciente registrado por project.nvim. | Abre archivos en dos repos distintos para que project.nvim los registre. Vuelve a Normal. | Pulsa `Espacio f p`, escribe el nombre del otro repo y pulsa Enter. Telescope pasa a sus archivos. |
 | `<leader>ps` | Normal | Busca declaraciones del workspace. Si el cliente no ofrece esa consulta, abre la búsqueda de texto literal del proyecto. | Abre un archivo de un proyecto indexado por su LSP y quédate en Normal. Usa un nombre de clase o función. | Pulsa `Espacio p s` y escribe mostrarAvance. Si el LSP lista la declaración, elígela con Enter. Si estás en el selector de texto, Enter abre la coincidencia seleccionada. |
 | `Enter` / `<C-g>` | Símbolos del proyecto | Abre el símbolo seleccionado o pasa a buscar la consulta como texto literal. | Abre Espacio p s desde un archivo con LSP que admita símbolos del workspace. Escribe porcentaje y deja el foco en el selector. Necesitas ripgrep para buscar texto. | Si la lista está vacía, pulsa `Enter` y aparecen coincidencias de texto. Con un símbolo seleccionado, Enter abre su declaración.<br>Pulsa `Ctrl+g` y se abre la búsqueda de texto con porcentaje ya escrito. |

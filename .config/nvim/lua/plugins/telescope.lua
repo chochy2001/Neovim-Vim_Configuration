@@ -10,6 +10,43 @@ local function project_files()
     require("telescope.builtin").find_files({ cwd = require("project-root").current() })
 end
 
+local function find_shortcuts()
+    local actions = require("telescope.actions")
+    local state = require("telescope.actions.state")
+    local names = {
+        n = "Normal",
+        x = "Visual",
+        s = "Select",
+        o = "Operator-pending",
+        i = "Insert",
+        c = "Command-line",
+        t = "Terminal",
+        v = "Visual / Select",
+        ["!"] = "Insert / Command-line",
+        [" "] = "Normal / Visual / Select / Operator-pending",
+    }
+    require("telescope.builtin").keymaps({
+        prompt_title = "Find Shortcuts by Action",
+        modes = { "n", "x", "s", "o", "i", "c", "t" },
+        show_plug = false,
+        filter = function(map)
+            return map.desc and map.desc ~= ""
+        end,
+        attach_mappings = function()
+            -- A key may only work in another mode. Show it without feeding it.
+            actions.select_default:replace(function(prompt)
+                local entry = state.get_selected_entry()
+                if not entry then
+                    return
+                end
+                actions.close(prompt)
+                vim.notify(("%s\n%s (%s)"):format(entry.desc, entry.lhs, names[entry.mode] or entry.mode))
+            end)
+            return true
+        end,
+    })
+end
+
 local function project_grep_word()
     local word = vim.fn.expand("<cword>")
     if word == "" then
@@ -110,19 +147,19 @@ return {
             "nvim-telescope/telescope-ui-select.nvim",
         },
         -- Load on demand (command or any finder key) instead of at startup
-        cmd = { "Telescope", "ProjectGrepWord", "DocumentSymbols" },
+        cmd = { "Telescope", "ProjectGrepWord", "DocumentSymbols", "FindShortcuts" },
         keys = {
-            { "<leader>ff", project_files, desc = "Find Files" },
-            { "<leader>fg", desc = "Find Grep" },
-            { "<leader>fw", project_grep_word, desc = "Find project word" },
-            { "<leader>fs", document_symbols, desc = "File symbols" },
-            { "<leader>fo", desc = "Find Old Files" },
-            { "<leader>fb", desc = "Find Buffers" },
-            { "<leader>fh", desc = "Find Help" },
-            { "<leader>fc", desc = "Find Commands" },
-            { "<leader>fk", desc = "Find Keymaps" },
-            { "<leader>ps", project_symbols, desc = "Find Project Symbols" },
-            { "<leader>.", project_files, desc = "Quick Find Files" },
+            { "<leader>ff", project_files, desc = "Find project files" },
+            { "<leader>fg", desc = "Search project text" },
+            { "<leader>fw", project_grep_word, desc = "Find cursor word" },
+            { "<leader>fs", document_symbols, desc = "Find file symbols" },
+            { "<leader>fo", desc = "Find recent files" },
+            { "<leader>fb", desc = "Find open buffers" },
+            { "<leader>fh", desc = "Find help topics" },
+            { "<leader>fc", desc = "Find Ex commands" },
+            { "<leader>fk", find_shortcuts, desc = "Find shortcuts" },
+            { "<leader>ps", project_symbols, desc = "Find project symbols" },
+            { "<leader>.", project_files, desc = "Find project files" },
         },
         config = function()
             require("telescope").setup({
@@ -181,6 +218,11 @@ return {
             })
             local builtin = require("telescope.builtin")
             vim.api.nvim_create_user_command(
+                "FindShortcuts",
+                find_shortcuts,
+                { desc = "Find named shortcuts and show their keys and modes" }
+            )
+            vim.api.nvim_create_user_command(
                 "ProjectGrepWord",
                 project_grep_word,
                 { desc = "Search the project for the whole word under the cursor" }
@@ -195,12 +237,11 @@ return {
                 if has_ripgrep() then
                     builtin.live_grep({ cwd = require("project-root").current() })
                 end
-            end, { desc = "Find Grep" })
-            vim.keymap.set("n", "<leader>fo", builtin.oldfiles, { desc = "Find Old Files" })
-            vim.keymap.set("n", "<leader>fb", builtin.buffers, { desc = "Find Buffers" })
-            vim.keymap.set("n", "<leader>fh", builtin.help_tags, { desc = "Find Help" })
-            vim.keymap.set("n", "<leader>fc", builtin.commands, { desc = "Find Commands" })
-            vim.keymap.set("n", "<leader>fk", builtin.keymaps, { desc = "Find Keymaps" })
+            end, { desc = "Search project text" })
+            vim.keymap.set("n", "<leader>fo", builtin.oldfiles, { desc = "Find recent files" })
+            vim.keymap.set("n", "<leader>fb", builtin.buffers, { desc = "Find open buffers" })
+            vim.keymap.set("n", "<leader>fh", builtin.help_tags, { desc = "Find help topics" })
+            vim.keymap.set("n", "<leader>fc", builtin.commands, { desc = "Find Ex commands" })
 
             -- REMOVED: <leader><leader> conflicts with clear search highlight from .ideavimrc
             -- REMOVED: <leader>fd unnecessary duplicate

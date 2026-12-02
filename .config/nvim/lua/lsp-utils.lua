@@ -279,6 +279,6 @@ vim.api.nvim_create_user_command("LspRestartDart", M.restart_dart_lsp, { desc = 
 vim.api.nvim_create_user_command("LspStatus", function(opts)
     M.check_lsp_status(opts.bang)
 end, { bang = true, desc = "Show LSP clients for this buffer (bang: all clients)" })
-vim.keymap.set("n", "<leader>xs", "<cmd>LspStatus<cr>", { desc = "LSP: Buffer status" })
+vim.keymap.set("n", "<leader>xs", "<cmd>LspStatus<cr>", { desc = "Language servers" })
 
 return M

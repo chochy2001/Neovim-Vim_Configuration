@@ -14,21 +14,21 @@ return {
                 function()
                     require("persistence").load()
                 end,
-                desc = "Restore Session",
+                desc = "Restore project session",
             },
             {
                 "<leader>ql",
                 function()
                     require("persistence").load({ last = true })
                 end,
-                desc = "Restore Last Session",
+                desc = "Restore last session",
             },
             {
                 "<leader>qd",
                 function()
                     require("persistence").stop()
                 end,
-                desc = "Don't Save Current Session",
+                desc = "Skip session autosave",
             },
         },
     },
@@ -36,7 +36,7 @@ return {
     -- Advanced project management
     {
         "ahmedkhalf/project.nvim",
-        keys = { { "<leader>fp", "<cmd>Telescope projects<cr>", desc = "Find Projects" } },
+        keys = { { "<leader>fp", "<cmd>Telescope projects<cr>", desc = "Find projects" } },
         event = "VeryLazy",
         config = function()
             require("project_nvim").setup({
@@ -154,18 +154,13 @@ return {
             -- Bufferline keymaps - synced with .ideavimrc
 
             -- Buffer navigation (matches .ideavimrc)
-            vim.keymap.set("n", "<leader>bn", "<cmd>BufferLineCycleNext<cr>", { desc = "Buffer: Next" })
-            vim.keymap.set("n", "<leader>bp", "<cmd>BufferLineCyclePrev<cr>", { desc = "Buffer: Previous" }) -- FIXED: was Pick, now Previous
+            vim.keymap.set("n", "<leader>bn", "<cmd>BufferLineCycleNext<cr>", { desc = "Next open file" })
+            vim.keymap.set("n", "<leader>bp", "<cmd>BufferLineCyclePrev<cr>", { desc = "Previous open file" }) -- FIXED: was Pick, now Previous
 
             -- Buffer closing (aligned with .ideavimrc)
-            vim.keymap.set("n", "<leader>bd", "<cmd>bd<cr>", { desc = "Buffer: Delete/Close" }) -- FIXED: use bd directly like CloseContent
-            vim.keymap.set(
-                "n",
-                "<leader>bl",
-                "<cmd>BufferLineCloseRight<cr>",
-                { desc = "Buffer: Close Right" }
-            )
-            vim.keymap.set("n", "<leader>bh", "<cmd>BufferLineCloseLeft<cr>", { desc = "Buffer: Close Left" })
+            vim.keymap.set("n", "<leader>bd", "<cmd>bd<cr>", { desc = "Close current file" }) -- FIXED: use bd directly like CloseContent
+            vim.keymap.set("n", "<leader>bl", "<cmd>BufferLineCloseRight<cr>", { desc = "Close right files" })
+            vim.keymap.set("n", "<leader>bh", "<cmd>BufferLineCloseLeft<cr>", { desc = "Close left files" })
             vim.keymap.set("n", "<leader>to", function()
                 local current = vim.api.nvim_get_current_buf()
                 for _, info in ipairs(vim.fn.getbufinfo({ buflisted = 1 })) do
@@ -179,15 +174,20 @@ return {
                         vim.cmd.bdelete(buf)
                     end
                 end
-            end, { desc = "Close all others" })
+            end, { desc = "Close other files" })
 
             -- Additional bufferline commands (no conflict with .ideavimrc)
-            vim.keymap.set("n", "<leader>bP", "<cmd>BufferLinePick<cr>", { desc = "Buffer: Pick" }) -- Moved to uppercase P
-            vim.keymap.set("n", "<leader>bt", "<cmd>BufferLineTogglePin<cr>", { desc = "Toggle Pin Buffer" })
+            vim.keymap.set(
+                "n",
+                "<leader>bP",
+                "<cmd>BufferLinePick<cr>",
+                { desc = "Pick open file by letter" }
+            ) -- Moved to uppercase P
+            vim.keymap.set("n", "<leader>bt", "<cmd>BufferLineTogglePin<cr>", { desc = "Toggle file pin" })
 
             -- Shift mappings that worked well
-            vim.keymap.set("n", "<S-l>", "<cmd>BufferLineCycleNext<cr>", { desc = "Buffer: Next" })
-            vim.keymap.set("n", "<S-h>", "<cmd>BufferLineCyclePrev<cr>", { desc = "Buffer: Previous" })
+            vim.keymap.set("n", "<S-l>", "<cmd>BufferLineCycleNext<cr>", { desc = "Next open file" })
+            vim.keymap.set("n", "<S-h>", "<cmd>BufferLineCyclePrev<cr>", { desc = "Previous open file" })
         end,
     },
 
@@ -197,8 +197,8 @@ return {
         cmd = "WinShift",
         -- keys here so the first press loads the plugin (not only in config)
         keys = {
-            { "<leader>wm", "<cmd>WinShift<cr>", desc = "WinShift: Move Window" },
-            { "<leader>ws", "<cmd>WinShift swap<cr>", desc = "WinShift: Swap Window" },
+            { "<leader>wm", "<cmd>WinShift<cr>", desc = "Move a window" },
+            { "<leader>ws", "<cmd>WinShift swap<cr>", desc = "Swap two windows" },
         },
         config = function()
             require("winshift").setup({
@@ -281,7 +281,7 @@ return {
             },
         },
         keys = {
-            { "<leader>zz", "<cmd>ZenMode<cr>", desc = "Zen Mode" },
+            { "<leader>zz", "<cmd>ZenMode<cr>", desc = "Toggle focus mode (Zen)" },
         },
     },
 

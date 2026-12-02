@@ -201,6 +201,12 @@ En una terminal, `Espacio t o` producía E89 cuando otro archivo tenía
 cambios sin guardar. La prueba comprueba que se cierra el archivo guardado
 y se conservan el archivo activo y el archivo modificado.
 
+`Espacio f k` y `:FindShortcuts` buscan por el nombre en inglés del
+atajo. La prueba busca una acción de Terminal desde Normal y comprueba
+que Enter muestra la tecla y su modo. La suite verifica que los atajos
+con Espacio de la hoja de práctica tienen nombre y que los grupos
+principales de Which-key siguen visibles en una terminal de 60×20.
+
 `:LspStatus` distingue los clientes del búfer activo de los de la sesión
 completa, accesibles con `:LspStatus!`. La prueba de ejecución de JavaScript
 ejecuta Node sin abrir un cliente LSP para el archivo temporal.

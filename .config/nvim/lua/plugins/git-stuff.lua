@@ -26,21 +26,21 @@ return {
             { "<leader>gf", "<cmd>Git fetch<cr>", desc = "Git Fetch" },
 
             -- Git Blame & Branches (gb*)
-            { "<leader>gbb", "<cmd>Git blame<cr>", desc = "Git Blame Toggle" }, -- Moved from gv
+            { "<leader>gbb", "<cmd>Git blame<cr>", desc = "Show blame for file" }, -- Moved from gv
             -- The current line's commit in a popup (<leader>gbb blames the whole file).
             {
                 "<leader>gbl",
                 function()
                     require("gitsigns").blame_line({ full = true })
                 end,
-                desc = "Git Blame Line",
+                desc = "Show blame for line",
             },
-            { "<leader>gbr", "<cmd>GBrowse<cr>", desc = "Git Branches/Browse" }, -- Moved from gb
-            { "<leader>gbc", "<cmd>Git diff HEAD~1<cr>", desc = "Git Branch Compare" }, -- Moved from gcb
+            { "<leader>gbr", "<cmd>GBrowse<cr>", desc = "Open remote source link" }, -- Moved from gb
+            { "<leader>gbc", "<cmd>Git diff HEAD~1<cr>", desc = "Diff against previous commit" }, -- Moved from gcb
 
             -- Git History (gh*)
-            { "<leader>ghh", "<cmd>Git log --oneline<cr>", desc = "Git History/Log" }, -- Moved from gl
-            { "<leader>ghd", "<cmd>Git log --graph --oneline --all<cr>", desc = "Git History Details" }, -- Moved from gC
+            { "<leader>ghh", "<cmd>Git log --oneline<cr>", desc = "Show commit history" }, -- Moved from gl
+            { "<leader>ghd", "<cmd>Git log --graph --oneline --all<cr>", desc = "Show commit history graph" }, -- Moved from gC
 
             -- Git Diff (gd*) - kept separate from LSP gd without leader
             { "<leader>gdd", "<cmd>Gdiffsplit<cr>", desc = "Git Diff" }, -- Moved from gds
@@ -60,13 +60,13 @@ return {
         -- Stubs only: the first press loads gitsigns; config() owns the
         -- actions (hunk navigation also honours diff mode there).
         keys = {
-            { "<leader>gsa", desc = "Git: Stage Add (hunk)" },
-            { "<leader>gsr", desc = "Git: Stage Reset (hunk)" },
-            { "<leader>gsu", desc = "Git: Toggle Stage (hunk)" },
-            { "<leader>gsp", desc = "Git: Stage Preview" },
-            { "<leader>gnn", desc = "Git: Next hunk" },
-            { "<leader>gnp", desc = "Git: Prev hunk" },
-            { "<leader>gsb", desc = "Reset buffer changes" },
+            { "<leader>gsa", desc = "Toggle hunk staging" },
+            { "<leader>gsr", desc = "Reset current hunk" },
+            { "<leader>gsu", desc = "Toggle hunk staging" },
+            { "<leader>gsp", desc = "Preview current hunk" },
+            { "<leader>gnn", desc = "Next Git hunk" },
+            { "<leader>gnp", desc = "Previous Git hunk" },
+            { "<leader>gsb", desc = "Reset file changes" },
             { "<leader>gdl", desc = "Diff local changes" },
             { "<leader>gbt", desc = "Toggle inline blame" },
             { "ih", mode = { "o", "x" }, desc = "Select hunk" },
@@ -122,31 +122,31 @@ return {
                 "n",
                 "<leader>gsa",
                 gs.stage_hunk,
-                vim.tbl_extend("force", opts, { desc = "Git: Stage Add (hunk)" })
+                vim.tbl_extend("force", opts, { desc = "Toggle hunk staging" })
             )
             vim.keymap.set(
                 "n",
                 "<leader>gsr",
                 gs.reset_hunk,
-                vim.tbl_extend("force", opts, { desc = "Git: Stage Reset (hunk)" })
+                vim.tbl_extend("force", opts, { desc = "Reset current hunk" })
             )
             vim.keymap.set(
                 "n",
                 "<leader>gsu",
                 gs.stage_hunk,
-                vim.tbl_extend("force", opts, { desc = "Git: Toggle Stage (hunk)" })
+                vim.tbl_extend("force", opts, { desc = "Toggle hunk staging" })
             )
             vim.keymap.set(
                 "n",
                 "<leader>gsp",
                 gs.preview_hunk,
-                vim.tbl_extend("force", opts, { desc = "Git: Stage Preview" })
+                vim.tbl_extend("force", opts, { desc = "Preview current hunk" })
             )
             vim.keymap.set(
                 "n",
                 "<leader>gsb",
                 gs.reset_buffer,
-                vim.tbl_extend("force", opts, { desc = "Git: Stage Buffer reset" })
+                vim.tbl_extend("force", opts, { desc = "Reset file changes" })
             )
 
             -- Hunk navigation (gnn, gnp)
@@ -158,7 +158,7 @@ return {
                     gs.nav_hunk("next")
                 end)
                 return "<Ignore>"
-            end, vim.tbl_extend("force", opts, { expr = true, desc = "Git: Next hunk" }))
+            end, vim.tbl_extend("force", opts, { expr = true, desc = "Next Git hunk" }))
 
             vim.keymap.set("n", "<leader>gnp", function()
                 if vim.wo.diff then
@@ -168,14 +168,14 @@ return {
                     gs.nav_hunk("prev")
                 end)
                 return "<Ignore>"
-            end, vim.tbl_extend("force", opts, { expr = true, desc = "Git: Prev hunk" }))
+            end, vim.tbl_extend("force", opts, { expr = true, desc = "Previous Git hunk" }))
 
             -- Git Diff Local (gdl)
             vim.keymap.set(
                 "n",
                 "<leader>gdl",
                 gs.diffthis,
-                vim.tbl_extend("force", opts, { desc = "Git: Diff Local changes" })
+                vim.tbl_extend("force", opts, { desc = "Diff local changes" })
             )
 
             -- Toggle blame line
@@ -183,7 +183,7 @@ return {
                 "n",
                 "<leader>gbt",
                 gs.toggle_current_line_blame,
-                vim.tbl_extend("force", opts, { desc = "Git: Blame Toggle inline" })
+                vim.tbl_extend("force", opts, { desc = "Toggle inline blame" })
             )
 
             -- Text object for visual mode
@@ -210,10 +210,10 @@ return {
         },
         -- keys here so the first press loads the plugin (not only in config)
         keys = {
-            { "<leader>gdo", "<cmd>DiffviewOpen<cr>", desc = "Git: Diff Open" },
-            { "<leader>gdq", "<cmd>DiffviewClose<cr>", desc = "Git: Diff Quit" },
-            { "<leader>gdh", "<cmd>DiffviewFileHistory<cr>", desc = "Git: Diff History" },
-            { "<leader>gdf", "<cmd>DiffviewToggleFiles<cr>", desc = "Git: Diff Files toggle" },
+            { "<leader>gdo", "<cmd>DiffviewOpen<cr>", desc = "Open diff view" },
+            { "<leader>gdq", "<cmd>DiffviewClose<cr>", desc = "Close diff view" },
+            { "<leader>gdh", "<cmd>DiffviewFileHistory<cr>", desc = "Show file history" },
+            { "<leader>gdf", "<cmd>DiffviewToggleFiles<cr>", desc = "Toggle diff file list" },
         },
         config = function()
             require("diffview").setup({
@@ -263,7 +263,7 @@ return {
         cmd = "Neogit",
         keys = {
             { "<leader>gp", "<cmd>Neogit push<cr>", desc = "Git Push" },
-            { "<leader>gl", "<cmd>Neogit pull<cr>", desc = "Git Pull/Load" },
+            { "<leader>gl", "<cmd>Neogit pull<cr>", desc = "Git Pull" },
         },
         config = function()
             require("neogit").setup({
@@ -292,10 +292,10 @@ return {
         version = "*",
         event = { "BufReadPre", "BufNewFile" },
         keys = {
-            { "<leader>gco", "<Plug>(git-conflict-ours)", desc = "Git: Conflict choose Ours" },
-            { "<leader>gct", "<Plug>(git-conflict-theirs)", desc = "Git: Conflict choose Theirs" },
-            { "<leader>gcb", "<Plug>(git-conflict-both)", desc = "Git: Conflict choose Both" },
-            { "<leader>gcn", "<Plug>(git-conflict-none)", desc = "Git: Conflict choose None" },
+            { "<leader>gco", "<Plug>(git-conflict-ours)", desc = "Keep ours in conflict" },
+            { "<leader>gct", "<Plug>(git-conflict-theirs)", desc = "Keep theirs in conflict" },
+            { "<leader>gcb", "<Plug>(git-conflict-both)", desc = "Keep both in conflict" },
+            { "<leader>gcn", "<Plug>(git-conflict-none)", desc = "Keep neither in conflict" },
             { "[x", "<Plug>(git-conflict-prev-conflict)", desc = "Previous conflict" },
             { "]x", "<Plug>(git-conflict-next-conflict)", desc = "Next conflict" },
         },
@@ -312,7 +312,6 @@ return {
                     current = "DiffText",
                 },
             })
-
         end,
     },
 }

@@ -1,7 +1,7 @@
 {
   "version": "0.1.0",
   "neovim_version": "0.12.6",
-  "built_at": "2026-12-02T16:54:52Z",
+  "built_at": "2026-12-02T17:10:40Z",
   "lessons": [
     {
       "id": "lesson-1",
@@ -1898,52 +1898,52 @@
         {
           "key": "<leader>ff",
           "mode": "Normal",
-          "desc": "Find files from the repository root"
+          "desc": "Find project files"
         },
         {
           "key": "<leader>fg",
           "mode": "Normal",
-          "desc": "Live grep (search in files)"
+          "desc": "Search project text"
         },
         {
           "key": "<leader>fw",
           "mode": "Normal",
-          "desc": "Find the whole word under the cursor in the repository"
+          "desc": "Find cursor word (search the project for the whole word)"
         },
         {
           "key": "<leader>fs",
           "mode": "Normal",
-          "desc": "Fuzzy-find classes, methods and functions in the current file"
+          "desc": "Find file symbols (classes, methods and functions)"
         },
         {
           "key": "<leader>fo",
           "mode": "Normal",
-          "desc": "Recent/old files"
+          "desc": "Find recent files"
         },
         {
           "key": "<leader>fb",
           "mode": "Normal",
-          "desc": "Buffers"
+          "desc": "Find open buffers"
         },
         {
           "key": "<leader>fh",
           "mode": "Normal",
-          "desc": "Help tags"
+          "desc": "Find help topics"
         },
         {
           "key": "<leader>fc",
           "mode": "Normal",
-          "desc": "Commands"
+          "desc": "Find Ex commands"
         },
         {
           "key": "<leader>fk",
           "mode": "Normal",
-          "desc": "Keymaps"
+          "desc": "Find shortcuts by English action name"
         },
         {
           "key": "<leader>fp",
           "mode": "Normal",
-          "desc": "Projects"
+          "desc": "Find projects from recent sessions"
         },
         {
           "key": "<leader>ps",
@@ -1953,7 +1953,7 @@
         {
           "key": "<leader>.",
           "mode": "Normal",
-          "desc": "Find files from the repository root (same as <leader>ff)"
+          "desc": "Find project files (same as <leader>ff)"
         },
         {
           "key": "<leader>sr",
@@ -2078,12 +2078,12 @@
         {
           "key": "<leader>gbr",
           "mode": "Normal",
-          "desc": "Open the remote source link (Git Browse)"
+          "desc": "Open remote source link"
         },
         {
           "key": "<leader>gbc",
           "mode": "Normal",
-          "desc": "Compare local changes against HEAD~1"
+          "desc": "Diff against previous commit (HEAD~1)"
         },
         {
           "key": "<leader>ghh",
@@ -2323,7 +2323,7 @@
         {
           "key": "<leader>xs",
           "mode": "Normal",
-          "desc": "LSP clients for the current buffer"
+          "desc": "Language servers (show clients attached to the current file)"
         },
         {
           "key": "<leader>xl",
@@ -2348,12 +2348,12 @@
         {
           "key": "<leader>xn",
           "mode": "Normal",
-          "desc": "Next error/diagnostic"
+          "desc": "Next diagnostic"
         },
         {
           "key": "<leader>xp",
           "mode": "Normal",
-          "desc": "Previous error/diagnostic"
+          "desc": "Previous diagnostic"
         },
         {
           "key": "]t",

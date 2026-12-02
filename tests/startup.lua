@@ -33,12 +33,14 @@ vim.schedule(function()
         end
         local function check_find_menu()
             local tree = menu().tree
-            local group = assert(tree:find(" f"), "Find/Search is missing from Which-key")
+            local group = assert(tree:find(" f"), "Find is missing from Which-key")
             assert(not group.keymap, "Space f has an action that intercepts the submenu")
             for key, label in pairs({
-                [" fw"] = "Find project word",
-                [" fs"] = "File symbols",
-                [" fc"] = "Find Commands",
+                [" fw"] = "Find cursor word",
+                [" fs"] = "Find file symbols",
+                [" fg"] = "Search project text",
+                [" fk"] = "Find shortcuts",
+                [" fc"] = "Find Ex commands",
                 [" fm"] = "Format document",
             }) do
                 local node = assert(tree:find(key), vim.inspect(key) .. " is missing from Which-key")

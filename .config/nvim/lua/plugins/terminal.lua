@@ -5,7 +5,7 @@ return {
         version = "*",
         cmd = "ToggleTerm",
         keys = {
-            { "<leader>tt", "<cmd>ToggleTerm direction=float<CR>", desc = "Terminal (Main)" },
+            { "<leader>tt", "<cmd>ToggleTerm direction=float<CR>", desc = "Toggle terminal" },
             -- tmux-style splits (lua/terminals.lua). A count picks the shell:
             -- 2<leader>tv opens terminal 2 on the right, 3<leader>th terminal 3
             -- at the bottom. The same key hides it again; it keeps running.
@@ -14,28 +14,28 @@ return {
                 function()
                     require("terminals").split("vertical", vim.v.count1)
                 end,
-                desc = "Right split",
+                desc = "Toggle right shell",
             },
             {
                 "<leader>th",
                 function()
                     require("terminals").split("horizontal", vim.v.count1)
                 end,
-                desc = "Bottom split",
+                desc = "Toggle bottom shell",
             },
             {
                 "<leader>ta",
                 function()
                     require("terminals").toggle_all()
                 end,
-                desc = "Toggle splits",
+                desc = "Toggle split shells",
             },
             {
                 "<leader>tl",
                 function()
                     require("terminals").pick()
                 end,
-                desc = "Pick terminal",
+                desc = "Find terminal",
             },
             -- extras here so the first press loads the plugin (not only in config)
             {
@@ -43,35 +43,35 @@ return {
                 function()
                     require("terminals").toggle("lazygit")
                 end,
-                desc = "LazyGit",
+                desc = "Open LazyGit",
             },
             {
                 "<leader>tn",
                 function()
                     require("terminals").toggle("node")
                 end,
-                desc = "Node",
+                desc = "Open Node console",
             },
             {
                 "<leader>tu",
                 function()
                     require("terminals").toggle("monitor")
                 end,
-                desc = "Htop",
+                desc = "Monitor processes",
             },
             {
                 "<leader>tp",
                 function()
                     require("terminals").toggle("python")
                 end,
-                desc = "Python",
+                desc = "Open Python console",
             },
             {
                 "<leader>tF",
                 function()
                     require("terminals").toggle("flutter")
                 end,
-                desc = "Flutter shell",
+                desc = "Open Flutter help",
             },
             {
                 "<leader>rs",
@@ -151,10 +151,10 @@ return {
         cmd = { "OverseerRun", "OverseerToggle", "OverseerTaskAction" },
         -- keys here so the first press loads the plugin (not only in config)
         keys = {
-            { "<leader>oo", "<cmd>OverseerToggle<cr>", desc = "Overseer: Toggle" },
-            { "<leader>or", "<cmd>OverseerRun<cr>", desc = "Overseer: Run Task" },
-            { "<leader>ob", "<cmd>OverseerRun BUILD<cr>", desc = "Overseer: Build" },
-            { "<leader>oi", "<cmd>OverseerTaskAction<cr>", desc = "Overseer: Task Configuration and Actions" },
+            { "<leader>oo", "<cmd>OverseerToggle<cr>", desc = "Toggle Overseer tasks" },
+            { "<leader>or", "<cmd>OverseerRun<cr>", desc = "Run task (Overseer)" },
+            { "<leader>ob", "<cmd>OverseerRun BUILD<cr>", desc = "Run build task" },
+            { "<leader>oi", "<cmd>OverseerTaskAction<cr>", desc = "Choose task action" },
         },
         opts = {},
     },

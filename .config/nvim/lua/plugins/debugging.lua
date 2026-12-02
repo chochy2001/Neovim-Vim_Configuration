@@ -39,42 +39,42 @@ return {
                 function()
                     require("dap").set_breakpoint(vim.fn.input("Breakpoint condition: "))
                 end,
-                desc = "Breakpoint rule",
+                desc = "Set break condition",
             },
             {
                 "<leader>dc",
                 function()
                     require("dap").continue()
                 end,
-                desc = "Continue",
+                desc = "Start/resume debug",
             },
             {
                 "<leader>do",
                 function()
                     require("dap").step_over()
                 end,
-                desc = "Step Over",
+                desc = "Step over line",
             },
             {
                 "<leader>di",
                 function()
                     require("dap").step_into()
                 end,
-                desc = "Step Into",
+                desc = "Step into call",
             },
             {
                 "<leader>dO",
                 function()
                     require("dap").step_out()
                 end,
-                desc = "Step Out",
+                desc = "Step out of call",
             },
             {
                 "<leader>dr",
                 function()
                     require("dap").repl.toggle()
                 end,
-                desc = "Toggle REPL",
+                desc = "Debug console",
             },
             {
                 "<leader>dl",
@@ -88,14 +88,14 @@ return {
                 function()
                     require("dap").terminate()
                 end,
-                desc = "Terminate",
+                desc = "Stop debugging",
             },
             {
                 "<leader>du",
                 function()
                     require("dapui").toggle()
                 end,
-                desc = "Debug UI",
+                desc = "Toggle debug panels",
             },
         },
         config = function()

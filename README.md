@@ -163,6 +163,11 @@ Leader = **Espacio**. `<leader>ff` significa Espacio, f, f. Espacio dos veces li
 la búsqueda. Espacio seguido de f abre el menú de búsqueda. Usa Ctrl+o y
 Ctrl+i para volver y avanzar en el historial de saltos.
 
+Para recordar un atajo, pulsa `Espacio f k` y escribe la acción en inglés,
+por ejemplo `Search project text`. `Enter` muestra la tecla y el modo.
+`:FindShortcuts` abre el mismo buscador.
+`Espacio f c` busca comandos con dos puntos, como `:LspStatus`.
+
 1. `nvim archivo` abre un archivo, `nvim .` abre Neo-tree y `nvim` abre el dashboard.
 2. `<leader>ff` busca archivos, `fg` texto, `pv` abre el árbol.
 3. `gd` definición, `K` ayuda, `<leader>rn` renombrar.

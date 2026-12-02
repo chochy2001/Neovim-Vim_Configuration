@@ -230,6 +230,52 @@ test("document symbols only use clients that support the current buffer", functi
     vim.lsp.get_clients, builtin.lsp_document_symbols, vim.notify = get_clients, symbols, notify
     assert(ok, tostring(err))
 end)
+test("shortcut search finds a named action in another mode and shows the keys safely", function()
+    local running = false
+    local function record_action()
+        running = true
+    end
+    local key = "<F12>"
+    local buf = vim.api.nvim_get_current_buf()
+    local desc = "Terminal audit action"
+    local notify = vim.notify
+    local notice
+    vim.keymap.set("n", key, record_action, { buffer = buf, desc = "Normal audit action" })
+    vim.keymap.set("t", key, record_action, { buffer = buf, desc = desc })
+    vim.notify = function(msg)
+        notice = msg
+    end
+    local actions = require("telescope.actions")
+    local state = require("telescope.actions.state")
+    local ok, err = pcall(function()
+        vim.api.nvim_feedkeys(vim.keycode("<leader>fk"), "mx", false)
+        assert(vim.bo.filetype == "TelescopePrompt", "Find shortcuts did not open")
+        local picker = state.get_current_picker(vim.api.nvim_get_current_buf())
+        eq("Find Shortcuts by Action", picker.prompt_title)
+        picker:set_prompt(desc, false)
+        assert(vim.wait(3000, function()
+            local entry = state.get_selected_entry()
+            return entry and entry.desc == desc and entry.mode == "t"
+        end), "The English name did not find the Terminal mapping")
+        vim.api.nvim_feedkeys(vim.keycode("<CR>"), "mx", false)
+        eq(buf, vim.api.nvim_get_current_buf())
+        eq(desc .. "\n<F12> (Terminal)", notice)
+        assert(not running, "Find shortcuts executed a mapping")
+        vim.cmd.FindShortcuts()
+        vim.api.nvim_feedkeys("", "x", false)
+        local from_command = state.get_current_picker(vim.api.nvim_get_current_buf())
+        eq("Find Shortcuts by Action", from_command.prompt_title)
+        actions.close(vim.api.nvim_get_current_buf())
+        eq(buf, vim.api.nvim_get_current_buf())
+    end)
+    if vim.bo.filetype == "TelescopePrompt" then
+        actions.close(vim.api.nvim_get_current_buf())
+    end
+    vim.notify = notify
+    vim.keymap.del("n", key, { buffer = buf })
+    vim.keymap.del("t", key, { buffer = buf })
+    assert(ok, tostring(err))
+end)
 test("project symbols open a selection or fall back to the same project and query", function()
     local builtin = require("telescope.builtin")
     local actions = require("telescope.actions")
@@ -247,6 +293,9 @@ test("project symbols open a selection or fall back to the same project and quer
     local supported, selected, query = true, false, ""
     local maps, search, chose, closed = {}, nil, 0, 0
     vim.lsp.get_clients = function(opts)
+        if not opts or opts.method ~= "workspace/symbol" then
+            return saved.clients(opts)
+        end
         eq({ bufnr = 0, method = "workspace/symbol" }, opts)
         return supported and { {} } or {}
     end
@@ -899,7 +948,7 @@ test("<leader>gbl blames the line, not the whole file like <leader>gbb", functio
     assert(line.callback, "<leader>gbl should call gitsigns.blame_line")
     assert(file.rhs and file.rhs:find("Git blame", 1, true), vim.inspect(file))
 end)
-test("IdeaVim keys do the same thing as in Neovim", function()
+test("IdeaVim actions match Neovim or have a documented difference", function()
     -- Each IntelliJ action has the meaning its key must have in Neovim, as a
     -- Lua pattern over the Neovim mapping description. Renaming a key on one
     -- side only, or pointing it at another action, fails here.
@@ -914,7 +963,7 @@ test("IdeaVim keys do the same thing as in Neovim", function()
         Annotate = "blame",
         ["ChangesView.Revert"] = "reset",
         CheckinProject = "commit",
-        CloseAllEditorsButActive = "close all others",
+        CloseAllEditorsButActive = "close other files",
         CloseAllToTheLeft = "close left",
         CloseAllToTheRight = "close right",
         CloseContent = "close|quit",
@@ -928,28 +977,27 @@ test("IdeaVim keys do the same thing as in Neovim", function()
         ["Diff.ApplyRightSide"] = "theirs",
         ["Diff.NextConflict"] = "conflict|next",
         ["Diff.PreviousConflict"] = "conflict|previous",
-        EditBreakpoint = "breakpoint",
-        EvaluateExpression = "repl",
+        EditBreakpoint = "break condition",
+        EvaluateExpression = "debug console",
         ExpandAllRegions = "expand all",
         ExpandCollapseToggleAction = "toggle fold",
         ExpandRegion = "expand",
         FileStructurePopup = "outline|tagbar|symbols",
-        FindInPath = "grep",
+        FindInPath = "search project text",
         FindUsages = "references",
         ["Flutter.DeviceSelector"] = "device",
         ["Flutter.Toolbar.ReloadAction"] = "hot reload",
         ["Flutter.Toolbar.RestartAction"] = "hot restart",
-        ["Git.Add"] = "stage add",
-        ["Git.Branches"] = "branch",
+        ["Git.Add"] = "toggle hunk staging",
         ["Git.Fetch"] = "fetch",
-        GotoAction = "commands|keymaps",
+        GotoAction = "commands|find shortcuts",
         GotoDeclaration = "definition",
-        GotoFile = "find files",
+        GotoFile = "find project files",
         GotoImplementation = "implementation",
-        GotoNextBookmark = "harpoon: next",
-        GotoNextError = "next error",
-        GotoPreviousBookmark = "harpoon: previous",
-        GotoPreviousError = "previous error",
+        GotoNextBookmark = "next file bookmark",
+        GotoNextError = "next diagnostic",
+        GotoPreviousBookmark = "previous file bookmark",
+        GotoPreviousError = "previous diagnostic",
         GotoSymbol = "symbol",
         GotoTypeDeclaration = "type definition",
         HelpTopics = "help",
@@ -961,28 +1009,28 @@ test("IdeaVim keys do the same thing as in Neovim", function()
         ParameterInfo = "signature",
         PinActiveTabToggle = "pin",
         PreviousTab = "previous",
-        RecentFiles = "old files",
+        RecentFiles = "recent files",
         ReformatCode = "format",
         RenameElement = "rename",
         ReplaceInPath = "replace",
         Rerun = "last",
-        Resume = "continue",
+        Resume = "resume debug",
         Run = "run|test|start",
         RunAnything = "run task",
         RunClass = "run file|test",
         SelectInProjectView = "reveal",
         ShowHoverInfo = "hover",
-        ShowBookmarks = "harpoon",
-        ShowIntentionActions = "code action",
+        ShowBookmarks = "file bookmarks",
+        ShowIntentionActions = "code actions",
         SplitHorizontally = "split horizontal",
         SplitVertically = "split vertical",
         StepInto = "step into",
         StepOut = "step out",
         StepOver = "step over",
         Stop = "stop|terminate|quit",
-        Switcher = "buffers|pick",
+        Switcher = "open files|open buffers|pick",
         Synchronize = "build",
-        ToggleBookmark = "harpoon: add",
+        ToggleBookmark = "bookmark current file",
         ToggleDistractionFreeMode = "zen",
         ToggleLineBreakpoint = "toggle breakpoint",
         Unsplit = "close current split",
@@ -994,10 +1042,14 @@ test("IdeaVim keys do the same thing as in Neovim", function()
         ["Vcs.ShowTabbedFileHistory"] = "history",
         ["Vcs.UpdateProject"] = "pull",
         VcsShowCurrentChangeMarker = "preview",
-        VcsShowNextChangeMarker = "next hunk",
-        VcsShowPrevChangeMarker = "prev hunk",
-        editRunConfigurations = "configuration",
+        VcsShowNextChangeMarker = "next git hunk",
+        VcsShowPrevChangeMarker = "previous git hunk",
         ["io.flutter.OpenDevToolsAction"] = "devtools",
+    }
+    local documented_differences = {
+        ["<leader>gbr"] = { action = "Git.Branches", desc = "open remote source link" },
+        ["<leader>gdf"] = { action = "ActivateVersionControlToolWindow", desc = "toggle diff file list" },
+        ["<leader>oi"] = { action = "editRunConfigurations", desc = "choose task action" },
     }
     -- Keys whose Neovim side is a built-in without a description, or that
     -- only exist in the IDE.
@@ -1034,6 +1086,10 @@ test("IdeaVim keys do the same thing as in Neovim", function()
                 end
                 local key = lhs:gsub("^<leader>", " ")
                 local want = meaning[action]
+                local difference = documented_differences[lhs]
+                if difference and difference.action == action then
+                    want = difference.desc
+                end
                 if not want then
                     table.insert(problems, action .. " has no expected meaning in this test")
                 elseif not builtin[lhs] then
@@ -1073,7 +1129,7 @@ test("practice page cheat sheet lists only real Neovim keys", function()
             panels[entry[1]] = vim.api.nvim_get_current_buf()
         end
         local data = vim.json.decode(table.concat(vim.fn.readfile("practice/exercises.json"), "\n"))
-        local missing, count = {}, 0
+        local missing, unnamed, count = {}, {}, 0
         for _, group in ipairs(data.shortcuts) do
             for _, row in ipairs(group.rows) do
                 local keys = {}
@@ -1093,6 +1149,13 @@ test("practice page cheat sheet lists only real Neovim keys", function()
                         local mode = assert(modes[name], "Unknown shortcut mode: " .. name)
                         local mapped = vim.api.nvim_buf_call(target, function()
                             local map = vim.fn.maparg(key, mode, false, true)
+                            if
+                                (vim.startswith(key, "<leader>") or vim.startswith(key, "<space>"))
+                                and not vim.tbl_isempty(map)
+                                and (not map.desc or map.desc == "")
+                            then
+                                table.insert(unnamed, key .. " (" .. row.mode .. ")")
+                            end
                             if context then
                                 return map.buffer == 1
                             end
@@ -1107,6 +1170,7 @@ test("practice page cheat sheet lists only real Neovim keys", function()
         end
         assert(count > 150, "too few shortcuts checked: " .. count)
         assert(#missing == 0, "WORKFLOW.md keys not mapped in Neovim: " .. table.concat(missing, ", "))
+        assert(#unnamed == 0, "WORKFLOW.md leader keys without action names: " .. table.concat(unnamed, ", "))
         print(("Checked %d shortcut/mode entries from WORKFLOW.md"):format(count))
     end)
     if vim.api.nvim_tabpage_is_valid(tab) then

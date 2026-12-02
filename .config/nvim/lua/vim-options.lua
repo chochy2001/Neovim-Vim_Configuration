@@ -65,17 +65,17 @@ vim.opt.foldlevelstart = 99
 vim.opt.foldenable = true
 
 -- Navigate vim panes with Ctrl+hjkl
-vim.keymap.set("n", "<C-k>", "<C-w>k", { silent = true })
-vim.keymap.set("n", "<C-j>", "<C-w>j", { silent = true })
-vim.keymap.set("n", "<C-h>", "<C-w>h", { silent = true })
-vim.keymap.set("n", "<C-l>", "<C-w>l", { silent = true })
+vim.keymap.set("n", "<C-k>", "<C-w>k", { silent = true, desc = "Go to window above" })
+vim.keymap.set("n", "<C-j>", "<C-w>j", { silent = true, desc = "Go to window below" })
+vim.keymap.set("n", "<C-h>", "<C-w>h", { silent = true, desc = "Go to left window" })
+vim.keymap.set("n", "<C-l>", "<C-w>l", { silent = true, desc = "Go to right window" })
 
 -- Core keymaps - synced with .ideavimrc
-vim.keymap.set("i", "jj", "<Esc>")
+vim.keymap.set("i", "jj", "<Esc>", { desc = "Return to Normal mode" })
 vim.keymap.set("t", "jj", "<C-\\><C-n>", { silent = true, desc = "Terminal: return to Normal mode" })
 
 -- Clear search highlight - synced with IntelliJ
-vim.keymap.set("n", "<leader><leader>", "<cmd>nohl<cr>", { desc = "Clear search" })
+vim.keymap.set("n", "<leader><leader>", "<cmd>nohl<cr>", { desc = "Clear search highlight" })
 
 vim.keymap.set("n", "<leader>fm", function()
     require("formatting").format()

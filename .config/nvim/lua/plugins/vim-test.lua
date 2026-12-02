@@ -7,17 +7,17 @@ return {
     },
     -- keys here so the first press loads the plugin (not only in config)
     keys = {
-        { "<leader>tenn", desc = "Test: Nearest" },
-        { "<leader>tenf", desc = "Test: File" },
-        { "<leader>tena", desc = "Test: All Suite" },
-        { "<leader>tenl", desc = "Test: Last" },
+        { "<leader>tenn", desc = "Run nearest test" },
+        { "<leader>tenf", desc = "Run file tests" },
+        { "<leader>tena", desc = "Run all tests" },
+        { "<leader>tenl", desc = "Rerun last test" },
     },
     config = function()
         -- Test commands: keep only the essentials
-        vim.keymap.set("n", "<leader>tenn", "<cmd>TestNearest<cr>", { desc = "Test: Nearest" })
-        vim.keymap.set("n", "<leader>tenf", "<cmd>TestFile<cr>", { desc = "Test: File" })
-        vim.keymap.set("n", "<leader>tena", "<cmd>TestSuite<cr>", { desc = "Test: All Suite" })
-        vim.keymap.set("n", "<leader>tenl", "<cmd>TestLast<cr>", { desc = "Test: Last" })
+        vim.keymap.set("n", "<leader>tenn", "<cmd>TestNearest<cr>", { desc = "Run nearest test" })
+        vim.keymap.set("n", "<leader>tenf", "<cmd>TestFile<cr>", { desc = "Run file tests" })
+        vim.keymap.set("n", "<leader>tena", "<cmd>TestSuite<cr>", { desc = "Run all tests" })
+        vim.keymap.set("n", "<leader>tenl", "<cmd>TestLast<cr>", { desc = "Rerun last test" })
         -- TestVisit removed due to infrequent use
         -- vimux requires a live tmux server; use the embedded neovim
         -- terminal on Windows or whenever tmux is absent (all OS).

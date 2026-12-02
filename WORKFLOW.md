@@ -2,7 +2,21 @@
 
 Leader key: **Space**
 
-Leader prefixes and the chords listed in `.ideavimrc` match Neovim where IntelliJ has an `<Action>(id)`. AI (`<leader>a*`) and CopilotChat (`<leader>c*`) are Neovim-only. Reload IdeaVim with `:source ~/.ideavimrc`.
+Press `Space f k` in Normal mode to look up a shortcut by its English action
+name. Try **Search project text** or **Next diagnostic**. Enter shows the
+keys and their mode. `:FindShortcuts` opens the same picker.
+For commands that start with a colon, use `Space f c`
+and search by name, such as `LspStatus`.
+
+Leader prefixes and common chords carry over to IntelliJ through
+`.ideavimrc`. AI (`<leader>a*`) and CopilotChat (`<leader>c*`) are
+Neovim-only. Reload IdeaVim with `:source ~/.ideavimrc`.
+
+`Space g b r` opens the remote source link in Neovim. In IdeaVim it opens
+the Git branch chooser. `Space g d f` toggles the Diffview file list in
+Neovim and opens the Version Control tool window in IdeaVim. `Space o i`
+opens actions for an existing Overseer task in Neovim. In IdeaVim it opens
+Run/Debug Configurations.
 
 ---
 
@@ -59,18 +73,18 @@ operator. Use `daf` or `dac` to delete the whole function or class.
 
 | Key | Mode | Action |
 |-----|------|--------|
-| `<leader>ff` | Normal | Find files from the repository root |
-| `<leader>fg` | Normal | Live grep (search in files) |
-| `<leader>fw` | Normal | Find the whole word under the cursor in the repository |
-| `<leader>fs` | Normal | Fuzzy-find classes, methods and functions in the current file |
-| `<leader>fo` | Normal | Recent/old files |
-| `<leader>fb` | Normal | Buffers |
-| `<leader>fh` | Normal | Help tags |
-| `<leader>fc` | Normal | Commands |
-| `<leader>fk` | Normal | Keymaps |
-| `<leader>fp` | Normal | Projects |
+| `<leader>ff` | Normal | Find project files |
+| `<leader>fg` | Normal | Search project text |
+| `<leader>fw` | Normal | Find cursor word (search the project for the whole word) |
+| `<leader>fs` | Normal | Find file symbols (classes, methods and functions) |
+| `<leader>fo` | Normal | Find recent files |
+| `<leader>fb` | Normal | Find open buffers |
+| `<leader>fh` | Normal | Find help topics |
+| `<leader>fc` | Normal | Find Ex commands |
+| `<leader>fk` | Normal | Find shortcuts by English action name |
+| `<leader>fp` | Normal | Find projects from recent sessions |
 | `<leader>ps` | Normal | Workspace symbols (LSP), with literal project text search when no workspace-symbol client is available |
-| `<leader>.` | Normal | Find files from the repository root (same as <leader>ff) |
+| `<leader>.` | Normal | Find project files (same as <leader>ff) |
 | `<leader>sr` | Normal/Visual | Search and replace (grug-far) |
 
 ---
@@ -119,8 +133,8 @@ operator. Use `daf` or `dac` to delete the whole function or class.
 | `<leader>gbb` | Normal | Git blame |
 | `<leader>gbl` | Normal | Git blame of the current line (popup) |
 | `<leader>gbt` | Normal | Toggle inline blame |
-| `<leader>gbr` | Normal | Open the remote source link (Git Browse) |
-| `<leader>gbc` | Normal | Compare local changes against HEAD~1 |
+| `<leader>gbr` | Normal | Open remote source link |
+| `<leader>gbc` | Normal | Diff against previous commit (HEAD~1) |
 | `<leader>ghh` | Normal | Git log (oneline) |
 | `<leader>ghd` | Normal | Git log (graph, all branches) |
 
@@ -204,13 +218,13 @@ operator. Use `daf` or `dac` to delete the whole function or class.
 | `<leader>xx` | Normal | Toggle trouble |
 | `<leader>xw` | Normal | Workspace diagnostics |
 | `<leader>xd` | Normal | Document diagnostics |
-| `<leader>xs` | Normal | LSP clients for the current buffer |
+| `<leader>xs` | Normal | Language servers (show clients attached to the current file) |
 | `<leader>xl` | Normal | Location list |
 | `<leader>xq` | Normal | Quickfix list |
 | `<leader>xm` | Normal | Dismiss visible Noice error panels and notifications |
 | `<leader>xt` | Normal | TODOs in trouble |
-| `<leader>xn` | Normal | Next error/diagnostic |
-| `<leader>xp` | Normal | Previous error/diagnostic |
+| `<leader>xn` | Normal | Next diagnostic |
+| `<leader>xp` | Normal | Previous diagnostic |
 | `]t` | Normal | Next TODO comment |
 | `[t` | Normal | Previous TODO comment |
 
@@ -449,23 +463,23 @@ These only work on the CAPDESIS dashboard (`nvim` with no file):
 
 | Prefix | Category |
 |--------|----------|
-| `<leader>f*` | Find/search |
-| `<leader>p*` | Project and explorer |
+| `<leader>f*` | Find |
+| `<leader>p*` | Project |
 | `<leader>a*` | AI assistants |
-| `<leader>g*` | Git operations |
+| `<leader>g*` | Git |
 | `<leader>fl*` | Flutter |
-| `<leader>x*` | Diagnostics/trouble |
-| `<leader>m*` | Marks/harpoon |
-| `<leader>b*` | Buffers |
+| `<leader>x*` | Diagnostics |
+| `<leader>m*` | File bookmarks |
+| `<leader>b*` | Open files |
 | `<leader>w*` | Windows |
-| `<leader>t*` | Terminal/testing |
-| `<leader>r*` | Run/debug |
-| `<leader>c*` | Copilot AI |
-| `<leader>d*` | Debugging (DAP) |
-| `<leader>z*` | Folding/zen |
+| `<leader>t*` | Terminals and tests |
+| `<leader>r*` | Run and rename |
+| `<leader>c*` | Code and Copilot |
+| `<leader>d*` | Debug |
+| `<leader>z*` | Folds and focus |
 | `<leader>q*` | Sessions |
-| `<leader>o*` | Overseer/oil |
-| `<leader>s*` | Splits/search-replace |
+| `<leader>o*` | Tasks and folders |
+| `<leader>s*` | Split, swap and replace |
 | `g*` (no leader) | LSP navigation |
 
 ---
@@ -482,6 +496,7 @@ These only work on the CAPDESIS dashboard (`nvim` with no file):
 | `:LspStatus!` | List all LSP clients in this session |
 | `:ProjectGrepWord` | Search the repository for the whole word under the cursor |
 | `:DocumentSymbols` | Find symbols in the current file using the LSP |
+| `:FindShortcuts` | Find named shortcuts and show their keys and modes |
 | `:Noice dismiss` | Dismiss visible message panels and notifications |
 | `:Noice history` | Read the full message history, then press q to close it |
 | `:CheckFormatters` | List available formatters |

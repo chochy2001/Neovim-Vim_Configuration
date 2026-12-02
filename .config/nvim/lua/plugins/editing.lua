@@ -48,7 +48,7 @@ return {
                 function()
                     require("flash").jump()
                 end,
-                desc = "Flash: Jump",
+                desc = "Jump to visible text",
             },
             -- Visual `S` is vim-surround (wrap selection). Flash treesitter
             -- select stays on normal/operator so the two can coexist.
@@ -58,7 +58,7 @@ return {
                 function()
                     require("flash").treesitter()
                 end,
-                desc = "Flash: Treesitter select",
+                desc = "Select syntax node",
             },
             {
                 "r",
@@ -66,7 +66,7 @@ return {
                 function()
                     require("flash").remote()
                 end,
-                desc = "Flash: Remote",
+                desc = "Apply operator at a search match",
             },
             {
                 "R",
@@ -74,7 +74,7 @@ return {
                 function()
                     require("flash").treesitter_search()
                 end,
-                desc = "Flash: Treesitter search",
+                desc = "Find and select syntax node",
             },
         },
     },
@@ -126,7 +126,7 @@ return {
                     end
                     vim.cmd.TagbarToggle()
                 end,
-                desc = "Toggle Tagbar",
+                desc = "Toggle file outline",
             },
         },
     },

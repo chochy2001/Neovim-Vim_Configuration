@@ -12,7 +12,7 @@ return {
                 function()
                     require("ai-terminals").toggle("opencode")
                 end,
-                desc = "opencode",
+                desc = "Open OpenCode",
             },
             {
                 "<leader>aa",
@@ -20,77 +20,77 @@ return {
                     require("ai-terminals").send_visual("opencode")
                 end,
                 mode = "x",
-                desc = "OpenCode selection",
+                desc = "Send selection to OpenCode",
             },
             {
                 "<leader>ax",
                 function()
                     require("ai-terminals").toggle("codex")
                 end,
-                desc = "codex",
+                desc = "Open Codex",
             },
             {
                 "<leader>ac",
                 function()
                     require("ai-terminals").toggle("claude")
                 end,
-                desc = "claude",
+                desc = "Open Claude Code",
             },
             {
                 "<leader>ag",
                 function()
                     require("ai-terminals").toggle("gemini")
                 end,
-                desc = "gemini",
+                desc = "Open Gemini",
             },
             {
                 "<leader>ak",
                 function()
                     require("ai-terminals").toggle("grok")
                 end,
-                desc = "grok",
+                desc = "Open Grok",
             },
             {
                 "<leader>ap",
                 function()
                     require("ai-terminals").toggle("copilot")
                 end,
-                desc = "copilot CLI",
+                desc = "Open Copilot CLI",
             },
             {
                 "<leader>am",
                 function()
                     require("ai-terminals").toggle("muse")
                 end,
-                desc = "muse",
+                desc = "Open Muse",
             },
             {
                 "<leader>au",
                 function()
                     require("ai-terminals").toggle("cursor")
                 end,
-                desc = "Cursor",
+                desc = "Open Cursor Agent",
             },
             {
                 "<leader>an",
                 function()
                     require("ai-terminals").toggle("antigravity")
                 end,
-                desc = "Antigravity",
+                desc = "Open Antigravity",
             },
             {
                 "<leader>ai",
                 function()
                     require("ai-terminals").toggle("kimi")
                 end,
-                desc = "kimi",
+                desc = "Open Kimi",
             },
             {
                 "<leader>ah",
                 function()
                     require("ai-terminals").toggle_task()
                 end,
-                desc = "Hide/Reopen",
+                desc = "Toggle agent panel",
             },
             {
                 "<leader>ar",
@@ -106,7 +106,7 @@ return {
                 function()
                     require("ai-terminals").pick(false)
                 end,
-                desc = "Send file",
+                desc = "Pick agent for file",
             },
             {
                 "<leader>as",
@@ -114,7 +114,7 @@ return {
                     require("ai-terminals").pick(true)
                 end,
                 mode = "x",
-                desc = "send selection",
+                desc = "Send selection to agent",
             },
         },
     },

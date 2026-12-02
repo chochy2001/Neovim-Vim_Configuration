@@ -484,7 +484,7 @@ return {
                         { "n", "x" },
                         "<leader>ca",
                         vim.lsp.buf.code_action,
-                        vim.tbl_extend("force", opts, { desc = "Code Action" })
+                        vim.tbl_extend("force", opts, { desc = "Show code actions" })
                     )
 
                     -- Navigation (docs/WORKFLOW/IdeaVim: gd/gi — not 0.12 CTRL-] / gri)
@@ -504,7 +504,7 @@ return {
                         "n",
                         "gs",
                         vim.lsp.buf.signature_help,
-                        vim.tbl_extend("force", opts, { desc = "Signature Help" })
+                        vim.tbl_extend("force", opts, { desc = "Show function signature" })
                     )
                 end,
             })

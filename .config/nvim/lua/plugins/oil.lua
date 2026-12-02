@@ -4,8 +4,8 @@ return {
     -- loads the plugin and re-feeds the key to the real mapping in config()
     cmd = "Oil",
     keys = {
-        { "<leader>-", desc = "Oil directory" },
-        { "<leader>oe", desc = "Oil: Open File Explorer" },
+        { "<leader>-", desc = "Open folder in Oil" },
+        { "<leader>oe", desc = "Open folder in Oil" },
     },
     config = function()
         local oil_ok, oil = pcall(require, "oil")
@@ -53,16 +53,24 @@ return {
             keymaps = {
                 ["g?"] = "actions.show_help",
                 ["<CR>"] = "actions.select",
-                ["<leader>ov"] = { "actions.select", opts = { vertical = true }, desc = "Open vertical split" },
-                ["<leader>oh"] = { "actions.select", opts = { horizontal = true }, desc = "Open horizontal split" },
-                ["<C-t>"] = { "actions.select", opts = { tab = true } },
+                ["<leader>ov"] = {
+                    "actions.select",
+                    opts = { vertical = true },
+                    desc = "Open entry in vertical split",
+                },
+                ["<leader>oh"] = {
+                    "actions.select",
+                    opts = { horizontal = true },
+                    desc = "Open entry in horizontal split",
+                },
+                ["<C-t>"] = { "actions.select", opts = { tab = true }, desc = "Open entry in new tab" },
                 ["<C-p>"] = "actions.preview",
                 ["<C-c>"] = "actions.close",
                 ["gr"] = { "actions.refresh", nowait = true },
                 ["-"] = "actions.parent",
                 ["_"] = "actions.open_cwd",
                 ["`"] = "actions.cd",
-                ["~"] = { "actions.cd", opts = { scope = "tab" } },
+                ["~"] = { "actions.cd", opts = { scope = "tab" }, desc = "Set tab working directory" },
                 ["gs"] = "actions.change_sort",
                 ["gx"] = "actions.open_external",
                 ["g."] = "actions.toggle_hidden",
@@ -94,7 +102,7 @@ return {
             if not toggle_ok then
                 vim.notify("Error opening Oil.nvim", vim.log.levels.ERROR)
             end
-        end, { desc = "Oil directory" })
+        end, { desc = "Open folder in Oil" })
 
         -- Clearer alternative without conflicts
         vim.keymap.set("n", "<leader>oe", function()
@@ -102,6 +110,6 @@ return {
             if not toggle_ok then
                 vim.notify("Error opening Oil.nvim", vim.log.levels.ERROR)
             end
-        end, { desc = "Oil: Open File Explorer" })
+        end, { desc = "Open folder in Oil" })
     end,
 }
