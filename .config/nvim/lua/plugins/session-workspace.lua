@@ -166,12 +166,20 @@ return {
                 { desc = "Buffer: Close Right" }
             )
             vim.keymap.set("n", "<leader>bh", "<cmd>BufferLineCloseLeft<cr>", { desc = "Buffer: Close Left" })
-            vim.keymap.set(
-                "n",
-                "<leader>to",
-                "<cmd>BufferLineCloseLeft<cr><cmd>BufferLineCloseRight<cr>",
-                { desc = "Close all others" }
-            )
+            vim.keymap.set("n", "<leader>to", function()
+                local current = vim.api.nvim_get_current_buf()
+                for _, info in ipairs(vim.fn.getbufinfo({ buflisted = 1 })) do
+                    local buf = info.bufnr
+                    if
+                        buf ~= current
+                        and vim.api.nvim_buf_is_valid(buf)
+                        and vim.bo[buf].buftype == ""
+                        and not vim.bo[buf].modified
+                    then
+                        vim.cmd.bdelete(buf)
+                    end
+                end
+            end, { desc = "Close all others" })
 
             -- Additional bufferline commands (no conflict with .ideavimrc)
             vim.keymap.set("n", "<leader>bP", "<cmd>BufferLinePick<cr>", { desc = "Buffer: Pick" }) -- Moved to uppercase P

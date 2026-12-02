@@ -158,12 +158,13 @@ test("plugin key declarations have no conflicting owners", function()
                 if type(key) == "table" then
                     local modes = type(key.mode) == "table" and key.mode or { key.mode or "n" }
                     for _, mode in ipairs(modes) do
-                        local id = mode .. ":" .. key[1]:gsub("<leader>", " "):gsub("<Leader>", " ")
-                        assert(
-                            not seen[id] or seen[id] == spec[1],
-                            id .. " owned by " .. tostring(seen[id]) .. " and " .. spec[1]
-                        )
-                        seen[id] = spec[1]
+                        local actual_modes = mode == "v" and { "x", "s" } or { mode }
+                        for _, actual in ipairs(actual_modes) do
+                            local lhs = vim.keycode(key[1]:gsub("<[Ll]eader>", "<Space>"))
+                            local id = actual .. ":" .. lhs
+                            assert(not seen[id], id .. " declared by " .. tostring(seen[id]) .. " and " .. spec[1])
+                            seen[id] = spec[1]
+                        end
                     end
                 end
             end

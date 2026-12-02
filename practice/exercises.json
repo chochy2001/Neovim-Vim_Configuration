@@ -1,7 +1,7 @@
 {
   "version": "0.1.0",
   "neovim_version": "0.12.6",
-  "built_at": "2026-12-02T16:47:33Z",
+  "built_at": "2026-12-02T16:54:52Z",
   "lessons": [
     {
       "id": "lesson-1",
@@ -1898,7 +1898,7 @@
         {
           "key": "<leader>ff",
           "mode": "Normal",
-          "desc": "Find files"
+          "desc": "Find files from the repository root"
         },
         {
           "key": "<leader>fg",
@@ -1953,7 +1953,7 @@
         {
           "key": "<leader>.",
           "mode": "Normal",
-          "desc": "Quick find files"
+          "desc": "Find files from the repository root (same as <leader>ff)"
         },
         {
           "key": "<leader>sr",
@@ -2783,7 +2783,7 @@
         {
           "key": "<leader>to",
           "mode": "Normal",
-          "desc": "Close all other buffers"
+          "desc": "Close other files, keeping the current file and unsaved edits"
         },
         {
           "key": "<S-l>",

@@ -6,6 +6,10 @@ local function has_ripgrep()
     return false
 end
 
+local function project_files()
+    require("telescope.builtin").find_files({ cwd = require("project-root").current() })
+end
+
 local function project_grep_word()
     local word = vim.fn.expand("<cword>")
     if word == "" then
@@ -108,7 +112,7 @@ return {
         -- Load on demand (command or any finder key) instead of at startup
         cmd = { "Telescope", "ProjectGrepWord", "DocumentSymbols" },
         keys = {
-            { "<leader>ff", desc = "Find Files" },
+            { "<leader>ff", project_files, desc = "Find Files" },
             { "<leader>fg", desc = "Find Grep" },
             { "<leader>fw", project_grep_word, desc = "Find project word" },
             { "<leader>fs", document_symbols, desc = "File symbols" },
@@ -118,7 +122,7 @@ return {
             { "<leader>fc", desc = "Find Commands" },
             { "<leader>fk", desc = "Find Keymaps" },
             { "<leader>ps", project_symbols, desc = "Find Project Symbols" },
-            { "<leader>.", desc = "Quick Find Files" },
+            { "<leader>.", project_files, desc = "Quick Find Files" },
         },
         config = function()
             require("telescope").setup({
@@ -187,7 +191,6 @@ return {
                 { desc = "Find classes, functions and other symbols in the current file" }
             )
             -- Unified Find/Files category with <leader>f* prefix
-            vim.keymap.set("n", "<leader>ff", builtin.find_files, { desc = "Find Files" })
             vim.keymap.set("n", "<leader>fg", function()
                 if has_ripgrep() then
                     builtin.live_grep({ cwd = require("project-root").current() })
@@ -201,9 +204,6 @@ return {
 
             -- REMOVED: <leader><leader> conflicts with clear search highlight from .ideavimrc
             -- REMOVED: <leader>fd unnecessary duplicate
-
-            -- Additional mappings that work well
-            vim.keymap.set("n", "<leader>.", builtin.find_files, { desc = "Quick Find Files" })
 
             -- Load extensions
             require("telescope").load_extension("ui-select")

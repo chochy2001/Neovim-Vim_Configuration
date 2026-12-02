@@ -144,7 +144,7 @@ test("class text objects preserve native diff motions in diff windows", function
     vim.api.nvim_set_current_tabpage(previous)
     assert(ok, tostring(err))
 end)
-test("project word and text search use the current file's nearest repository root", function()
+test("project file, word and text search use the current file's nearest repository root", function()
     local dir = vim.fn.tempname()
     vim.fn.mkdir(dir .. "/.git", "p")
     vim.fn.mkdir(dir .. "/nested/.hg", "p")
@@ -154,14 +154,17 @@ test("project word and text search use the current file's nearest repository roo
     vim.api.nvim_buf_set_name(buf, dir .. "/nested/src/source.txt")
     vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "searchTarget" })
     local builtin = require("telescope.builtin")
-    local grep, live_grep = builtin.grep_string, builtin.live_grep
+    local grep, live_grep, find_files = builtin.grep_string, builtin.live_grep, builtin.find_files
     local executable = vim.fn.executable
-    local args, live_args
+    local args, live_args, file_roots = nil, nil, {}
     builtin.grep_string = function(opts)
         args = opts
     end
     builtin.live_grep = function(opts)
         live_args = opts
+    end
+    builtin.find_files = function(opts)
+        file_roots[#file_roots + 1] = vim.uv.fs_realpath(opts and opts.cwd or vim.fn.getcwd())
     end
     vim.fn.executable = function(exe)
         return exe == "rg" and 1 or executable(exe)
@@ -174,8 +177,11 @@ test("project word and text search use the current file's nearest repository roo
         vim.api.nvim_feedkeys(vim.keycode("<leader>fw"), "mx", false)
         eq(command_args, args)
         vim.api.nvim_feedkeys(vim.keycode("<leader>fg"), "mx", false)
+        vim.api.nvim_feedkeys(vim.keycode("<leader>ff"), "mx", false)
+        vim.api.nvim_feedkeys(vim.keycode("<leader>."), "mx", false)
     end)
     builtin.grep_string, builtin.live_grep = grep, live_grep
+    builtin.find_files = find_files
     vim.fn.executable = executable
     local expected_root = vim.uv.fs_realpath(dir .. "/nested")
     local actual_root = args and vim.uv.fs_realpath(args.cwd)
@@ -187,6 +193,7 @@ test("project word and text search use the current file's nearest repository roo
     eq(expected_root, actual_root)
     assert(live_args, "Space f g did not open live grep")
     eq(expected_root, live_root)
+    eq({ expected_root, expected_root }, file_roots)
     eq("searchTarget", args.search)
     eq("-w", args.word_match)
     eq({ "--case-sensitive" }, args.additional_args)
@@ -1126,42 +1133,36 @@ test("opening code files triggers no deprecated API", function()
     assert(not messages:find("deprecated", 1, true), messages)
     assert(not messages:find("Failed to find executable", 1, true), messages)
 end)
-test("no undocumented prefix conflicts in n mode", function()
-    -- A prefix conflict occurs when lhs X is a strict prefix of lhs Y: pressing X
-    -- forces Neovim to wait timeoutlen ms before it can decide which map fires.
-    -- Every intentional conflict MUST appear in this table with a written reason.
-    -- To fix a new conflict: either remove the shorter map, or add it here with a reason.
-    local allow = {
-        -- vim-fugitive internal <Plug> chain: fugitive: is a namespace prefix, not a user key
-        ["<Plug>fugitive:"] = "vim-fugitive internal <Plug> namespace; <Plug>fugitive: is a prefix of <Plug>fugitive:y<C-G> (yank SHA) -- cannot change plugin internals",
-        -- comment.nvim operator design: gc/gb are operators that accept a motion
-        ["gb"]   = "gb (comment blockwise operator) is a prefix of gbc; standard comment.nvim operator design",
-        ["gc"]   = "gc (comment linewise operator) is a prefix of gcc/gcA/gcO/gco; standard comment.nvim operator design",
-        -- nvim-surround operator design: ys/yS accept a motion before the full sequence
-        ["yS"]   = "yS (surround with newlines) is a prefix of ySS/ySs; standard nvim-surround operator design",
-        ["ys"]   = "ys (surround) is a prefix of yss (surround whole line); standard nvim-surround operator design",
+test("no undocumented key prefixes in editor modes or after LSP attachment", function()
+    -- These Normal-mode operators deliberately accept a suffix or motion.
+    local allowed_normal = {
+        gb = "block comment",
+        gc = "line comment",
+        yS = "surround with newlines",
+        ys = "surround",
     }
-    local maps = vim.api.nvim_get_keymap("n")
-    local lhs_set = {}
-    for _, m in ipairs(maps) do
-        lhs_set[m.lhs] = true
-    end
-    local violators = {}
-    local seen = {}
-    for x in pairs(lhs_set) do
-        if not allow[x] and not seen[x] then
-            for y in pairs(lhs_set) do
-                if x ~= y and #y > #x and y:sub(1, #x) == x then
-                    seen[x] = true
-                    -- Report one example of a longer key it conflicts with
-                    table.insert(violators, string.format("n %q is a prefix of %q -- add to allow-list with a reason", x, y))
-                    break
-                end
+    local buf = vim.api.nvim_create_buf(false, false)
+    vim.api.nvim_exec_autocmds("LspAttach", { buffer = buf, data = { client_id = 0 } })
+    local violations = {}
+    for _, mode in ipairs({ "n", "x", "o", "i", "t", "s" }) do
+        local lhs_set = {}
+        local maps = vim.list_extend(vim.api.nvim_get_keymap(mode), vim.api.nvim_buf_get_keymap(buf, mode))
+        for _, map in ipairs(maps) do
+            if not vim.startswith(map.lhs, "<Plug>") then
+                lhs_set[map.lhs] = true
+            end
+        end
+        local keys = vim.tbl_keys(lhs_set)
+        table.sort(keys)
+        for i = 1, #keys - 1 do
+            local short, next_key = keys[i], keys[i + 1]
+            if vim.startswith(next_key, short) and not (mode == "n" and allowed_normal[short]) then
+                table.insert(violations, string.format("%s %q is a prefix of %q", mode, short, next_key))
             end
         end
     end
-    table.sort(violators)
-    assert(#violators == 0, "undocumented prefix conflicts found:\n" .. table.concat(violators, "\n"))
+    vim.api.nvim_buf_delete(buf, { force = true })
+    assert(#violations == 0, "undocumented prefix conflicts:\n" .. table.concat(violations, "\n"))
 end)
 test("no configuration errors or deprecations were notified", function()
     assert(#errors == 0, table.concat(errors, "\n"))

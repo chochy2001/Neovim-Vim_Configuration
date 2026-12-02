@@ -59,7 +59,7 @@ operator. Use `daf` or `dac` to delete the whole function or class.
 
 | Key | Mode | Action |
 |-----|------|--------|
-| `<leader>ff` | Normal | Find files |
+| `<leader>ff` | Normal | Find files from the repository root |
 | `<leader>fg` | Normal | Live grep (search in files) |
 | `<leader>fw` | Normal | Find the whole word under the cursor in the repository |
 | `<leader>fs` | Normal | Fuzzy-find classes, methods and functions in the current file |
@@ -70,7 +70,7 @@ operator. Use `daf` or `dac` to delete the whole function or class.
 | `<leader>fk` | Normal | Keymaps |
 | `<leader>fp` | Normal | Projects |
 | `<leader>ps` | Normal | Workspace symbols (LSP), with literal project text search when no workspace-symbol client is available |
-| `<leader>.` | Normal | Quick find files |
+| `<leader>.` | Normal | Find files from the repository root (same as <leader>ff) |
 | `<leader>sr` | Normal/Visual | Search and replace (grug-far) |
 
 ---
@@ -368,7 +368,7 @@ The `:Flutter*` commands appear once a `.dart` file of a Flutter project is open
 | `<leader>bh` | Normal | Close buffers to the left |
 | `<leader>bP` | Normal | Pick buffer |
 | `<leader>bt` | Normal | Toggle pin buffer |
-| `<leader>to` | Normal | Close all other buffers |
+| `<leader>to` | Normal | Close other files, keeping the current file and unsaved edits |
 | `<S-l>` | Normal | Next buffer (quick) |
 | `<S-h>` | Normal | Previous buffer (quick) |
 

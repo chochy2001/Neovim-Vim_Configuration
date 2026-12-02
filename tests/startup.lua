@@ -61,6 +61,15 @@ vim.schedule(function()
         router.dismiss = dismiss
         assert(dismissed, "Dismiss messages did not call Noice")
 
+        local workflow = table.concat(vim.fn.readfile("WORKFLOW.md"), "\n")
+        local commands = assert(workflow:match("\n## Useful Commands\n(.-)\n## "), "Missing Useful Commands")
+        local command_count = 0
+        for command in commands:gmatch("\n| `:(%a%w*)") do
+            assert(vim.fn.exists(":" .. command) == 2, ":" .. command .. " is not available")
+            command_count = command_count + 1
+        end
+        assert(command_count > 0, "No documented Ex commands were checked")
+
         for _, mode_keys in ipairs({
             {
                 "n",
@@ -174,6 +183,20 @@ vim.schedule(function()
         vim.api.nvim_feedkeys(vim.keycode("<leader>bn"), "mx", false)
         assert(vim.fn.expand("%:t") == "First.txt", "Buffer Next did not switch files")
         check_find_menu()
+        local first = vim.api.nvim_get_current_buf()
+        local second = vim.fn.bufnr("Second.txt")
+        vim.api.nvim_buf_set_lines(second, 0, -1, false, { "Unsaved changes" })
+        local other = vim.fs.joinpath(dir, "Third.txt")
+        vim.fn.writefile({ "Third" }, other)
+        vim.cmd.edit(vim.fn.fnameescape(other))
+        local third = vim.api.nvim_get_current_buf()
+        vim.api.nvim_feedkeys(vim.keycode("<leader>to"), "mx", false)
+        assert(vim.api.nvim_get_current_buf() == third, "Close other files closed the current file")
+        assert(vim.fn.buflisted(first) == 0, "Close other files kept an unmodified file")
+        assert(
+            vim.fn.buflisted(second) == 1 and vim.bo[second].modified,
+            "Close other files lost unsaved changes"
+        )
         assert(vim.v.errmsg == "", vim.v.errmsg)
     end)
     if not ok then

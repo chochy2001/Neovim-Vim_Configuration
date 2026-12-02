@@ -187,13 +187,19 @@ En terminal, `Espacio x m` cerró el panel de un error largo y
 `:Noice history` recuperó el mensaje. La suite comprobó 274 combinaciones
 de atajo y modo de `WORKFLOW.md`, incluidos los mapas de Neo-tree y Oil.
 
-La auditoría de `Espacio f g` sustituyó su acción por el selector de
-archivos recientes en una copia temporal. La validación inicial aceptó
-la acción equivocada. La prueba de integración ahora ejecuta el atajo
-y comprueba que llama a la búsqueda de texto desde la raíz esperada.
-La misma modificación temporal hizo fallar la prueba nueva. Para
-las combinaciones con Espacio y los comandos Ex, el validador del PDF
-comprueba que el ejemplo muestra las teclas de la ficha.
+En una copia temporal, la suite anterior aceptó que `Espacio f g` abriera
+archivos recientes. La prueba de integración ahora ejecuta el atajo y
+comprueba la búsqueda de texto y su raíz. La misma modificación hizo
+fallar la prueba nueva. Desde una sesión iniciada en `src/`, `Espacio f f`
+y `Espacio .` encontraron el `README.md` de la raíz. Las pruebas también
+revisan prefijos en seis modos con los mapas de un búfer LSP y los comandos
+Ex de la sección Useful Commands de `WORKFLOW.md`. Para las combinaciones
+con Espacio y los comandos Ex, el validador del PDF exige que el ejemplo
+muestre las teclas de la ficha.
+
+En una terminal, `Espacio t o` producía E89 cuando otro archivo tenía
+cambios sin guardar. La prueba comprueba que se cierra el archivo guardado
+y se conservan el archivo activo y el archivo modificado.
 
 `:LspStatus` distingue los clientes del búfer activo de los de la sesión
 completa, accesibles con `:LspStatus!`. La prueba de ejecución de JavaScript
