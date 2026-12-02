@@ -47,9 +47,8 @@ return {
                 keys = { scroll_down = "<c-d>", scroll_up = "<c-u>" },
             })
 
-            -- Which-key invalidates its buffer-local triggers on buffer and
-            -- LSP changes. Refresh after those handlers, even if Neovim stays
-            -- in Normal mode and never emits ModeChanged.
+            -- Reuse the cached menu when switching files. Refresh after
+            -- filetype/LSP/terminal events that can change the available keys.
             local group = vim.api.nvim_create_augroup("WhichKeyRefresh", { clear = true })
             vim.api.nvim_create_autocmd({ "BufEnter", "FileType", "LspAttach", "LspDetach", "TermLeave" }, {
                 group = group,
@@ -61,7 +60,7 @@ return {
                             and vim.api.nvim_get_current_buf() == ev.buf
                         then
                             local buffers = require("which-key.buf")
-                            buffers.get({ buf = ev.buf, mode = "n", update = true })
+                            buffers.get({ buf = ev.buf, mode = "n", update = ev.event ~= "BufEnter" })
                             if ev.event == "LspAttach" or ev.event == "LspDetach" then
                                 buffers.clear({ buf = ev.buf, mode = "x" })
                             end

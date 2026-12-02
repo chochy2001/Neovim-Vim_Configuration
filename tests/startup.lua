@@ -131,6 +131,32 @@ vim.schedule(function()
         require("telescope.actions").close(vim.api.nvim_get_current_buf())
         assert(vim.bo.filetype ~= "TelescopePrompt", "project picker did not close")
         check_find_menu()
+
+        vim.cmd.enew()
+        -- Reproduce the order from a bare interactive launch even in a headless test.
+        vim.o.showtabline = 1
+        vim.cmd.Dashboard()
+        assert(
+            vim.wait(2000, function()
+                return vim.bo.filetype == "dashboard" and not vim.bo.modifiable
+            end),
+            "Dashboard did not open"
+        )
+        vim.o.showtabline = 2 -- Bufferline finishes loading after Dashboard saves the old value.
+        local dir = vim.fn.tempname()
+        vim.fn.mkdir(dir, "p")
+        for _, name in ipairs({ "First.txt", "Second.txt" }) do
+            local path = vim.fs.joinpath(dir, name)
+            vim.fn.writefile({ name }, path)
+            vim.cmd.edit(vim.fn.fnameescape(path))
+        end
+        -- Evaluating Bufferline also sets showtabline, so check visibility first.
+        assert(vim.o.showtabline == 2, "Leaving Dashboard hid the open files")
+        local line = vim.api.nvim_eval_statusline(vim.o.tabline, { use_tabline = true, maxwidth = 80 }).str
+        assert(line:find("First.txt", 1, true) and line:find("Second.txt", 1, true), line)
+        vim.api.nvim_feedkeys(vim.keycode("<leader>bn"), "mx", false)
+        assert(vim.fn.expand("%:t") == "First.txt", "Buffer Next did not switch files")
+        check_find_menu()
         assert(vim.v.errmsg == "", vim.v.errmsg)
     end)
     if not ok then

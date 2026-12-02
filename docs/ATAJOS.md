@@ -199,11 +199,12 @@ para comprobar el servidor. Abre Espacio x d y salta a la línea del error.
 
 ## Marcadores, búferes y ventanas
 
-**Usa** Harpoon y Bufferline para archivos frecuentes. Un búfer es un
-archivo abierto. Una ventana muestra un búfer.
-**Prueba** Abre dos archivos, añade uno con Espacio m a y selecciónalo
-con Espacio 1. Prueba cerrar con Ctrl+q en una copia con cambios sin guardar
-y confirma que se protegen.
+**Usa** Bufferline para ver los archivos abiertos arriba y Harpoon para
+marcar los frecuentes. Una pestaña de Vim guarda una disposición de ventanas.
+Desde Neo-tree, `t` abre una pestaña de Vim. Cámbiala con `gt` o `gT`.
+**Prueba** Abre dos archivos con `Espacio f f`. Ambos aparecen arriba.
+Pulsa `Shift+H` en Normal para regresar al archivo anterior o
+`Shift+L` para avanzar. Usa `Ctrl+q` para cerrar el archivo activo.
 
 | Teclas | Modo | Qué hace | Antes de pulsar | Ejemplos y resultado |
 | --- | --- | --- | --- | --- |

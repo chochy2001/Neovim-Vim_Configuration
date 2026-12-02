@@ -127,6 +127,15 @@ usa `java -version` cuando el metadato falta. El tiempo se mide hasta
 `NVIM STARTED`. La inicialización posterior de los servidores LSP se
 comprueba por separado.
 
+Para el cambio de archivos, se midió Which-key en Neovim 0.12.6 con 12
+búferes, los mapas normales de la sesión local y un cliente RPC local
+que enviaba 300 cambios por ronda. Después del calentamiento, la mediana
+de 18 rondas bajó de 42,49 a 35,89 ms. El contador de reconstrucciones
+del menú pasó de 81 a 0 durante esas rondas. Los eventos de cambio de
+tipo de archivo, LSP y salida del terminal siguen refrescando los mapas.
+Con el comando de arranque anterior, las medianas fueron 93,29 y
+93,34 ms, respectivamente.
+
 En una sesión interactiva con Lua, Telescope y Fugitive permanecieron
 sin cargar después de `VeryLazy`, y SchemaStore se cargó al iniciar el
 servidor JSON. JDT LS busca Java al abrir un búfer Java. Para un shim sin

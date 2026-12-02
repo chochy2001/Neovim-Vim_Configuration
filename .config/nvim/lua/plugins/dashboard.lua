@@ -38,6 +38,9 @@ return {
             })
             require("dashboard").setup({
                 theme = "doom",
+                -- Bufferline owns showtabline. Restoring the startup value
+                -- on the first file would hide all buffers in a single tab.
+                hide = { tabline = false },
                 config = {
                     header = {
                         "",
