@@ -15,7 +15,7 @@ Cross-platform Neovim 0.12+ config (`lazy.nvim`) plus a synced `.ideavimrc` for 
 - **Do** add a new plugin as a new file under `.config/nvim/lua/plugins/` (or extend an existing file in the same category). `init.lua` already does `require("lazy").setup("plugins")`.
 - **Do** put user-facing keymaps in the lazy spec `keys = { ... }` table so the **first press** loads the plugin. Mapping only inside `config()` is a chicken-egg bug.
 - **Do** gate every OS-specific path, binary, and `build` step with `vim.fn.has("win32")`, `vim.fn.executable(...)`, or `vim.uv.os_homedir()`.
-- **Do** keep leader prefixes: `f*` find, `a*` AI CLIs, `g*` git, `fl*` flutter, `x*` diagnostics, `m*` harpoon, `b*` buffers, `w*` windows, `t*` terminal/test, `r*` run, `c*` CopilotChat, `d*` DAP, `z*` fold/zen, `q*` session, `o*` overseer/oil.
+- **Do** keep leader prefixes: `f*` find, `p*` project, `a*` AI CLIs, `g*` git, `fl*` flutter, `x*` diagnostics, `m*` harpoon, `b*` buffers, `w*` windows, `t*` terminal/test, `r*` run, `c*` CopilotChat, `d*` DAP, `z*` fold/zen, `q*` session, `o*` overseer/oil.
 - **Don't** invent `<leader><leader>` as a finder — it is `:nohl`.
 - **Don't** clone this repo *into* `~/.config/nvim`. Clone to a dedicated folder and **symlink** `.config/nvim` (Windows: Junction to `%LOCALAPPDATA%\nvim`).
 - **Don't** put API keys in the config. AI CLIs (`opencode`, `codex`, `claude`, `gemini`, `grok`, `copilot`, `muse`, `cursor-agent`, `agy`, `kimi`) keep their own login.
@@ -86,7 +86,7 @@ Configuración de Neovim 0.12+ multiplataforma (`lazy.nvim`) más `.ideavimrc` s
 - **Sí** añade un plugin nuevo como archivo en `.config/nvim/lua/plugins/` (o extiende el archivo de la misma categoría). `init.lua` ya hace `require("lazy").setup("plugins")`.
 - **Sí** pon los keymaps de usuario en la tabla `keys = { ... }` del spec de lazy para que **la primera pulsación** cargue el plugin. Mapear solo dentro de `config()` es un error de huevo-gallina.
 - **Sí** protege cada ruta, binario y paso `build` específico de un SO con `vim.fn.has("win32")`, `vim.fn.executable(...)` o `vim.uv.os_homedir()`.
-- **Sí** respeta los prefijos de leader: `f*` buscar, `a*` CLIs de IA, `g*` git, `fl*` flutter, `x*` diagnósticos, `m*` harpoon, `b*` buffers, `w*` ventanas, `t*` terminal/test, `r*` ejecutar, `c*` CopilotChat, `d*` DAP, `z*` plegado/zen, `q*` sesión, `o*` overseer/oil.
+- **Sí** respeta los prefijos de leader: `f*` buscar, `p*` proyecto, `a*` CLIs de IA, `g*` git, `fl*` flutter, `x*` diagnósticos, `m*` harpoon, `b*` buffers, `w*` ventanas, `t*` terminal/test, `r*` ejecutar, `c*` CopilotChat, `d*` DAP, `z*` plegado/zen, `q*` sesión, `o*` overseer/oil.
 - **No** uses `<leader><leader>` como buscador — es `:nohl`.
 - **No** clones este repo *dentro* de `~/.config/nvim`. Clónalo en una carpeta dedicada y **enlaza** `.config/nvim`.
 - **No** pongas claves API en la config. Los CLIs de IA (`opencode`, `codex`, `claude`, `gemini`, `grok`, `copilot`, `muse`, `cursor-agent`, `agy`, `kimi`) guardan su propio inicio de sesión.

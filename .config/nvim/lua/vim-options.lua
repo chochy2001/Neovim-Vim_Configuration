@@ -72,9 +72,10 @@ vim.keymap.set("n", "<C-l>", "<C-w>l", { silent = true })
 
 -- Core keymaps - synced with .ideavimrc
 vim.keymap.set("i", "jj", "<Esc>")
+vim.keymap.set("t", "jj", "<C-\\><C-n>", { silent = true, desc = "Terminal: return to Normal mode" })
 
 -- Clear search highlight - synced with IntelliJ
-vim.keymap.set("n", "<leader><leader>", "<cmd>nohl<cr>", { desc = "Clear search highlight" })
+vim.keymap.set("n", "<leader><leader>", "<cmd>nohl<cr>", { desc = "Clear search" })
 
 vim.keymap.set("n", "<leader>fm", function()
     require("formatting").format()
@@ -83,12 +84,12 @@ end, { desc = "Format document", silent = true })
 -- Move lines up/down - synced with IntelliJ
 vim.keymap.set("n", "<A-j>", ":m .+1<CR>==", { desc = "Move line down" })
 vim.keymap.set("n", "<A-k>", ":m .-2<CR>==", { desc = "Move line up" })
-vim.keymap.set("v", "<A-j>", ":m '>+1<CR>gv=gv", { desc = "Move selection down" })
-vim.keymap.set("v", "<A-k>", ":m '<-2<CR>gv=gv", { desc = "Move selection up" })
+vim.keymap.set("x", "<A-j>", ":m '>+1<CR>gv=gv", { desc = "Move selection down" })
+vim.keymap.set("x", "<A-k>", ":m '<-2<CR>gv=gv", { desc = "Move selection up" })
 
 -- Indentation in visual mode - synced with IntelliJ
-vim.keymap.set("v", ">", ">gv", { desc = "Indent and keep selection" })
-vim.keymap.set("v", "<", "<gv", { desc = "Unindent and keep selection" })
+vim.keymap.set("x", ">", ">gv", { desc = "Indent and keep selection" })
+vim.keymap.set("x", "<", "<gv", { desc = "Unindent and keep selection" })
 
 -- Center screen on search movements - synced with IntelliJ
 vim.keymap.set("n", "n", "nzz", { desc = "Next search result (centered)" })
@@ -99,8 +100,8 @@ vim.keymap.set("n", "g*", "g*zz", { desc = "Search partial word forward (centere
 vim.keymap.set("n", "g#", "g#zz", { desc = "Search partial word backward (centered)" })
 
 -- Case conversion in visual mode - synced with IntelliJ
-vim.keymap.set("v", "<leader>u", "gu", { desc = "Convert to lowercase" })
-vim.keymap.set("v", "<leader>U", "gU", { desc = "Convert to uppercase" })
+vim.keymap.set("x", "<leader>u", "gu", { desc = "Convert to lowercase" })
+vim.keymap.set("x", "<leader>U", "gU", { desc = "Convert to uppercase" })
 
 -- Split navigation - synced with IntelliJ
 vim.keymap.set("n", "<space>l", "<C-w>l", { desc = "Go to right split" })
@@ -128,7 +129,7 @@ vim.api.nvim_create_user_command("Q", "quit<bang>", {
     bang = true,
     desc = "Close the current window",
 })
-vim.keymap.set("n", "<leader>_", "<C-w>_", { desc = "Maximize Split Height" })
+vim.keymap.set("n", "<leader>_", "<C-w>_", { desc = "Maximize height" })
 
 vim.keymap.set("n", "<C-q>", function()
     local current = vim.api.nvim_get_current_buf()

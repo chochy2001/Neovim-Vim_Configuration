@@ -7,6 +7,20 @@ return {
         "MunifTanjim/nui.nvim",
     },
     cmd = "Neotree",
+    init = function()
+        local first = vim.fn.argv(0)
+        if type(first) ~= "string" or vim.fn.isdirectory(first) ~= 1 then
+            return
+        end
+        vim.g.loaded_netrwPlugin = 1
+        vim.api.nvim_create_autocmd("VimEnter", {
+            once = true,
+            callback = function()
+                require("lazy").load({ plugins = { "neo-tree.nvim" } })
+                require("neo-tree.setup.netrw").hijack()
+            end,
+        })
+    end,
     keys = {
         { "<leader>pv", "<cmd>Neotree filesystem toggle<cr>", desc = "Toggle NeoTree filesystem" },
         { "<leader>bf", "<cmd>Neotree buffers reveal float<cr>", desc = "NeoTree buffers" },

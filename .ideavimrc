@@ -92,9 +92,6 @@ nnoremap <leader>9 '9
 " IDE actions — nmap + <Action>(id)  (stock IntelliJ Platform IDs)
 " -----------------------------------------------------------------------------
 
-" Navigation history (same keys as Neovim vim-options.lua)
-nmap <leader>b <Action>(Back)
-
 " Find (Telescope equivalents)
 nmap <leader>ff <Action>(GotoFile)
 nmap <leader>fg <Action>(FindInPath)
@@ -141,24 +138,24 @@ nmap <leader>bt <Action>(PinActiveTabToggle)
 nmap <leader>tt <Action>(ActivateTerminalToolWindow)
 
 " Git (stock VCS — not Neovim plugins)
-nmap <leader>gs <Action>(ActivateVersionControlToolWindow)
-nmap <leader>gc <Action>(CheckinProject)
+nmap <leader>gss <Action>(ActivateVersionControlToolWindow)
+nmap <leader>gcc <Action>(CheckinProject)
 nmap <leader>gp <Action>(Vcs.Push)
 nmap <leader>gl <Action>(Vcs.UpdateProject)
 nmap <leader>gf <Action>(Git.Fetch)
-nmap <leader>gh <Action>(Vcs.ShowTabbedFileHistory)
+nmap <leader>ghh <Action>(Vcs.ShowTabbedFileHistory)
 nmap <leader>ghd <Action>(Vcs.Show.Log)
-nmap <leader>gb <Action>(Annotate)
+nmap <leader>gbb <Action>(Annotate)
 nmap <leader>gbl <Action>(Annotate)
 nmap <leader>gbt <Action>(Annotate)
 nmap <leader>gbr <Action>(Git.Branches)
-nmap <leader>gd <Action>(Compare.SameVersion)
+nmap <leader>gdd <Action>(Compare.SameVersion)
 nmap <leader>gdo <Action>(Compare.LastVersion)
 nmap <leader>gdq <Action>(CloseContent)
 nmap <leader>gdh <Action>(Vcs.ShowTabbedFileHistory)
 nmap <leader>gdf <Action>(ActivateVersionControlToolWindow)
 nmap <leader>gdl <Action>(Vcs.Show.Local.Changes)
-nmap <leader>gn <Action>(VcsShowNextChangeMarker)
+nmap <leader>gnn <Action>(VcsShowNextChangeMarker)
 nmap <leader>gnp <Action>(VcsShowPrevChangeMarker)
 nmap <leader>gsa <Action>(Git.Add)
 nmap <leader>gsr <Action>(Vcs.RollbackChangedLines)
@@ -204,7 +201,6 @@ nmap <leader>zm <Action>(CollapseRegion)
 nmap <leader>zz <Action>(ToggleDistractionFreeMode)
 
 " Run / debug
-nmap <leader>r <Action>(Run)
 nmap <leader>rr <Action>(RunClass)
 nmap <leader>rf <Action>(RunClass)
 nmap <leader>rs <Action>(Stop)
@@ -228,7 +224,7 @@ nmap <leader>ob <Action>(CompileDirty)
 nmap <leader>oi <Action>(editRunConfigurations)
 
 " Tests
-nmap <leader>ten <Action>(RunClass)
+nmap <leader>tenn <Action>(RunClass)
 nmap <leader>tenf <Action>(RunClass)
 " No IDE action runs every test: Run starts the selected run configuration
 " (point it at your test suite), matching Neovim "test all".
@@ -250,7 +246,7 @@ if &ide =~? 'android' || &ide =~? 'intellij' || &ide =~? 'studio'
   nmap <leader>fls <Action>(Flutter.Toolbar.RestartAction)
   nmap <leader>fld <Action>(io.flutter.OpenDevToolsAction)
   nmap <leader>fla <Action>(Run)
-  nmap <leader>flsd <Action>(Flutter.DeviceSelector)
+  nmap <leader>flv <Action>(Flutter.DeviceSelector)
   nmap <leader>flq <Action>(Stop)
   nmap <leader>flo <Action>(FileStructurePopup)
 endif

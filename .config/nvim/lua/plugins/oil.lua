@@ -4,7 +4,7 @@ return {
     -- loads the plugin and re-feeds the key to the real mapping in config()
     cmd = "Oil",
     keys = {
-        { "<leader>-", desc = "Oil: Open parent directory" },
+        { "<leader>-", desc = "Oil directory" },
         { "<leader>oe", desc = "Oil: Open File Explorer" },
     },
     config = function()
@@ -53,12 +53,12 @@ return {
             keymaps = {
                 ["g?"] = "actions.show_help",
                 ["<CR>"] = "actions.select",
-                ["sv"] = { "actions.select", opts = { vertical = true } },
-                ["sh"] = { "actions.select", opts = { horizontal = true } },
+                ["<leader>ov"] = { "actions.select", opts = { vertical = true }, desc = "Open vertical split" },
+                ["<leader>oh"] = { "actions.select", opts = { horizontal = true }, desc = "Open horizontal split" },
                 ["<C-t>"] = { "actions.select", opts = { tab = true } },
                 ["<C-p>"] = "actions.preview",
                 ["<C-c>"] = "actions.close",
-                ["gr"] = "actions.refresh",
+                ["gr"] = { "actions.refresh", nowait = true },
                 ["-"] = "actions.parent",
                 ["_"] = "actions.open_cwd",
                 ["`"] = "actions.cd",
@@ -94,7 +94,7 @@ return {
             if not toggle_ok then
                 vim.notify("Error opening Oil.nvim", vim.log.levels.ERROR)
             end
-        end, { desc = "Oil: Open parent directory" })
+        end, { desc = "Oil directory" })
 
         -- Clearer alternative without conflicts
         vim.keymap.set("n", "<leader>oe", function()

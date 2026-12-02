@@ -32,70 +32,70 @@ return {
                 function()
                     require("dap").toggle_breakpoint()
                 end,
-                desc = "Debug: Toggle Breakpoint",
+                desc = "Toggle breakpoint",
             },
             {
                 "<leader>dB",
                 function()
                     require("dap").set_breakpoint(vim.fn.input("Breakpoint condition: "))
                 end,
-                desc = "Debug: Conditional Breakpoint",
+                desc = "Breakpoint rule",
             },
             {
                 "<leader>dc",
                 function()
                     require("dap").continue()
                 end,
-                desc = "Debug: Continue",
+                desc = "Continue",
             },
             {
                 "<leader>do",
                 function()
                     require("dap").step_over()
                 end,
-                desc = "Debug: Step Over",
+                desc = "Step Over",
             },
             {
                 "<leader>di",
                 function()
                     require("dap").step_into()
                 end,
-                desc = "Debug: Step Into",
+                desc = "Step Into",
             },
             {
                 "<leader>dO",
                 function()
                     require("dap").step_out()
                 end,
-                desc = "Debug: Step Out",
+                desc = "Step Out",
             },
             {
                 "<leader>dr",
                 function()
                     require("dap").repl.toggle()
                 end,
-                desc = "Debug: Toggle REPL",
+                desc = "Toggle REPL",
             },
             {
                 "<leader>dl",
                 function()
                     require("dap").run_last()
                 end,
-                desc = "Debug: Run Last",
+                desc = "Debug last run",
             },
             {
                 "<leader>dx",
                 function()
                     require("dap").terminate()
                 end,
-                desc = "Debug: Terminate",
+                desc = "Terminate",
             },
             {
                 "<leader>du",
                 function()
                     require("dapui").toggle()
                 end,
-                desc = "Debug: Toggle UI",
+                desc = "Debug UI",
             },
         },
         config = function()

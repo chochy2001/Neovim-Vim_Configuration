@@ -1,7 +1,7 @@
 {
   "version": "0.1.0",
   "neovim_version": "0.12.6",
-  "built_at": "2026-12-02T01:06:29Z",
+  "built_at": "2026-12-02T01:37:33Z",
   "lessons": [
     {
       "id": "lesson-1",
@@ -1862,7 +1862,7 @@
         },
         {
           "key": "]f / [f",
-          "mode": "Normal",
+          "mode": "Normal/Visual/Operator",
           "desc": "Next/previous function start"
         },
         {
@@ -1872,12 +1872,12 @@
         },
         {
           "key": "]a / [a",
-          "mode": "Normal",
+          "mode": "Normal/Visual/Operator",
           "desc": "Next/previous argument"
         },
         {
           "key": "]F / [F",
-          "mode": "Normal",
+          "mode": "Normal/Visual/Operator",
           "desc": "Next/previous function end"
         },
         {
@@ -2014,6 +2014,16 @@
           "key": "<leader>oe",
           "mode": "Normal",
           "desc": "Open file explorer"
+        },
+        {
+          "key": "<leader>ov",
+          "mode": "Normal (oil buffer)",
+          "desc": "Open entry in a vertical split"
+        },
+        {
+          "key": "<leader>oh",
+          "mode": "Normal (oil buffer)",
+          "desc": "Open entry in a horizontal split"
         }
       ]
     },
@@ -2021,12 +2031,12 @@
       "title": "Core Git",
       "rows": [
         {
-          "key": "<leader>gs",
+          "key": "<leader>gss",
           "mode": "Normal",
           "desc": "Git status"
         },
         {
-          "key": "<leader>gc",
+          "key": "<leader>gcc",
           "mode": "Normal",
           "desc": "Git commit"
         },
@@ -2051,7 +2061,7 @@
       "title": "Blame & History",
       "rows": [
         {
-          "key": "<leader>gb",
+          "key": "<leader>gbb",
           "mode": "Normal",
           "desc": "Git blame"
         },
@@ -2076,7 +2086,7 @@
           "desc": "Compare local changes against HEAD~1"
         },
         {
-          "key": "<leader>gh",
+          "key": "<leader>ghh",
           "mode": "Normal",
           "desc": "Git log (oneline)"
         },
@@ -2091,7 +2101,7 @@
       "title": "Diff",
       "rows": [
         {
-          "key": "<leader>gd",
+          "key": "<leader>gdd",
           "mode": "Normal",
           "desc": "Git diff split"
         },
@@ -2126,7 +2136,7 @@
       "title": "Hunk Navigation (Gitsigns)",
       "rows": [
         {
-          "key": "<leader>gn",
+          "key": "<leader>gnn",
           "mode": "Normal",
           "desc": "Next hunk"
         },
@@ -2426,17 +2436,12 @@
       "title": "Code Runner",
       "rows": [
         {
-          "key": "<leader>r",
-          "mode": "Normal",
-          "desc": "Run code"
-        },
-        {
           "key": "<leader>rf",
           "mode": "Normal",
           "desc": "Run file"
         },
         {
-          "key": "<leader>rft",
+          "key": "<leader>rT",
           "mode": "Normal",
           "desc": "Run file in new tab"
         },
@@ -2616,7 +2621,7 @@
           "desc": "Run app"
         },
         {
-          "key": "<leader>flsd",
+          "key": "<leader>flv",
           "mode": "Normal",
           "desc": "Select device"
         },
@@ -2656,7 +2661,7 @@
       "title": "Testing",
       "rows": [
         {
-          "key": "<leader>ten",
+          "key": "<leader>tenn",
           "mode": "Normal",
           "desc": "Test nearest"
         },
@@ -2735,11 +2740,6 @@
     {
       "title": "Buffer & Tab Management",
       "rows": [
-        {
-          "key": "<leader>b",
-          "mode": "Normal",
-          "desc": "Back (previous location)"
-        },
         {
           "key": "<leader>bn",
           "mode": "Normal",

@@ -763,8 +763,8 @@ test("Flutter keys explain themselves before a Dart file is open", function()
     eq({}, errors)
     assert(#warned == 1 and warned[1]:find(".dart", 1, true), vim.inspect(warned))
 end)
-test("<leader>gbl blames the line, not the whole file like <leader>gb", function()
-    local line, file = vim.fn.maparg(" gbl", "n", false, true), vim.fn.maparg(" gb", "n", false, true)
+test("<leader>gbl blames the line, not the whole file like <leader>gbb", function()
+    local line, file = vim.fn.maparg(" gbl", "n", false, true), vim.fn.maparg(" gbb", "n", false, true)
     assert(line.callback, "<leader>gbl should call gitsigns.blame_line")
     assert(file.rhs and file.rhs:find("Git blame", 1, true), vim.inspect(file))
 end)
@@ -781,7 +781,6 @@ test("IdeaVim keys do the same thing as in Neovim", function()
         ActivateTerminalToolWindow = "terminal",
         ActivateVersionControlToolWindow = "git",
         Annotate = "blame",
-        Back = "back",
         ["ChangesView.Revert"] = "reset",
         CheckinProject = "commit",
         CloseAllEditorsButActive = "close all others",
@@ -926,23 +925,13 @@ test("practice page cheat sheet lists only real Neovim keys", function()
     -- maparg() reads key notation like Neovim does (<A-j> is <M-j>).
     local buf = vim.api.nvim_create_buf(true, false)
     vim.api.nvim_exec_autocmds("LspAttach", { buffer = buf, data = { client_id = 0 } })
-    local builtin = { K = true, ["<C-space>"] = true, ["<C-\\><C-n>"] = true } -- hover, completion, terminal escape
-    local function mapped(key)
-        if builtin[key] then
-            return true
-        end
-        for _, mode in ipairs({ "n", "x", "o", "i", "t" }) do
-            if vim.fn.maparg(key, mode) ~= "" then
-                return true
-            end
-            local found = vim.api.nvim_buf_call(buf, function()
+    local builtin = { K = "n", ["<C-space>"] = "i", ["<C-\\><C-n>"] = "t" }
+    local modes = { Normal = "n", Visual = "x", Operator = "o", Insert = "i", Terminal = "t" }
+    local function mapped(key, mode)
+        return builtin[key] == mode
+            or vim.api.nvim_buf_call(buf, function()
                 return vim.fn.maparg(key, mode) ~= ""
             end)
-            if found then
-                return true
-            end
-        end
-        return false
     end
     local data = vim.json.decode(table.concat(vim.fn.readfile("practice/exercises.json"), "\n"))
     local missing, count = {}, 0
@@ -961,8 +950,10 @@ test("practice page cheat sheet lists only real Neovim keys", function()
                 end
                 for _, key in ipairs(keys) do
                     count = count + 1
-                    if not mapped(key) then
-                        table.insert(missing, key .. " (" .. group.title .. ")")
+                    for _, name in ipairs(vim.split(row.mode, "/", { plain = true })) do
+                        if not mapped(key, assert(modes[name], "Unknown shortcut mode: " .. name)) then
+                            table.insert(missing, key .. " (" .. group.title .. ", " .. name .. ")")
+                        end
                     end
                 end
             end
@@ -994,22 +985,6 @@ test("no undocumented prefix conflicts in n mode", function()
     -- Every intentional conflict MUST appear in this table with a written reason.
     -- To fix a new conflict: either remove the shorter map, or add it here with a reason.
     local allow = {
-        -- leader-b is intentionally dual-purpose (navigation + subcommands)
-        [" b"]   = "leader-b (Back via <C-o>) is intentionally a prefix of leader-b* buffer commands; documented in WORKFLOW.md",
-        -- leader-r is the bare Run/Test trigger AND the prefix for run subcommands
-        [" r"]   = "leader-r (Run) is intentionally a prefix of leader-r* run/debug/rename commands; documented in WORKFLOW.md",
-        [" rf"]  = "leader-rf (Run File) is intentionally a prefix of leader-rft (Run File in Tab); documented in WORKFLOW.md",
-        -- Flutter device selector lives under the same prefix as Flutter restart
-        [" fls"] = "leader-fls (Flutter Restart) is a prefix of leader-flsd (Device Selector); documented in WORKFLOW.md",
-        -- Git subcommand groups: blame, commit, diff, history, hunk, status each have a bare key
-        [" gb"]  = "leader-gb (Git Blame) is intentionally a prefix of leader-gb* (blame-line, browse, compare); documented in WORKFLOW.md",
-        [" gc"]  = "leader-gc (Git Commit) is intentionally a prefix of leader-gc* conflict-resolution commands; documented in WORKFLOW.md",
-        [" gd"]  = "leader-gd (Git Diff) is intentionally a prefix of leader-gd* diffview commands; documented in WORKFLOW.md",
-        [" gh"]  = "leader-gh (Git History) is a prefix of leader-ghd (History Details graph); documented in WORKFLOW.md",
-        [" gn"]  = "leader-gn (Next Hunk) is a prefix of leader-gnp (Prev Hunk); documented in WORKFLOW.md",
-        [" gs"]  = "leader-gs (Git Status) is intentionally a prefix of leader-gs* stage/reset hunk commands; documented in WORKFLOW.md",
-        -- Test runner: bare leader-ten plus leader-ten* sub-targets
-        [" ten"] = "leader-ten (Test Nearest) is intentionally a prefix of leader-ten* (tenf all-nearest, tena all, tenl last); documented in WORKFLOW.md",
         -- vim-fugitive internal <Plug> chain: fugitive: is a namespace prefix, not a user key
         ["<Plug>fugitive:"] = "vim-fugitive internal <Plug> namespace; <Plug>fugitive: is a prefix of <Plug>fugitive:y<C-G> (yank SHA) -- cannot change plugin internals",
         -- comment.nvim operator design: gc/gb are operators that accept a motion

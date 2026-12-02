@@ -481,7 +481,7 @@ return {
                         vim.tbl_extend("force", opts, { desc = "Rename Symbol" })
                     )
                     vim.keymap.set(
-                        { "n", "v" },
+                        { "n", "x" },
                         "<leader>ca",
                         vim.lsp.buf.code_action,
                         vim.tbl_extend("force", opts, { desc = "Code Action" })

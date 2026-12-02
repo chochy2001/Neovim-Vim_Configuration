@@ -14,28 +14,28 @@ return {
                 function()
                     require("terminals").split("vertical", vim.v.count1)
                 end,
-                desc = "Terminal: right split (count = number)",
+                desc = "Right split",
             },
             {
                 "<leader>th",
                 function()
                     require("terminals").split("horizontal", vim.v.count1)
                 end,
-                desc = "Terminal: bottom split (count = number)",
+                desc = "Bottom split",
             },
             {
                 "<leader>ta",
                 function()
                     require("terminals").toggle_all()
                 end,
-                desc = "Terminal: hide/show split terminals",
+                desc = "Toggle splits",
             },
             {
                 "<leader>tl",
                 function()
                     require("terminals").pick()
                 end,
-                desc = "Terminal: pick a running one",
+                desc = "Pick terminal",
             },
             -- extras here so the first press loads the plugin (not only in config)
             {
@@ -43,42 +43,42 @@ return {
                 function()
                     require("terminals").toggle("lazygit")
                 end,
-                desc = "LazyGit Terminal",
+                desc = "LazyGit",
             },
             {
                 "<leader>tn",
                 function()
                     require("terminals").toggle("node")
                 end,
-                desc = "Node Terminal",
+                desc = "Node",
             },
             {
                 "<leader>tu",
                 function()
                     require("terminals").toggle("monitor")
                 end,
-                desc = "Htop Terminal",
+                desc = "Htop",
             },
             {
                 "<leader>tp",
                 function()
                     require("terminals").toggle("python")
                 end,
-                desc = "Python Terminal",
+                desc = "Python",
             },
             {
                 "<leader>tF",
                 function()
                     require("terminals").toggle("flutter")
                 end,
-                desc = "Flutter Terminal",
+                desc = "Flutter shell",
             },
             {
                 "<leader>rs",
                 function()
                     require("terminals").stop()
                 end,
-                desc = "Stop Running Process",
+                desc = "Stop process",
             },
             -- `make` is absent on stock Windows: fall back to a hint instead
             -- of a shell error
@@ -94,7 +94,7 @@ return {
                         )
                     end
                 end,
-                desc = "Build/Sync Project",
+                desc = "Build project",
             },
         },
         config = function()
@@ -141,11 +141,6 @@ return {
                 },
             })
 
-            -- Terminal keymaps - synced with .ideavimrc
-            local opts = { silent = true, desc = "Terminal: return to Normal mode" }
-            -- Terminal escape - synced with IntelliJ
-            vim.keymap.set("t", "jj", "<C-\\><C-n>", opts)
-
             -- Window navigation keymaps are already in vim-options.lua - avoid duplicates
         end,
     },
@@ -170,9 +165,8 @@ return {
         dependencies = { "akinsho/toggleterm.nvim" },
         cmd = { "RunCode", "RunFile", "RunProject", "RunClose" },
         keys = {
-            { "<leader>r", "<cmd>RunCode<cr>", desc = "Run Code" },
             { "<leader>rf", "<cmd>RunFile<cr>", desc = "Run File" },
-            { "<leader>rft", "<cmd>RunFile tab<cr>", desc = "Run File in Tab" },
+            { "<leader>rT", "<cmd>RunFile tab<cr>", desc = "Run File in Tab" },
             { "<leader>rp", "<cmd>OverseerRun<cr>", desc = "Run Project Task" },
             { "<leader>rc", "<cmd>RunClose<cr>", desc = "Close Runner" },
         },

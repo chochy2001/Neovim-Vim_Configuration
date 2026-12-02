@@ -9,6 +9,7 @@ return {
             vim.o.timeoutlen = 500
 
             local wk = require("which-key")
+            local root_order = { f = 1, g = 2, a = 3, b = 4, p = 5, r = 6, t = 7, x = 8 }
             wk.setup({
                 preset = "modern",
                 delay = 100,
@@ -21,7 +22,28 @@ return {
                     return false
                 end,
                 plugins = { spelling = { enabled = true } },
-                win = { border = "rounded", no_overlap = false, height = { max = 0.5 } },
+                win = {
+                    border = "rounded",
+                    no_overlap = false,
+                    width = -2,
+                    height = { max = 0.5 },
+                    padding = { 1, 1 },
+                },
+                layout = { spacing = 2 },
+                sort = {
+                    function(item)
+                        local parent = item.node.parent
+                        if parent and parent.keys == "<Space>" then
+                            return root_order[item.node.key] or (item.group and 9 or 10)
+                        end
+                        return 0
+                    end,
+                    "local",
+                    "order",
+                    "group",
+                    "alphanum",
+                    "mod",
+                },
                 keys = { scroll_down = "<c-d>", scroll_up = "<c-u>" },
             })
 
@@ -38,7 +60,11 @@ return {
                             and vim.v.exiting == vim.NIL
                             and vim.api.nvim_get_current_buf() == ev.buf
                         then
-                            require("which-key.buf").get({ buf = ev.buf, mode = "n", update = true })
+                            local buffers = require("which-key.buf")
+                            buffers.get({ buf = ev.buf, mode = "n", update = true })
+                            if ev.event == "LspAttach" or ev.event == "LspDetach" then
+                                buffers.clear({ buf = ev.buf, mode = "x" })
+                            end
                         end
                     end)
                 end,
@@ -47,27 +73,31 @@ return {
             -- Register group labels so which-key shows clear categories
             wk.add({
                 { "<leader>f", group = "Find/Search" },
-                { "<leader>a", group = "AI Assistants" },
+                { "<leader>a", group = "AI Assistants", mode = { "n", "x" } },
                 { "<leader>g", group = "Git" },
                 { "<leader>gs", group = "Git Stage" },
                 { "<leader>gc", group = "Git Conflict" },
                 { "<leader>gd", group = "Git Diff" },
                 { "<leader>gb", group = "Git Blame" },
                 { "<leader>gh", group = "Git History" },
+                { "<leader>gn", group = "Git Hunks" },
                 { "<leader>fl", group = "Flutter" },
                 { "<leader>x", group = "Diagnostics" },
                 { "<leader>m", group = "Marks/Harpoon" },
                 { "<leader>b", group = "Buffers" },
+                { "<leader>p", group = "Project" },
                 { "<leader>w", group = "Windows" },
                 { "<leader>t", group = "Terminal/Test" },
                 { "<leader>r", group = "Run/Rename" },
-                { "<leader>c", group = "Copilot AI" },
+                { "<leader>c", group = "Code / Copilot", mode = { "n", "x" } },
                 { "<leader>d", group = "Debug" },
                 { "<leader>z", group = "Fold/Zen" },
                 { "<leader>q", group = "Session" },
                 { "<leader>o", group = "Overseer/Oil" },
-                { "<leader>s", group = "Split/Swap" },
+                { "<leader>s", group = "Split/Swap/Replace" },
+                { "<leader>s", group = "Replace", mode = "x" },
                 { "<leader>te", group = "Test" },
+                { "<leader>ten", group = "Run Tests" },
             })
         end,
     },

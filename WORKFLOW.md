@@ -43,10 +43,10 @@ Leader prefixes and the chords listed in `.ideavimrc` match Neovim where Intelli
 | `aa` / `ia` | Visual/Operator | Around/inside argument |
 | `ai` / `ii` | Visual/Operator | Around/inside conditional |
 | `al` / `il` | Visual/Operator | Around/inside loop |
-| `]f` / `[f` | Normal | Next/previous function start |
+| `]f` / `[f` | Normal/Visual/Operator | Next/previous function start |
 | `]c` / `[c` | Normal/Visual/Operator | Next/previous class start, or next/previous change in a diff window |
-| `]a` / `[a` | Normal | Next/previous argument |
-| `]F` / `[F` | Normal | Next/previous function end |
+| `]a` / `[a` | Normal/Visual/Operator | Next/previous argument |
+| `]F` / `[F` | Normal/Visual/Operator | Next/previous function end |
 | `<leader>sa` | Normal | Swap argument with next |
 | `<leader>sA` | Normal | Swap argument with previous |
 
@@ -95,6 +95,8 @@ operator. Use `daf` or `dac` to delete the whole function or class.
 |-----|------|--------|
 | `<leader>-` | Normal | Open parent directory |
 | `<leader>oe` | Normal | Open file explorer |
+| `<leader>ov` | Normal (oil buffer) | Open entry in a vertical split |
+| `<leader>oh` | Normal (oil buffer) | Open entry in a horizontal split |
 
 ---
 
@@ -104,8 +106,8 @@ operator. Use `daf` or `dac` to delete the whole function or class.
 
 | Key | Mode | Action |
 |-----|------|--------|
-| `<leader>gs` | Normal | Git status |
-| `<leader>gc` | Normal | Git commit |
+| `<leader>gss` | Normal | Git status |
+| `<leader>gcc` | Normal | Git commit |
 | `<leader>gp` | Normal | Git push |
 | `<leader>gl` | Normal | Git pull |
 | `<leader>gf` | Normal | Git fetch |
@@ -114,19 +116,19 @@ operator. Use `daf` or `dac` to delete the whole function or class.
 
 | Key | Mode | Action |
 |-----|------|--------|
-| `<leader>gb` | Normal | Git blame |
+| `<leader>gbb` | Normal | Git blame |
 | `<leader>gbl` | Normal | Git blame of the current line (popup) |
 | `<leader>gbt` | Normal | Toggle inline blame |
 | `<leader>gbr` | Normal | Open the remote source link (Git Browse) |
 | `<leader>gbc` | Normal | Compare local changes against HEAD~1 |
-| `<leader>gh` | Normal | Git log (oneline) |
+| `<leader>ghh` | Normal | Git log (oneline) |
 | `<leader>ghd` | Normal | Git log (graph, all branches) |
 
 ### Diff
 
 | Key | Mode | Action |
 |-----|------|--------|
-| `<leader>gd` | Normal | Git diff split |
+| `<leader>gdd` | Normal | Git diff split |
 | `<leader>gdo` | Normal | Open diffview |
 | `<leader>gdq` | Normal | Close diffview |
 | `<leader>gdh` | Normal | Diff file history |
@@ -137,7 +139,7 @@ operator. Use `daf` or `dac` to delete the whole function or class.
 
 | Key | Mode | Action |
 |-----|------|--------|
-| `<leader>gn` | Normal | Next hunk |
+| `<leader>gnn` | Normal | Next hunk |
 | `<leader>gnp` | Normal | Previous hunk |
 | `<leader>gsa` | Normal | Stage hunk |
 | `<leader>gsr` | Normal | Reset hunk |
@@ -239,9 +241,8 @@ tmux-style workflow: `<leader>tv` opens a shell on the right, `2<leader>th` a se
 
 | Key | Mode | Action |
 |-----|------|--------|
-| `<leader>r` | Normal | Run code |
 | `<leader>rf` | Normal | Run file |
-| `<leader>rft` | Normal | Run file in new tab |
+| `<leader>rT` | Normal | Run file in new tab |
 | `<leader>rp` | Normal | Run project task (Overseer) |
 | `<leader>rc` | Normal | Close runner |
 | `<leader>rs` | Normal | Stop current terminal job or choose an active terminal |
@@ -317,7 +318,7 @@ The `:Flutter*` commands appear once a `.dart` file of a Flutter project is open
 | `<leader>fls` | Normal | Hot restart |
 | `<leader>fld` | Normal | Open DevTools |
 | `<leader>fla` | Normal | Run app |
-| `<leader>flsd` | Normal | Select device |
+| `<leader>flv` | Normal | Select device |
 | `<leader>fle` | Normal | Start emulator |
 | `<leader>flq` | Normal | Quit/stop |
 | `<leader>flo` | Normal | Toggle outline |
@@ -331,7 +332,7 @@ The `:Flutter*` commands appear once a `.dart` file of a Flutter project is open
 
 | Key | Mode | Action |
 |-----|------|--------|
-| `<leader>ten` | Normal | Test nearest |
+| `<leader>tenn` | Normal | Test nearest |
 | `<leader>tenf` | Normal | Test file |
 | `<leader>tena` | Normal | Test all (suite) |
 | `<leader>tenl` | Normal | Rerun last test |
@@ -359,7 +360,6 @@ The `:Flutter*` commands appear once a `.dart` file of a Flutter project is open
 
 | Key | Mode | Action |
 |-----|------|--------|
-| `<leader>b` | Normal | Back (previous location) |
 | `<leader>bn` | Normal | Next buffer |
 | `<leader>bp` | Normal | Previous buffer |
 | `<leader>bd` | Normal | Close buffer |
@@ -449,6 +449,7 @@ These only work on the CAPDESIS dashboard (`nvim` with no file):
 | Prefix | Category |
 |--------|----------|
 | `<leader>f*` | Find/search |
+| `<leader>p*` | Project and explorer |
 | `<leader>a*` | AI assistants |
 | `<leader>g*` | Git operations |
 | `<leader>fl*` | Flutter |
@@ -499,10 +500,10 @@ These only work on the CAPDESIS dashboard (`nvim` with no file):
 4. `<leader>fo` for recently edited files
 
 ### Git workflow
-1. `<leader>gs` to check status
-2. `<leader>gn` / `<leader>gnp` to navigate between changes
+1. `<leader>gss` to check status
+2. `<leader>gnn` / `<leader>gnp` to navigate between changes
 3. `<leader>gsa` to stage hunks selectively
-4. `<leader>gc` to commit
+4. `<leader>gcc` to commit
 5. `<leader>gp` to push
 6. `<leader>tg` for full LazyGit TUI
 

@@ -80,6 +80,28 @@ return {
         branch = "main",
         event = { "BufReadPre", "BufNewFile" },
         dependencies = { "nvim-treesitter/nvim-treesitter" },
+        keys = {
+            { "af", mode = { "x", "o" }, desc = "Around function" },
+            { "if", mode = { "x", "o" }, desc = "Inside function" },
+            { "ac", mode = { "x", "o" }, desc = "Around class" },
+            { "ic", mode = { "x", "o" }, desc = "Inside class" },
+            { "aa", mode = { "x", "o" }, desc = "Around argument" },
+            { "ia", mode = { "x", "o" }, desc = "Inside argument" },
+            { "ai", mode = { "x", "o" }, desc = "Around conditional" },
+            { "ii", mode = { "x", "o" }, desc = "Inside conditional" },
+            { "al", mode = { "x", "o" }, desc = "Around loop" },
+            { "il", mode = { "x", "o" }, desc = "Inside loop" },
+            { "]f", mode = { "n", "x", "o" }, desc = "Next function" },
+            { "[f", mode = { "n", "x", "o" }, desc = "Previous function" },
+            { "]c", mode = { "n", "x", "o" }, desc = "Next class or diff change" },
+            { "[c", mode = { "n", "x", "o" }, desc = "Previous class or diff change" },
+            { "]a", mode = { "n", "x", "o" }, desc = "Next argument" },
+            { "[a", mode = { "n", "x", "o" }, desc = "Previous argument" },
+            { "]F", mode = { "n", "x", "o" }, desc = "Next function end" },
+            { "[F", mode = { "n", "x", "o" }, desc = "Previous function end" },
+            { "<leader>sa", desc = "Swap with next argument" },
+            { "<leader>sA", desc = "Swap with previous argument" },
+        },
         config = function()
             -- Textobject selection keymaps
             local select_ok, ts_select = pcall(require, "nvim-treesitter-textobjects.select")

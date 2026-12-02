@@ -8,7 +8,7 @@ return {
         ft = { "markdown", "copilot-chat" },
         dependencies = { "nvim-treesitter/nvim-treesitter", "nvim-tree/nvim-web-devicons" },
         keys = {
-            { "<leader>tm", "<cmd>RenderMarkdown buf_toggle<cr>", desc = "Toggle: Markdown rendered/raw" },
+            { "<leader>tm", "<cmd>RenderMarkdown buf_toggle<cr>", desc = "Toggle Markdown" },
         },
         opts = {
             file_types = { "markdown", "copilot-chat" },

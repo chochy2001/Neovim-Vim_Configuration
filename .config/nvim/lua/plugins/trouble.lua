@@ -5,18 +5,18 @@ return {
         dependencies = { "nvim-tree/nvim-web-devicons" },
         cmd = "Trouble",
         keys = {
-            { "<leader>xx", "<cmd>Trouble diagnostics toggle<cr>", desc = "Diagnostics (Trouble)" },
+            { "<leader>xx", "<cmd>Trouble diagnostics toggle<cr>", desc = "Diagnostics" },
             {
                 "<leader>xX",
                 "<cmd>Trouble diagnostics toggle filter.buf=0<cr>",
-                desc = "Buffer Diagnostics (Trouble)",
+                desc = "Buffer Diagnostics",
             },
             -- Workspace / document views (synced with .ideavimrc xw/xd)
-            { "<leader>xw", "<cmd>Trouble diagnostics toggle<cr>", desc = "Workspace Diagnostics (Trouble)" },
+            { "<leader>xw", "<cmd>Trouble diagnostics toggle<cr>", desc = "All diagnostics" },
             {
                 "<leader>xd",
                 "<cmd>Trouble diagnostics toggle filter.buf=0<cr>",
-                desc = "Document Diagnostics (Trouble)",
+                desc = "File diagnostics",
             },
             { "<leader>xl", "<cmd>Trouble loclist toggle<cr>", desc = "Location List" },
             { "<leader>xq", "<cmd>Trouble qflist toggle<cr>", desc = "Quickfix List" },
@@ -26,14 +26,14 @@ return {
                 function()
                     vim.diagnostic.jump({ count = 1, float = true })
                 end,
-                desc = "Next Error/Diagnostic",
+                desc = "Next error",
             },
             {
                 "<leader>xp",
                 function()
                     vim.diagnostic.jump({ count = -1, float = true })
                 end,
-                desc = "Previous Error/Diagnostic",
+                desc = "Previous error",
             },
         },
         opts = {},

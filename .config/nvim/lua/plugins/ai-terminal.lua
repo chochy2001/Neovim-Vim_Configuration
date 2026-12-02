@@ -12,7 +12,7 @@ return {
                 function()
                     require("ai-terminals").toggle("opencode")
                 end,
-                desc = "AI: opencode",
+                desc = "opencode",
             },
             {
                 "<leader>aa",
@@ -20,84 +20,84 @@ return {
                     require("ai-terminals").send_visual("opencode")
                 end,
                 mode = "x",
-                desc = "AI: send selection to OpenCode",
+                desc = "OpenCode selection",
             },
             {
                 "<leader>ax",
                 function()
                     require("ai-terminals").toggle("codex")
                 end,
-                desc = "AI: codex",
+                desc = "codex",
             },
             {
                 "<leader>ac",
                 function()
                     require("ai-terminals").toggle("claude")
                 end,
-                desc = "AI: claude",
+                desc = "claude",
             },
             {
                 "<leader>ag",
                 function()
                     require("ai-terminals").toggle("gemini")
                 end,
-                desc = "AI: gemini",
+                desc = "gemini",
             },
             {
                 "<leader>ak",
                 function()
                     require("ai-terminals").toggle("grok")
                 end,
-                desc = "AI: grok",
+                desc = "grok",
             },
             {
                 "<leader>ap",
                 function()
                     require("ai-terminals").toggle("copilot")
                 end,
-                desc = "AI: copilot CLI",
+                desc = "copilot CLI",
             },
             {
                 "<leader>am",
                 function()
                     require("ai-terminals").toggle("muse")
                 end,
-                desc = "AI: muse",
+                desc = "muse",
             },
             {
                 "<leader>au",
                 function()
                     require("ai-terminals").toggle("cursor")
                 end,
-                desc = "AI: cursor agent",
+                desc = "Cursor",
             },
             {
                 "<leader>an",
                 function()
                     require("ai-terminals").toggle("antigravity")
                 end,
-                desc = "AI: antigravity (agy)",
+                desc = "Antigravity",
             },
             {
                 "<leader>ai",
                 function()
                     require("ai-terminals").toggle("kimi")
                 end,
-                desc = "AI: kimi",
+                desc = "kimi",
             },
             {
                 "<leader>ah",
                 function()
                     require("ai-terminals").toggle_task()
                 end,
-                desc = "AI: hide or reopen agent",
+                desc = "Hide/Reopen",
             },
             {
                 "<leader>ar",
                 function()
                     require("ai-terminals").resume_opencode()
                 end,
-                desc = "AI: resume OpenCode conversation",
+                desc = "Resume OpenCode",
             },
             -- Pick any agent for the occasion, type the instruction,
             -- and the selection is sent to it (prompt also kept in clipboard)
@@ -106,7 +106,7 @@ return {
                 function()
                     require("ai-terminals").pick(false)
                 end,
-                desc = "AI: send current file",
+                desc = "Send file",
             },
             {
                 "<leader>as",
@@ -114,7 +114,7 @@ return {
                     require("ai-terminals").pick(true)
                 end,
                 mode = "x",
-                desc = "AI: send selection",
+                desc = "send selection",
             },
         },
     },

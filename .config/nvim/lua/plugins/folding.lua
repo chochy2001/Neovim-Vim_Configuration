@@ -4,6 +4,11 @@ return {
         "kevinhwang91/nvim-ufo",
         dependencies = { "kevinhwang91/promise-async" },
         event = { "BufReadPost", "BufNewFile" },
+        keys = {
+            { "zR", desc = "Open all folds (ufo)" },
+            { "zM", desc = "Close all folds (ufo)" },
+            { "zK", desc = "Peek fold or hover" },
+        },
         opts = {
             provider_selector = function(_, filetype, _)
                 -- Use treesitter for most languages, indent as fallback

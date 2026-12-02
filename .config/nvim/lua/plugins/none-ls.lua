@@ -88,7 +88,7 @@ return {
                 end
 
                 -- Do not attach to problematic filetypes
-                local excluded_filetypes = { "help", "alpha", "dashboard", "neo-tree", "Trouble", "lazy" }
+                local excluded_filetypes = { "help", "alpha", "dashboard", "neo-tree", "oil", "Trouble", "lazy" }
                 if vim.tbl_contains(excluded_filetypes, vim.bo[bufnr].filetype) then
                     return false
                 end

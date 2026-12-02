@@ -21,13 +21,13 @@ return {
         ft = { "fugitive" },
         keys = {
             -- Git Core (2 keys)
-            { "<leader>gs", "<cmd>Git<cr>", desc = "Git Status" },
-            { "<leader>gc", "<cmd>Git commit<cr>", desc = "Git Commit" },
+            { "<leader>gss", "<cmd>Git<cr>", desc = "Git Status" },
+            { "<leader>gcc", "<cmd>Git commit<cr>", desc = "Git Commit" },
             { "<leader>gf", "<cmd>Git fetch<cr>", desc = "Git Fetch" },
 
             -- Git Blame & Branches (gb*)
-            { "<leader>gb", "<cmd>Git blame<cr>", desc = "Git Blame Toggle" }, -- Moved from gv
-            -- The current line's commit in a popup (<leader>gb blames the whole file).
+            { "<leader>gbb", "<cmd>Git blame<cr>", desc = "Git Blame Toggle" }, -- Moved from gv
+            -- The current line's commit in a popup (<leader>gbb blames the whole file).
             {
                 "<leader>gbl",
                 function()
@@ -39,11 +39,11 @@ return {
             { "<leader>gbc", "<cmd>Git diff HEAD~1<cr>", desc = "Git Branch Compare" }, -- Moved from gcb
 
             -- Git History (gh*)
-            { "<leader>gh", "<cmd>Git log --oneline<cr>", desc = "Git History/Log" }, -- Moved from gl
+            { "<leader>ghh", "<cmd>Git log --oneline<cr>", desc = "Git History/Log" }, -- Moved from gl
             { "<leader>ghd", "<cmd>Git log --graph --oneline --all<cr>", desc = "Git History Details" }, -- Moved from gC
 
             -- Git Diff (gd*) - kept separate from LSP gd without leader
-            { "<leader>gd", "<cmd>Gdiffsplit<cr>", desc = "Git Diff" }, -- Moved from gds
+            { "<leader>gdd", "<cmd>Gdiffsplit<cr>", desc = "Git Diff" }, -- Moved from gds
         },
     },
 
@@ -64,8 +64,12 @@ return {
             { "<leader>gsr", desc = "Git: Stage Reset (hunk)" },
             { "<leader>gsu", desc = "Git: Toggle Stage (hunk)" },
             { "<leader>gsp", desc = "Git: Stage Preview" },
-            { "<leader>gn", desc = "Git: Next hunk" },
+            { "<leader>gnn", desc = "Git: Next hunk" },
             { "<leader>gnp", desc = "Git: Prev hunk" },
+            { "<leader>gsb", desc = "Reset buffer changes" },
+            { "<leader>gdl", desc = "Diff local changes" },
+            { "<leader>gbt", desc = "Toggle inline blame" },
+            { "ih", mode = { "o", "x" }, desc = "Select hunk" },
         },
         config = function()
             require("gitsigns").setup({
@@ -145,8 +149,8 @@ return {
                 vim.tbl_extend("force", opts, { desc = "Git: Stage Buffer reset" })
             )
 
-            -- Hunk navigation (gn, gnp)
-            vim.keymap.set("n", "<leader>gn", function()
+            -- Hunk navigation (gnn, gnp)
+            vim.keymap.set("n", "<leader>gnn", function()
                 if vim.wo.diff then
                     return "]c"
                 end
@@ -286,12 +290,14 @@ return {
     {
         "akinsho/git-conflict.nvim",
         version = "*",
-        event = "BufReadPre",
+        event = { "BufReadPre", "BufNewFile" },
         keys = {
             { "<leader>gco", "<Plug>(git-conflict-ours)", desc = "Git: Conflict choose Ours" },
             { "<leader>gct", "<Plug>(git-conflict-theirs)", desc = "Git: Conflict choose Theirs" },
             { "<leader>gcb", "<Plug>(git-conflict-both)", desc = "Git: Conflict choose Both" },
             { "<leader>gcn", "<Plug>(git-conflict-none)", desc = "Git: Conflict choose None" },
+            { "[x", "<Plug>(git-conflict-prev-conflict)", desc = "Previous conflict" },
+            { "]x", "<Plug>(git-conflict-next-conflict)", desc = "Next conflict" },
         },
         config = function()
             require("compat.git-conflict").load().setup({
@@ -307,20 +313,6 @@ return {
                 },
             })
 
-            -- gco/gct/gcb/gcn live in `keys`; only navigation is mapped here.
-            -- ]x and [x (not <leader>gc*) so no conflict key is a prefix of another.
-            vim.keymap.set(
-                "n",
-                "[x",
-                "<Plug>(git-conflict-prev-conflict)",
-                { desc = "Git: Conflict Previous" }
-            )
-            vim.keymap.set(
-                "n",
-                "]x",
-                "<Plug>(git-conflict-next-conflict)",
-                { desc = "Git: Conflict Next" }
-            )
         end,
     },
 }

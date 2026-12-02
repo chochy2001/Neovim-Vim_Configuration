@@ -152,8 +152,6 @@ return {
             })
 
             -- Bufferline keymaps - synced with .ideavimrc
-            -- Added <leader>b for Back (like IntelliJ)
-            vim.keymap.set("n", "<leader>b", "<C-o>", { desc = "Back (Go to previous location)" })
 
             -- Buffer navigation (matches .ideavimrc)
             vim.keymap.set("n", "<leader>bn", "<cmd>BufferLineCycleNext<cr>", { desc = "Buffer: Next" })
@@ -172,7 +170,7 @@ return {
                 "n",
                 "<leader>to",
                 "<cmd>BufferLineCloseLeft<cr><cmd>BufferLineCloseRight<cr>",
-                { desc = "Close All Others (Tabs Only)" }
+                { desc = "Close all others" }
             )
 
             -- Additional bufferline commands (no conflict with .ideavimrc)

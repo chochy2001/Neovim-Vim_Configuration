@@ -44,6 +44,29 @@ vim.schedule(function()
         )
         check_find_menu()
 
+        for _, mode_keys in ipairs({
+            {
+                "n",
+                { "<leader>gsb", "<leader>gdl", "<leader>gbt", "[x", "]x", "<leader>sa", "<leader>sA", "zK" },
+            },
+            { "x", { "ih", "af", "]f", "<leader>as", "<leader>sr" } },
+            { "o", { "ih", "if", "[a" } },
+            { "t", { "jj" } },
+        }) do
+            for _, key in ipairs(mode_keys[2]) do
+                assert(
+                    not vim.tbl_isempty(vim.fn.maparg(key, mode_keys[1], false, true)),
+                    key .. " absent on startup"
+                )
+            end
+        end
+        for _, key in ipairs({ ">", "<", "<leader>u", "<leader>ce", "<leader>sr" }) do
+            assert(
+                vim.tbl_isempty(vim.fn.maparg(key, "s", false, true)),
+                key .. " intercepts input in Select mode"
+            )
+        end
+
         -- Render the actual popup on a compact terminal, including its footer.
         local columns, lines = vim.o.columns, vim.o.lines
         local state = require("which-key.state")
@@ -51,21 +74,56 @@ vim.schedule(function()
         local rendered, render_error = pcall(function()
             vim.o.columns, vim.o.lines = 60, 20
             local mode = menu()
-            local node = assert(mode.tree:find(" f"))
-            state.state = { mode = mode, node = node, filter = {}, show = true }
-            view.show()
-            local panel = assert(view.view, "Find/Search popup did not open")
-            local visible_rows = vim.api.nvim_win_get_height(panel.win) - 1
-            local text = table.concat(vim.api.nvim_buf_get_lines(panel.buf, 0, visible_rows, false), "\n")
-            for _, child in ipairs(node:children()) do
-                local label = view.item(child).desc
-                assert(text:find(label, 1, true), "Find/Search entry outside the visible panel: " .. label)
+            for _, suffix in ipairs({ "f", "a", "t", "fl", "x", "d" }) do
+                local node = assert(mode.tree:find(" " .. suffix))
+                state.state = { mode = mode, node = node, filter = {}, show = true }
+                view.show()
+                local panel = assert(view.view, "Could not render group " .. suffix)
+                local visible_rows = vim.api.nvim_win_get_height(panel.win) - 1
+                local width = vim.api.nvim_win_get_width(panel.win)
+                local rows = vim.api.nvim_buf_get_lines(panel.buf, 0, visible_rows, false)
+                for _, row in ipairs(rows) do
+                    assert(
+                        vim.fn.strdisplaywidth((row:gsub("%s+$", ""))) <= width,
+                        "Clipped row in " .. suffix .. ": " .. row
+                    )
+                end
+                local text = table.concat(rows, "\n")
+                for _, child in ipairs(node:children()) do
+                    local label = view.item(child).desc
+                    assert(
+                        text:find(label, 1, true),
+                        "Entry outside visible group " .. suffix .. ": " .. label
+                    )
+                end
             end
         end)
         state.state = nil
         view.hide()
         vim.o.columns, vim.o.lines = columns, lines
         assert(rendered, render_error)
+
+        local getchar, execute = state.getchar, state.execute
+        local navigated, navigation_error = pcall(function()
+            state.execute = function(_, key)
+                error("Which-key executed an action while navigating or closing: " .. tostring(key))
+            end
+            for _, suffix in ipairs({ "b", "r", "p", "gs", "gc", "gd", "gb", "gh", "gn", "fl", "ten" }) do
+                local keys = vim.split(suffix, "")
+                local reached = false
+                state.getchar = function()
+                    if #keys > 0 then
+                        return true, table.remove(keys, 1)
+                    end
+                    reached = state.state.node.keys == "<Space>" .. suffix
+                    return true, vim.keycode("<Esc>")
+                end
+                assert(state.start({ keys = " ", mode = "n" }) and reached, "Could not open group " .. suffix)
+            end
+        end)
+        state.getchar, state.execute, state.state = getchar, execute, nil
+        view.hide()
+        assert(navigated, navigation_error)
 
         assert(not plugins["telescope.nvim"]._.loaded, "search menu loaded Telescope")
         vim.api.nvim_feedkeys(vim.keycode("<leader>fp"), "mx", false)

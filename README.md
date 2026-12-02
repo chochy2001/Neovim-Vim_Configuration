@@ -163,11 +163,11 @@ Leader = **Espacio**. `<leader>ff` significa Espacio, f, f. Espacio dos veces li
 la búsqueda. Espacio seguido de f abre el menú de búsqueda. Usa Ctrl+o y
 Ctrl+i para volver y avanzar en el historial de saltos.
 
-1. `nvim archivo` abre un archivo; `nvim` abre el dashboard.
+1. `nvim archivo` abre un archivo, `nvim .` abre Neo-tree y `nvim` abre el dashboard.
 2. `<leader>ff` busca archivos, `fg` texto, `pv` abre el árbol.
 3. `gd` definición, `K` ayuda, `<leader>rn` renombrar.
 4. `<leader>fm` elige **un cliente adjunto**: none-ls con fuente aplicable, o un LSP.
-5. `<leader>gs` Git; `gsa` cambia stage del hunk, `gc` commit, `gp` interfaz de push.
+5. `<leader>gss` abre el estado de Git; `gsa` cambia el stage del hunk, `gcc` abre el commit y `gp` la interfaz de push.
 
 Dashboard: `f` archivo, `g` grep, `r` recientes, `e` explorador, `a` IA,
 `m` Mason, `l` Lazy, `q` salir.
@@ -279,7 +279,7 @@ comprueba `:echo executable('python')` y usa una instalación real en PATH.
 
 ## ▶️ Ejecutar y depurar
 
-`<leader>r`/`rf` ejecutan archivos **guardados** con el SDK disponible.
+`<leader>rf` ejecuta archivos **guardados** con el SDK disponible.
 Los comandos protegen rutas con espacios/comillas; un fallo de compilación no
 ejecuta el binario. Los binarios temporales quedan en el directorio temporal.
 Java usa el modo archivo fuente (JDK 11+). TypeScript usa Deno o Node; su

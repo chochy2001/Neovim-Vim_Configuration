@@ -7,14 +7,14 @@ return {
     },
     -- keys here so the first press loads the plugin (not only in config)
     keys = {
-        { "<leader>ten", desc = "Test: Nearest" },
+        { "<leader>tenn", desc = "Test: Nearest" },
         { "<leader>tenf", desc = "Test: File" },
         { "<leader>tena", desc = "Test: All Suite" },
         { "<leader>tenl", desc = "Test: Last" },
     },
     config = function()
         -- Test commands: keep only the essentials
-        vim.keymap.set("n", "<leader>ten", "<cmd>TestNearest<cr>", { desc = "Test: Nearest" })
+        vim.keymap.set("n", "<leader>tenn", "<cmd>TestNearest<cr>", { desc = "Test: Nearest" })
         vim.keymap.set("n", "<leader>tenf", "<cmd>TestFile<cr>", { desc = "Test: File" })
         vim.keymap.set("n", "<leader>tena", "<cmd>TestSuite<cr>", { desc = "Test: All Suite" })
         vim.keymap.set("n", "<leader>tenl", "<cmd>TestLast<cr>", { desc = "Test: Last" })
