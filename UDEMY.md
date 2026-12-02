@@ -318,12 +318,12 @@ Atajos a demo (todos verificados en exercises.json shortcuts):
 | `<leader>rn` | Renombrar simbolo | Actions |
 | `<leader>ca` | Code action | Actions |
 | `<leader>fm` | Formatear el archivo | Actions |
-| `<leader>gs` | Git status | Core Git |
-| `<leader>gn` | Siguiente hunk | Hunk Navigation |
+| `<leader>gss` | Git status | Core Git |
+| `<leader>gnn` | Siguiente hunk | Hunk Navigation |
 | `<leader>gsa` | Preparar (stage) hunk | Hunk Navigation |
 | `<leader>gsp` | Vista previa del hunk | Hunk Navigation |
 | `<leader>gsr` | Descartar hunk | Hunk Navigation |
-| `<leader>gc` | Git commit | Core Git |
+| `<leader>gcc` | Git commit | Core Git |
 | `<leader>gp` | Git push | Core Git |
 | `<leader>gdo` | Abrir diffview | Diff |
 | `<leader>tm` | Markdown renderizado / crudo | Terminal |
@@ -333,7 +333,7 @@ Atajos a demo (todos verificados en exercises.json shortcuts):
 | 09.1 | Telescope | `<leader>ff` `fg` `fo` `fk`; fuente de verdad: `:Telescope keymaps` | `m09-telescope` |
 | 09.2 | Arbol y navegacion de archivos | `<leader>pv` `fr` `<leader>-` (oil.nvim) | `m09-arbol` |
 | 09.3 | LSP: definicion, hover, renombrar y format | `gd` `K` `<leader>rn` `ca` `fm`; `Ctrl-o` para volver | `m09-lsp` `m09-config` |
-| 09.4 | Git integrado | `<leader>gs` `gn` `gsa` `gsp` `gsr` `gc` `gdo` | `m09-git` `m09-config` |
+| 09.4 | Git integrado | `<leader>gss` `gnn` `gsa` `gsp` `gsr` `gcc` `gdo` | `m09-git` `m09-config` |
 | 09.5 | Markdown y flujo IDE | `<leader>tm`; flujo tipico: `ff` abrir, `ciw` editar, `gd` definicion, `fm` formatear | `m09-summary` |
 
 **Checklist:**
@@ -429,7 +429,7 @@ Atajos compartidos entre Neovim e IdeaVim (verificados en exercises.json shortcu
 | `K` | Documentacion en hover |
 | `<leader>rn` | Renombrar simbolo |
 | `<leader>ca` | Code action |
-| `<leader>gs` | Git status |
+| `<leader>gss` | Git status |
 | `gcc` | Comentar línea |
 | `<leader>xx` | Trouble (diagnosticos) |
 

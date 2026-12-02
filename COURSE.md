@@ -295,7 +295,7 @@ Esta config añade (mismo significado, con leader): `<leader>sv` vertical, `sh` 
 
 Buffers con pestañas de bufferline: `Shift-l` / `Shift-h` siguiente/anterior, `<leader>bn` `bp` `bd`.
 
-**Saltos.** Cada vez que haces un salto grande (`G`, `/`, `gd` más adelante), Vim guarda el sitio. `Ctrl-o` vuelve atrás, `Ctrl-i` adelante. `:jumps` lista. `<leader>b` en esta config es “atrás” de historial (como el Back del IDE); espera a que venza el tiempo de la secuencia porque `bn` y `bp` empiezan igual.
+**Saltos.** Cada vez que haces un salto grande (`G`, `/`, `gd` más adelante), Vim guarda el sitio. `Ctrl-o` vuelve atrás, `Ctrl-i` adelante. `:jumps` lista. En esta configuración, `<leader>b` abre el menú de búferes.
 
 **Marcas.** `ma` guarda la posición en la marca `a`. `'a` vuelve al inicio de esa línea, `` `a `` a la columna exacta. Marcas `A` a `Z` son globales (otro archivo).
 
@@ -379,7 +379,7 @@ Prefijos (Espacio y una letra):
 
 Neovim 0.12 ya trae de serie, también con `nvim --clean`: `Y` copia hasta el final de la línea (como `y$`), `gcc` comenta la línea, `grn` renombra, `gra` muestra acciones de código, `grr` busca referencias y `[d` `]d` saltan entre diagnósticos. Esta config añade sus equivalentes con leader (`<leader>rn`, `<leader>ca`, `gR`, `<leader>xn`), así que funcionan las dos formas.
 
-Flujo típico: `<leader>ff` abre → `ciw` edita → `gd` definición (si hay LSP) → `<leader>fm` formatea (none-ls o LSP) → `<leader>gs` git.
+Flujo típico: `<leader>ff` abre → `ciw` edita → `gd` definición (si hay LSP) → `<leader>fm` formatea (none-ls o LSP) → `<leader>gss` git.
 
 ---
 
@@ -425,7 +425,7 @@ Tablas largas: [WORKFLOW.md](WORKFLOW.md). Aquí los atajos abreviados como `fg`
 
 **trouble**: `xx` lista de problemas, `xn`/`xp` siguiente/anterior error.
 
-**git**: `gs` estado, `gn` siguiente hunk, `gsa` stage del hunk, `gc` commit, `gp` push. Diff grande: `gdo`. Conflictos de merge: `gco`/`gct`/`gcb`.
+**git**: `gss` estado, `gnn` siguiente hunk, `gsa` stage del hunk, `gcc` commit, `gp` push. Diff grande: `gdo`. Conflictos de merge: `gco`/`gct`/`gcb`.
 
 **terminal / runner / tests**: `tt` terminal, `jj` para salir del modo terminal. `r` ejecuta. `ten` test más cercano (si el runner del lenguaje existe).
 

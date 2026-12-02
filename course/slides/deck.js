@@ -1631,7 +1631,7 @@ window.DECK = {
     "<leader>rn",
     "<leader>ca",
     "<leader>fm",
-    "<leader>gs",
+    "<leader>gss",
     "<leader>gsa"
    ],
    "slides": [
@@ -1684,12 +1684,12 @@ window.DECK = {
      "id": "m09-git",
      "heading": "Git integrado y Markdown",
      "bullets": [
-      "<leader>gs abre el estado de Git. <leader>gc hace commit. <leader>gp hace push.",
-      "<leader>gn / <leader>gnp navegan hunks (cambios individuales).",
+      "<leader>gss abre el estado de Git. <leader>gcc hace commit. <leader>gp hace push.",
+      "<leader>gnn / <leader>gnp navegan hunks (cambios individuales).",
       "<leader>gsa prepara un hunk para el commit. <leader>gsr lo descarta.",
       "<leader>tm alterna entre Markdown renderizado y texto crudo."
      ],
-     "notes": "El flujo de Git con esta config es: <leader>gs para ver el estado, <leader>gn para navegar los hunks, <leader>gsa para preparar (stage) los que quieres, <leader>gc para escribir el mensaje de commit. Para un diff visual completo usa <leader>gdo (diffview). <leader>tg abre LazyGit en un terminal integrado, que es un TUI completo para Git."
+     "notes": "El flujo de Git con esta config es: <leader>gss para ver el estado, <leader>gnn para navegar los hunks, <leader>gsa para preparar (stage) los que quieres, <leader>gcc para escribir el mensaje de commit. Para un diff visual completo usa <leader>gdo (diffview). <leader>tg abre LazyGit en un terminal integrado, que es un TUI completo para Git."
     },
     {
      "type": "config",
@@ -1737,12 +1737,12 @@ window.DECK = {
        "desc": "Format (one attached none-ls client with an applicable source, otherwise one attached LSP)"
       },
       {
-       "key": "<leader>gs",
+       "key": "<leader>gss",
        "mode": "Normal",
        "desc": "Git status"
       },
       {
-       "key": "<leader>gn",
+       "key": "<leader>gnn",
        "mode": "Normal",
        "desc": "Next hunk"
       },
@@ -1752,7 +1752,7 @@ window.DECK = {
        "desc": "Stage hunk"
       },
       {
-       "key": "<leader>gc",
+       "key": "<leader>gcc",
        "mode": "Normal",
        "desc": "Git commit"
       },
@@ -1770,7 +1770,7 @@ window.DECK = {
      "bullets": [
       "<leader>ff busca archivos. <leader>fg busca texto. <leader>pv árbol.",
       "gd definición. K documentación. <leader>rn renombra. <leader>fm formatea.",
-      "<leader>gs Git status. <leader>gn hunk siguiente. <leader>gsa prepara hunk.",
+      "<leader>gss Git status. <leader>gnn hunk siguiente. <leader>gsa prepara hunk.",
       "<leader>tm alterna Markdown renderizado / crudo.",
       "Espacio + esperar muestra which-key: el índice completo de atajos."
      ]
@@ -2134,7 +2134,7 @@ window.DECK = {
      "bullets": [
       "<leader>ff busca archivos (SearchEverywhere del IDE). <leader>fg busca texto.",
       "gd va a la definición. K muestra la documentación. <leader>rn renombra.",
-      "<leader>gs abre el panel de control de versiones del IDE.",
+      "<leader>gss abre el panel de control de versiones del IDE.",
       "<leader>rn renombra en todo el proyecto con el refactor del IDE."
      ],
      "notes": "No todos los atajos de Neovim tienen equivalente en IdeaVim. Los que no existen simplemente no están en el .ideavimrc. Los atajos de IA (<leader>a*) y CopilotChat (<leader>c*) no están en IdeaVim porque son terminales integrados, no acciones del IDE. Para saber que atajos están mapeados, abre el .ideavimrc o escribe :actionlist en IdeaVim para ver las acciones disponibles."
@@ -2175,7 +2175,7 @@ window.DECK = {
        "desc": "Code action"
       },
       {
-       "key": "<leader>gs",
+       "key": "<leader>gss",
        "mode": "Normal",
        "desc": "Git status"
       },
