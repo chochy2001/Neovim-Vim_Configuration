@@ -11,7 +11,7 @@ return {
         { "<leader>pv", "<cmd>Neotree filesystem toggle<cr>", desc = "Toggle NeoTree filesystem" },
         { "<leader>bf", "<cmd>Neotree buffers reveal float<cr>", desc = "NeoTree buffers" },
         -- IntelliJ-like navigation between tree and editor
-        { "<leader>fr", "<cmd>Neotree filesystem reveal<cr>", desc = "Reveal current file in tree" },
+        { "<leader>fr", "<cmd>Neotree filesystem reveal<cr>", desc = "Reveal in tree" },
         { "<leader>pe", "<cmd>Neotree filesystem focus<cr>", desc = "Focus NeoTree (Project Explore)" },
         { "<leader>pf", "<cmd>Neotree filesystem focus<cr>", desc = "Project Focus" },
         { "<leader>wt", "<cmd>Neotree filesystem focus<cr>", desc = "Window: Focus tree" },

@@ -67,8 +67,8 @@ return {
         keys = {
             { "<leader>ff", desc = "Find Files" },
             { "<leader>fg", desc = "Find Grep" },
-            { "<leader>fw", project_grep_word, desc = "Find word under cursor in project" },
-            { "<leader>fs", document_symbols, desc = "Find symbols in current file" },
+            { "<leader>fw", project_grep_word, desc = "Find project word" },
+            { "<leader>fs", document_symbols, desc = "File symbols" },
             { "<leader>fo", desc = "Find Old Files" },
             { "<leader>fb", desc = "Find Buffers" },
             { "<leader>fh", desc = "Find Help" },

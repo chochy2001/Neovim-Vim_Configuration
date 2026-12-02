@@ -36,10 +36,10 @@ ver qué archivo configuró la acción.
 
 ## Buscar archivos, texto y símbolos
 
-**Usa** Telescope y project.nvim. Para buscar texto necesitas ripgrep.
-Los símbolos de código requieren un LSP que proporcione esa consulta.
-En Normal, `Espacio f` muestra `w` y `s`. Busca los nombres de comandos
-que empiezan con dos puntos con `Espacio f c`.
+**Usa** Telescope y project.nvim. Necesitas ripgrep para buscar texto y un
+LSP que devuelva símbolos para buscar clases y funciones.
+En Normal, `Espacio f` muestra `w` (Find project word) y `s` (File symbols).
+`Espacio f c` busca comandos por nombre.
 **Prueba** Desde la raíz de un repo, abre un archivo con Espacio f f. Busca
 una función del archivo con Espacio f s. Selecciónala con Enter y vuelve
 a la línea anterior con Ctrl+o.

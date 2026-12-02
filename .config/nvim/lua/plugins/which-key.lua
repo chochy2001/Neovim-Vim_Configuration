@@ -21,7 +21,7 @@ return {
                     return false
                 end,
                 plugins = { spelling = { enabled = true } },
-                win = { border = "rounded", no_overlap = false, height = { max = 0.45 } },
+                win = { border = "rounded", no_overlap = false, height = { max = 0.5 } },
                 keys = { scroll_down = "<c-d>", scroll_up = "<c-u>" },
             })
 
