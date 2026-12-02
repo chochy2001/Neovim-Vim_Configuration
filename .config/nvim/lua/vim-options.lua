@@ -76,8 +76,9 @@ vim.keymap.set("i", "jj", "<Esc>")
 -- Clear search highlight - synced with IntelliJ
 vim.keymap.set("n", "<leader><leader>", "<cmd>nohl<cr>", { desc = "Clear search highlight" })
 
--- Navigation history - synced with IntelliJ
-vim.keymap.set("n", "<leader>f", "<C-i>", { desc = "Forward (Go to next location)" })
+vim.keymap.set("n", "<leader>fm", function()
+    require("formatting").format()
+end, { desc = "Format document", silent = true })
 
 -- Move lines up/down - synced with IntelliJ
 vim.keymap.set("n", "<A-j>", ":m .+1<CR>==", { desc = "Move line down" })

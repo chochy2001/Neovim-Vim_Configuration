@@ -36,7 +36,6 @@ FindUsages	JetBrains/intellij-community
 Flutter.DeviceSelector	flutter/flutter-intellij
 Flutter.Toolbar.ReloadAction	flutter/flutter-intellij
 Flutter.Toolbar.RestartAction	flutter/flutter-intellij
-Forward	JetBrains/intellij-community
 Git.Add	JetBrains/intellij-community
 Git.Branches	JetBrains/intellij-community
 Git.Fetch	JetBrains/intellij-community

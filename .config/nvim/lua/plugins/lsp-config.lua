@@ -506,10 +506,6 @@ return {
                         vim.lsp.buf.signature_help,
                         vim.tbl_extend("force", opts, { desc = "Signature Help" })
                     )
-
-                    vim.keymap.set("n", "<leader>fm", function()
-                        require("formatting").format(ev.buf)
-                    end, vim.tbl_extend("force", opts, { desc = "Format document" }))
                 end,
             })
 

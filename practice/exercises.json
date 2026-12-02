@@ -1,7 +1,7 @@
 {
   "version": "0.1.0",
   "neovim_version": "0.12.6",
-  "built_at": "2026-12-01T23:42:56Z",
+  "built_at": "2026-12-02T01:06:29Z",
   "lessons": [
     {
       "id": "lesson-1",
@@ -1734,11 +1734,6 @@
           "key": "<leader><leader>",
           "mode": "Normal",
           "desc": "Clear search highlight"
-        },
-        {
-          "key": "<leader>f",
-          "mode": "Normal",
-          "desc": "Forward (go to next location)"
         },
         {
           "key": "<A-j>",

@@ -12,7 +12,6 @@ Leader prefixes and the chords listed in `.ideavimrc` match Neovim where Intelli
 |-----|------|--------|
 | `jj` | Insert | Exit insert mode |
 | `<leader><leader>` | Normal | Clear search highlight |
-| `<leader>f` | Normal | Forward (go to next location) |
 | `<A-j>` | Normal | Move line down |
 | `<A-k>` | Normal | Move line up |
 | `<A-j>` | Visual | Move selection down |

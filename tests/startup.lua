@@ -16,18 +16,39 @@ vim.schedule(function()
             end),
             "Which-key did not initialize"
         )
-        local tree = require("which-key.buf").get({
-            buf = vim.api.nvim_get_current_buf(),
-            mode = "n",
-            update = true,
-        }).tree
-        local right = assert(tree:find(" l"), "Space l is missing from Which-key")
+        local function menu()
+            return require("which-key.buf").get({
+                buf = vim.api.nvim_get_current_buf(),
+                mode = "n",
+                update = true,
+            }).tree
+        end
+        local function check_find_menu()
+            local tree = menu()
+            local group = assert(tree:find(" f"), "Find/Search is missing from Which-key")
+            assert(not group.keymap, "Space f has an action that intercepts the submenu")
+            for key, label in pairs({
+                [" fw"] = "Find word under cursor in project",
+                [" fs"] = "Find symbols in current file",
+                [" fc"] = "Find Commands",
+                [" fm"] = "Format document",
+            }) do
+                local node = assert(tree:find(key), vim.inspect(key) .. " is missing from Which-key")
+                assert(node.keymap and require("which-key.view").item(node).desc == label, label)
+            end
+        end
+        local right = assert(menu():find(" l"), "Space l is missing from Which-key")
         assert(
             require("which-key.view").item(right).desc == "Go to right split",
             "Space l has the wrong label"
         )
+        check_find_menu()
+        assert(not plugins["telescope.nvim"]._.loaded, "search menu loaded Telescope")
         vim.api.nvim_feedkeys(vim.keycode("<leader>fp"), "mx", false)
         assert(vim.bo.filetype == "TelescopePrompt", "project picker did not open on its first keypress")
+        require("telescope.actions").close(vim.api.nvim_get_current_buf())
+        assert(vim.bo.filetype ~= "TelescopePrompt", "project picker did not close")
+        check_find_menu()
         assert(vim.v.errmsg == "", vim.v.errmsg)
     end)
     if not ok then

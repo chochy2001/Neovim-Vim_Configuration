@@ -160,8 +160,8 @@ instala `swagger-ui-watcher` explícitamente.
 ## ⌨️ Uso diario
 
 Leader = **Espacio**. `<leader>ff` significa Espacio, f, f. Espacio dos veces limpia
-la búsqueda. `<leader>f`, `b`, `r`, `gs`, `gc` también son prefijos y esperan
-`timeoutlen=500`. Eso no equivale a dos acciones con la misma combinación.
+la búsqueda. Espacio seguido de f abre el menú de búsqueda. Usa Ctrl+o y
+Ctrl+i para volver y avanzar en el historial de saltos.
 
 1. `nvim archivo` abre un archivo; `nvim` abre el dashboard.
 2. `<leader>ff` busca archivos, `fg` texto, `pv` abre el árbol.

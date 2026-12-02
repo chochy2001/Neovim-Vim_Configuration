@@ -99,8 +99,6 @@ return {
             update_in_insert = false,
         })
 
-        -- Format keybinding is <leader>fm in lsp-config.lua
-
         vim.api.nvim_create_user_command("CheckFormatters", function()
             local bufnr = vim.api.nvim_get_current_buf()
             local sources =

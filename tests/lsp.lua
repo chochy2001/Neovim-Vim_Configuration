@@ -30,7 +30,7 @@ vim.schedule(function()
         end)
         local clients = vim.lsp.get_clients({ bufnr = bufnr, name = expected })
         assert(#clients == 1, "duplicate clients: " .. expected)
-        assert(vim.fn.maparg("<leader>fm", "n", false, true).buffer == 1, "format key missing")
+        assert(vim.fn.maparg("<leader>fm", "n", false, true).desc == "Format document", "format key missing")
         local c = clients[1]
         assert(c:supports_method("textDocument/documentSymbol"), "server does not support the tested request")
         do

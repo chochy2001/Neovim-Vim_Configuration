@@ -129,6 +129,10 @@ test("project word search starts at the current file's nearest repository root",
     local ok, err = pcall(vim.api.nvim_buf_call, buf, function()
         vim.api.nvim_win_set_cursor(0, { 1, 0 })
         vim.cmd.ProjectGrepWord()
+        local command_args = assert(args, "ProjectGrepWord did not open the picker")
+        args = nil
+        vim.api.nvim_feedkeys(vim.keycode("<leader>fw"), "mx", false)
+        eq(command_args, args)
     end)
     builtin.grep_string = grep
     vim.fn.executable = executable
@@ -167,6 +171,9 @@ test("document symbols only use clients that support the current buffer", functi
         eligible = true
         vim.cmd.DocumentSymbols()
         eq(1, calls)
+        eq(1, #messages)
+        vim.api.nvim_feedkeys(vim.keycode("<leader>fs"), "mx", false)
+        eq(2, calls)
         eq(1, #messages)
     end)
     vim.lsp.get_clients, builtin.lsp_document_symbols, vim.notify = get_clients, symbols, notify
@@ -802,7 +809,6 @@ test("IdeaVim keys do the same thing as in Neovim", function()
         ["Flutter.DeviceSelector"] = "device",
         ["Flutter.Toolbar.ReloadAction"] = "hot reload",
         ["Flutter.Toolbar.RestartAction"] = "hot restart",
-        Forward = "forward",
         ["Git.Add"] = "stage add",
         ["Git.Branches"] = "branch",
         ["Git.Fetch"] = "fetch",
@@ -988,9 +994,8 @@ test("no undocumented prefix conflicts in n mode", function()
     -- Every intentional conflict MUST appear in this table with a written reason.
     -- To fix a new conflict: either remove the shorter map, or add it here with a reason.
     local allow = {
-        -- leader-b and leader-f are intentionally dual-purpose (navigation + subcommands)
+        -- leader-b is intentionally dual-purpose (navigation + subcommands)
         [" b"]   = "leader-b (Back via <C-o>) is intentionally a prefix of leader-b* buffer commands; documented in WORKFLOW.md",
-        [" f"]   = "leader-f (Forward via <C-i>) is intentionally a prefix of leader-f* telescope find commands; documented in WORKFLOW.md",
         -- leader-r is the bare Run/Test trigger AND the prefix for run subcommands
         [" r"]   = "leader-r (Run) is intentionally a prefix of leader-r* run/debug/rename commands; documented in WORKFLOW.md",
         [" rf"]  = "leader-rf (Run File) is intentionally a prefix of leader-rft (Run File in Tab); documented in WORKFLOW.md",

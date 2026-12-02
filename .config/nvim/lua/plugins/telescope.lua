@@ -1,3 +1,40 @@
+local function has_ripgrep()
+    if vim.fn.executable("rg") == 1 then
+        return true
+    end
+    vim.notify("Project text search requires ripgrep (rg) on PATH", vim.log.levels.WARN)
+    return false
+end
+
+local function project_grep_word()
+    local word = vim.fn.expand("<cword>")
+    if word == "" then
+        vim.notify("Move the cursor onto a word to search", vim.log.levels.INFO)
+        return
+    end
+    if not has_ripgrep() then
+        return
+    end
+    require("telescope.builtin").grep_string({
+        cwd = require("project-root").current(),
+        search = word,
+        word_match = "-w",
+        additional_args = { "--case-sensitive" },
+        prompt_title = "Project matches for " .. word,
+    })
+end
+
+local function document_symbols()
+    if #vim.lsp.get_clients({ bufnr = 0, method = "textDocument/documentSymbol" }) == 0 then
+        vim.notify(
+            "No document-symbol server attached. Check :LspStatus or use <leader>fw to search a word.",
+            vim.log.levels.INFO
+        )
+        return
+    end
+    require("telescope.builtin").lsp_document_symbols()
+end
+
 return {
     -- NOTE: telescope-file-browser.nvim was removed: the extension was
     -- never loaded (neo-tree + oil already cover file browsing).
@@ -30,8 +67,8 @@ return {
         keys = {
             { "<leader>ff", desc = "Find Files" },
             { "<leader>fg", desc = "Find Grep" },
-            { "<leader>fw", "<cmd>ProjectGrepWord<cr>", desc = "Find word under cursor in project" },
-            { "<leader>fs", "<cmd>DocumentSymbols<cr>", desc = "Find symbols in current file" },
+            { "<leader>fw", project_grep_word, desc = "Find word under cursor in project" },
+            { "<leader>fs", document_symbols, desc = "Find symbols in current file" },
             { "<leader>fo", desc = "Find Old Files" },
             { "<leader>fb", desc = "Find Buffers" },
             { "<leader>fh", desc = "Find Help" },
@@ -96,40 +133,16 @@ return {
                 },
             })
             local builtin = require("telescope.builtin")
-            local function has_ripgrep()
-                if vim.fn.executable("rg") == 1 then
-                    return true
-                end
-                vim.notify("Project text search requires ripgrep (rg) on PATH", vim.log.levels.WARN)
-                return false
-            end
-            vim.api.nvim_create_user_command("ProjectGrepWord", function()
-                local word = vim.fn.expand("<cword>")
-                if word == "" then
-                    vim.notify("Move the cursor onto a word to search", vim.log.levels.INFO)
-                    return
-                end
-                if not has_ripgrep() then
-                    return
-                end
-                builtin.grep_string({
-                    cwd = require("project-root").current(),
-                    search = word,
-                    word_match = "-w",
-                    additional_args = { "--case-sensitive" },
-                    prompt_title = "Project matches for " .. word,
-                })
-            end, { desc = "Search the project for the whole word under the cursor" })
-            vim.api.nvim_create_user_command("DocumentSymbols", function()
-                if #vim.lsp.get_clients({ bufnr = 0, method = "textDocument/documentSymbol" }) == 0 then
-                    vim.notify(
-                        "No document-symbol server attached. Check :LspStatus or use <leader>fw to search a word.",
-                        vim.log.levels.INFO
-                    )
-                    return
-                end
-                builtin.lsp_document_symbols()
-            end, { desc = "Find classes, functions and other symbols in the current file" })
+            vim.api.nvim_create_user_command(
+                "ProjectGrepWord",
+                project_grep_word,
+                { desc = "Search the project for the whole word under the cursor" }
+            )
+            vim.api.nvim_create_user_command(
+                "DocumentSymbols",
+                document_symbols,
+                { desc = "Find classes, functions and other symbols in the current file" }
+            )
             -- Unified Find/Files category with <leader>f* prefix
             vim.keymap.set("n", "<leader>ff", builtin.find_files, { desc = "Find Files" })
             vim.keymap.set("n", "<leader>fg", function()

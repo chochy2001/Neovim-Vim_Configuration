@@ -94,7 +94,6 @@ nnoremap <leader>9 '9
 
 " Navigation history (same keys as Neovim vim-options.lua)
 nmap <leader>b <Action>(Back)
-nmap <leader>f <Action>(Forward)
 
 " Find (Telescope equivalents)
 nmap <leader>ff <Action>(GotoFile)
