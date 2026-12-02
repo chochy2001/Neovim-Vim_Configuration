@@ -216,6 +216,86 @@ test("document symbols only use clients that support the current buffer", functi
     vim.lsp.get_clients, builtin.lsp_document_symbols, vim.notify = get_clients, symbols, notify
     assert(ok, tostring(err))
 end)
+test("project symbols open a selection or fall back to the same project and query", function()
+    local builtin = require("telescope.builtin")
+    local actions = require("telescope.actions")
+    local state = require("telescope.actions.state")
+    local saved = {
+        clients = vim.lsp.get_clients,
+        executable = vim.fn.executable,
+        symbols = builtin.lsp_dynamic_workspace_symbols,
+        grep = builtin.live_grep,
+        close = actions.close,
+        select = actions.select_default,
+        entry = state.get_selected_entry,
+        line = state.get_current_line,
+    }
+    local supported, selected, query = true, false, ""
+    local maps, search, chose, closed = {}, nil, 0, 0
+    vim.lsp.get_clients = function(opts)
+        eq({ bufnr = 0, method = "workspace/symbol" }, opts)
+        return supported and { {} } or {}
+    end
+    vim.fn.executable = function(exe)
+        return exe == "rg" and 1 or saved.executable(exe)
+    end
+    builtin.lsp_dynamic_workspace_symbols = function(opts)
+        assert(opts.attach_mappings(1, function(modes, key, callback)
+            eq({ "i", "n" }, modes)
+            maps[key] = callback
+        end))
+    end
+    builtin.live_grep = function(opts)
+        search = opts
+    end
+    actions.close = function()
+        closed = closed + 1
+    end
+    actions.select_default = function()
+        chose = chose + 1
+    end
+    state.get_selected_entry = function()
+        return selected and {} or nil
+    end
+    state.get_current_line = function()
+        return query
+    end
+    local ok, err = pcall(function()
+        local root = require("project-root").current()
+        local function open()
+            vim.api.nvim_feedkeys(vim.keycode("<leader>ps"), "mx", false)
+        end
+        open()
+        maps["<CR>"](1)
+        eq(nil, search)
+        eq(0, closed)
+        selected, query = true, "porcentaje"
+        maps["<CR>"](1)
+        eq(1, chose)
+        eq(nil, search)
+        maps["<C-g>"](1)
+        eq(1, closed)
+        eq(root, search.cwd)
+        eq(query, search.default_text)
+        eq({ "--fixed-strings" }, search.additional_args)
+        selected, query = false, "CicloBrilloKiosco"
+        open()
+        maps["<CR>"](1)
+        eq(2, closed)
+        eq(root, search.cwd)
+        eq(query, search.default_text)
+        supported = false
+        open()
+        eq(2, closed)
+        eq(root, search.cwd)
+        eq(nil, search.default_text)
+    end)
+    vim.lsp.get_clients, vim.fn.executable = saved.clients, saved.executable
+    builtin.lsp_dynamic_workspace_symbols, builtin.live_grep = saved.symbols, saved.grep
+    actions.close, actions.select_default = saved.close, saved.select
+    state.get_selected_entry, state.get_current_line = saved.entry, saved.line
+    assert(ok, tostring(err))
+end)
 test("gd ignores a superseded definition response at the same cursor position", function()
     local buf = vim.api.nvim_create_buf(false, true)
     vim.api.nvim_buf_set_name(buf, vim.fn.tempname())
@@ -964,18 +1044,24 @@ test("practice page cheat sheet lists only real Neovim keys", function()
     vim.api.nvim_exec_autocmds("LspAttach", { buffer = buf, data = { client_id = 0 } })
     local builtin = { K = "n", ["<C-space>"] = "i", ["<C-\\><C-n>"] = "t" }
     local modes = { Normal = "n", Visual = "x", Operator = "o", Insert = "i", Terminal = "t" }
-    local function mapped(key, mode)
-        return builtin[key] == mode
-            or vim.api.nvim_buf_call(buf, function()
-                return vim.fn.maparg(key, mode) ~= ""
-            end)
-    end
-    local data = vim.json.decode(table.concat(vim.fn.readfile("practice/exercises.json"), "\n"))
-    local missing, count = {}, 0
-    for _, group in ipairs(data.shortcuts) do
-        for _, row in ipairs(group.rows) do
-            -- Keys of the neo-tree window only exist inside that buffer.
-            if not row.mode:find("buffer", 1, true) then
+    local previous = vim.api.nvim_get_current_tabpage()
+    vim.cmd.tabnew()
+    local tab = vim.api.nvim_get_current_tabpage()
+    local ok, err = pcall(function()
+        local panels = {}
+        local editor = vim.api.nvim_get_current_win()
+        for _, entry in ipairs({ { "neo-tree", "Neotree filesystem focus" }, { "oil", "Oil" } }) do
+            vim.api.nvim_set_current_win(editor)
+            vim.cmd(entry[2])
+            assert(vim.wait(3000, function()
+                return vim.bo.filetype == entry[1]
+            end), entry[1] .. " buffer did not open")
+            panels[entry[1]] = vim.api.nvim_get_current_buf()
+        end
+        local data = vim.json.decode(table.concat(vim.fn.readfile("practice/exercises.json"), "\n"))
+        local missing, count = {}, 0
+        for _, group in ipairs(data.shortcuts) do
+            for _, row in ipairs(group.rows) do
                 local keys = {}
                 local from, to = row.key:match("^(<leader>)%d %- <leader>%d$"), row.key:match("(%d)$")
                 if from then
@@ -985,20 +1071,37 @@ test("practice page cheat sheet lists only real Neovim keys", function()
                 else
                     keys = vim.split(row.key, " / ", { plain = true })
                 end
+                local context = row.mode:match("^Normal %((.-) buffer%)$")
+                local target = context and assert(panels[context], "Unknown panel " .. context) or buf
                 for _, key in ipairs(keys) do
-                    count = count + 1
-                    for _, name in ipairs(vim.split(row.mode, "/", { plain = true })) do
-                        if not mapped(key, assert(modes[name], "Unknown shortcut mode: " .. name)) then
-                            table.insert(missing, key .. " (" .. group.title .. ", " .. name .. ")")
+                    for _, name in ipairs(vim.split(context and "Normal" or row.mode, "/", { plain = true })) do
+                        count = count + 1
+                        local mode = assert(modes[name], "Unknown shortcut mode: " .. name)
+                        local mapped = vim.api.nvim_buf_call(target, function()
+                            local map = vim.fn.maparg(key, mode, false, true)
+                            if context then
+                                return map.buffer == 1
+                            end
+                            return builtin[key] == mode or not vim.tbl_isempty(map)
+                        end)
+                        if not mapped then
+                            table.insert(missing, key .. " (" .. group.title .. ", " .. row.mode .. ")")
                         end
                     end
                 end
             end
         end
+        assert(count > 150, "too few shortcuts checked: " .. count)
+        assert(#missing == 0, "WORKFLOW.md keys not mapped in Neovim: " .. table.concat(missing, ", "))
+        print(("Checked %d shortcut/mode entries from WORKFLOW.md"):format(count))
+    end)
+    if vim.api.nvim_tabpage_is_valid(tab) then
+        vim.api.nvim_set_current_tabpage(tab)
+        vim.cmd("tabclose!")
     end
+    vim.api.nvim_set_current_tabpage(previous)
     vim.api.nvim_buf_delete(buf, { force = true })
-    assert(count > 150, "too few shortcuts checked: " .. count)
-    assert(#missing == 0, "WORKFLOW.md keys not mapped in Neovim: " .. table.concat(missing, ", "))
+    assert(ok, tostring(err))
 end)
 test("opening code files triggers no deprecated API", function()
     -- project.nvim's LSP root detection called vim.lsp.buf_get_clients().

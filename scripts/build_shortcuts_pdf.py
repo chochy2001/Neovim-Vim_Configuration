@@ -95,6 +95,13 @@ def read_sections():
 
 
 def readable_key(key):
+    modifiers = {"C": "Ctrl", "A": "Alt", "M": "Alt", "S": "Shift"}
+
+    def format_chord(match):
+        parts = match[1].rstrip("-").split("-")
+        name = match[2].upper() if "S" in parts else match[2].lower()
+        return "+".join([modifiers[part] for part in parts] + [name])
+
     key = re.sub(
         r"<(?:leader|space)>([A-Za-z0-9]+)",
         lambda match: "Espacio " + " ".join(match[1]),
@@ -104,13 +111,7 @@ def readable_key(key):
     key = re.sub(r"<(?:leader|space)>", "Espacio ", key, flags=re.I)
     key = key.replace("<C-\\><C-n>", "Ctrl+\\, Ctrl+n")
     key = key.replace("<Char-96>", "Acento grave (`)")
-    key = re.sub(
-        r"<([CAS])-([^>]+)>",
-        lambda m: {"C": "Ctrl", "A": "Alt", "S": "Shift"}[m[1]] + "+" + (
-            m[2].upper() if m[1] == "S" else m[2].lower()
-        ),
-        key,
-    )
+    key = re.sub(r"<((?:[CASM]-)+)([^>]+)>", format_chord, key)
     return key.replace("Ctrl+space", "Ctrl+Espacio").replace("<CR>", "Enter").replace("<Tab>", "Tab").strip()
 
 
@@ -317,7 +318,7 @@ def draw_cover(pdf, sections):
     )
     pdf.setFillColor(ACCENT)
     pdf.setFont("Courier-Bold", 25)
-    pdf.drawString(MARGIN, PAGE_H - 340, "Espacio f s")
+    pdf.drawString(MARGIN, PAGE_H - 340, "Espacio f f")
     draw_paragraph(
         pdf, "Pulsa las letras en orden. Ctrl+n significa pulsar ambas teclas juntas. "
         "Las mayúsculas cuentan. Un comando con dos puntos se confirma con Enter.",

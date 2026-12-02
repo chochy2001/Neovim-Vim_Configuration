@@ -112,6 +112,10 @@ return {
     {
         "folke/noice.nvim",
         event = "VeryLazy",
+        cmd = "Noice",
+        keys = {
+            { "<leader>xm", "<cmd>Noice dismiss<cr>", desc = "Dismiss messages" },
+        },
         dependencies = {
             "MunifTanjim/nui.nvim",
             "rcarriga/nvim-notify",

@@ -45,6 +45,14 @@ if not vim.uv.fs_stat(lazypath) then
 end
 vim.opt.rtp:prepend(lazypath)
 require("lsp-utils")
+vim.api.nvim_create_autocmd("User", {
+    pattern = "LazyReload",
+    desc = "Refresh the Lua module index after lazy.nvim reloads specs",
+    callback = function()
+        -- A reloaded spec can reference modules added since this session started.
+        vim.loader.reset()
+    end,
+})
 require("lazy").setup("plugins", {
     install = { missing = install_plugins },
     checker = { enabled = false },

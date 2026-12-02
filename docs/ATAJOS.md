@@ -8,11 +8,10 @@ En las fichas, **Espacio** es la tecla líder. Pulsa las letras una tras otra.
 Un signo + indica teclas simultáneas. Las mayúsculas cuentan. Teclea los
 comandos que empiezan con dos puntos y confirma con Enter.
 
-Si estás programando en Kotlin, comienza por búsqueda, definiciones y la
-práctica de Kotlin. Los modos del editor, los paneles y los saltos de texto
-se usan también en otros lenguajes. Las fichas de LSP y Tree-sitter indican
-qué soporte necesita el archivo. La práctica de Lua usa las herramientas
-del lenguaje con las que se edita esta configuración de Neovim.
+El orden empieza por moverte, editar, buscar y cambiar de archivo.
+Después vienen la navegación por código,
+los diagnósticos, Git y la IA. Las prácticas de Kotlin, Flutter y Lua
+indican cuándo necesitas el LSP, Tree-sitter u otra herramienta.
 
 ## Orientación y modos
 
@@ -30,34 +29,100 @@ ver qué archivo configuró la acción.
 | `Esc` / `jj` | Insertar | Regresa a Normal. Esc evita esperar el segundo carácter si solo querías escribir j. | Pulsa i dentro de un archivo y escribe hola. El indicador debe mostrar Insertar. | Pulsa `Esc`. El indicador vuelve a Normal.<br>Pulsa i y escribe de nuevo. Pulsa `j j` seguidas. El indicador vuelve a Normal y las dos letras quedan fuera del texto. |
 | `v` / `V` / `<C-v>` | Normal | Selecciona caracteres, líneas enteras o columnas. | En Normal, coloca el cursor en la primera letra de hola. Para las selecciones por líneas y columnas agrega una segunda línea como mundo. | Pulsa `v` l l. Quedan seleccionadas h, o y l.<br>Pulsa `V` j. Quedan seleccionadas las dos líneas completas.<br>Pulsa `Ctrl+v`, luego j l. Quedan seleccionadas las dos primeras columnas de ambas líneas. |
 | `h` / `j` / `k` / `l` | Normal | Mueve el cursor a izquierda, abajo, arriba o derecha. | En Normal, abre tres líneas de texto. Empieza sobre el segundo carácter de la línea central. Prueba cada tecla desde allí. | Pulsa `h`. El cursor va al primer carácter.<br>Pulsa `j`. Bajas una línea.<br>Pulsa `k`. Subes una línea.<br>Pulsa `l`. El cursor va al tercer carácter. |
+| `w` / `e` / `b` | Normal | Avanza al inicio o final de una palabra, o retrocede a un inicio. | En Normal, escribe val porcentaje = 25. Pon el cursor en la v de val. | Pulsa `w`. El cursor cae sobre la p de porcentaje.<br>Desde la p, pulsa `e`. El cursor va a la última e de porcentaje.<br>Desde esa e, pulsa `b`. Regresas a la p. |
+| `0` / `^` / `$` | Normal | Va al inicio, al primer carácter visible tras la sangría o al final de la línea. | Escribe cuatro espacios seguidos de val porcentaje = 25. En Normal, ponte sobre porcentaje. | Pulsa `0`. El cursor cae en el primer espacio.<br>Pulsa `^`. El cursor va a la v de val.<br>Pulsa `$`. El cursor queda sobre el 5. |
 | `<C-d>` / `<C-u>` | Normal | Baja o sube media pantalla. | Abre un archivo con más de dos pantallas de texto. En Normal, sitúate aproximadamente a mitad del archivo. | Pulsa `Ctrl+d`. La vista avanza media pantalla.<br>Pulsa `Ctrl+u`. La vista retrocede media pantalla. |
 | `gg` / `G` | Normal | Salta al principio o al final del archivo. | En Normal, sitúa el cursor entre el principio y el final de un archivo de varias líneas. | Pulsa `gg`. El cursor salta a la primera línea.<br>Pulsa `G`. El cursor salta a la última línea. |
 | `:w` / `:q` / `:qa` | Línea de comandos | Guarda, cierra la ventana actual o sale de Neovim si están guardados los cambios. | Abre un archivo temporal con nombre. Escribe una línea y pulsa Esc. Los comandos se escriben en la línea de comandos y se confirman con Enter. | Teclea `:w`. La línea queda guardada en el archivo.<br>Con dos ventanas y el archivo guardado, teclea `:q`. Se cierra la ventana actual.<br>Guarda los búferes que tengan cambios y teclea `:qa`. Termina la sesión de Neovim. |
+| `<leader>xm` / `:Noice dismiss` | Editor | Oculta las notificaciones y el panel de un error largo. | Si estás escribiendo en Telescope, pulsa Esc dos veces para volver al archivo. Quédate en Normal. En una sesión de prueba puedes ejecutar :echoerr "Prueba de mensajes". | Pulsa `Espacio x m`. Desaparece el aviso visible.<br>Con otro aviso visible, ejecuta `:Noice dismiss`. Se oculta y puedes continuar en el editor. |
+
+## Edición y búsqueda dentro del archivo
+
+**Usa** las acciones nativas y vim-surround en un archivo de práctica.
+**Prueba** Escribe dos líneas con la misma palabra. Busca con /, recorre
+con n y N, y limpia el resaltado con Espacio dos veces. Envuelve una palabra
+con `ysiw)` y elimina los paréntesis con `ds)`.
+
+| Teclas | Modo | Qué hace | Antes de pulsar | Ejemplos y resultado |
+| --- | --- | --- | --- | --- |
+| `d` / `c` / `y` | Normal | Espera un movimiento para borrar, cambiar o copiar. Prueba dw, ciw y yy. | En Normal, usa una línea de prueba como hola mundo. Pon el cursor en la h y restaura el texto entre ejemplos. | Pulsa `dw`. Se borra hola y queda mundo.<br>Pulsa `ciw`, escribe adiós y pulsa Esc. Queda adiós mundo.<br>Pulsa `yy`. La línea entra en el registro y p la duplica debajo. |
+| `x` / `dd` / `yy` | Normal | Borra un carácter, corta una línea completa o copia esa línea. | Escribe dos líneas de práctica como val porcentaje = 25 y println(porcentaje). Vuelve a Normal y restaura el ejemplo antes de cada acción. | Sobre el 5, pulsa `x`. El número queda 2.<br>En la primera línea, pulsa `dd`. Queda solo println(porcentaje).<br>En la primera línea, pulsa `yy` y luego p. La declaración se duplica debajo. |
+| `p` / `P` | Normal | Pega después o antes del cursor. | En Normal, pon el cursor en b de abc. Pulsa yl para copiar ese carácter. Restablece abc entre intentos. | Pulsa `p` sobre b. Queda abbc con la copia después del cursor.<br>Pulsa `P` sobre c. Se inserta la b antes de c y queda abbc. |
+| `u` / `<C-r>` / `.` | Normal | Deshace, rehace o repite el último cambio. | En Normal, escribe abc en un archivo de práctica y borra la a con x. | Pulsa `u`. Regresa abc.<br>Después de deshacer con u, pulsa `Ctrl+r`. Vuelve a quedar bc.<br>Después de borrar la a con x, pulsa `punto` sobre la b. Queda c. |
+| `I` / `A` / `O` | Normal | Empieza a escribir tras la sangría, al final de la línea o en una línea nueva encima. | Abre una copia de prueba. Pon el cursor en medio de una línea con sangría que diga val porcentaje = 25. Restaura el texto entre pruebas. | Pulsa `I`, escribe // y pulsa Esc. Queda //val después de la sangría.<br>Pulsa `A`, escribe 0 y pulsa Esc. El número queda 250.<br>Pulsa `O`, escribe // Avance y pulsa Esc. El comentario queda encima. |
+| `gcc` | Normal | Comenta una línea. Repite el atajo para descomentarla. | Abre un archivo Kotlin con la línea val a = 1. Pon el cursor sobre val y pulsa Esc. | Pulsa `gcc`. Aparece // al principio de la línea. |
+| `gc` | Visual | Comenta las líneas seleccionadas. | Escribe val a = 1 y val b = 2 en dos líneas. En la primera, pulsa V y j para seleccionar ambas. | Pulsa `gc`. Las dos líneas quedan comentadas. |
+| `/` / `?` | Normal | Busca hacia delante o hacia atrás dentro del archivo. | En Normal, escribe varias líneas que contengan la palabra mesa. Elige una posición entre dos coincidencias. | Teclea `/mesa` y pulsa Enter. Vas a la siguiente coincidencia hacia abajo.<br>Teclea `?mesa` y pulsa Enter. Vas a la coincidencia anterior hacia arriba. |
+| `n` / `N` | Normal | Repite la búsqueda en el mismo sentido o en el contrario y centra la vista. | En Normal, busca con /mesa y Enter en un archivo con tres coincidencias. Deja una coincidencia bajo el cursor. | Pulsa `n`. Salta a la coincidencia en el sentido de la búsqueda.<br>Pulsa `N`. Salta en el sentido contrario. |
+| `<leader><leader>` | Normal | Quita el resaltado de la búsqueda. | Haz /mesa y Enter en un archivo que la contenga. Quédate en Normal con las coincidencias coloreadas. | Pulsa `Espacio Espacio`. El color desaparece. Puedes pulsar n para recuperar la búsqueda. |
+| `*` / `#` | Normal | Busca la palabra completa bajo el cursor hacia delante o hacia atrás. | En Normal, coloca el cursor sobre mesa en un archivo con mesa, mesas y otra mesa en distintas líneas. | Pulsa `*`. Salta hacia delante a otra mesa como palabra completa.<br>Pulsa `#`. Salta hacia atrás a otra mesa como palabra completa. |
+| `g*` / `g#` | Normal | Busca el texto bajo el cursor aunque forme parte de otra palabra. | En Normal, coloca el cursor sobre mesa. Incluye mesas como coincidencia más cercana en cada dirección. | Pulsa `g*`. Puede saltar hacia delante a mesa dentro de mesas.<br>Pulsa `g#`. Puede saltar hacia atrás a mesa dentro de mesas. |
+| `f` / `F` / `t` / `T` | Normal | Busca un carácter en la línea. f y F llegan al carácter. t y T se quedan junto a él. | Usa la línea val total = 25 en Normal. Para avanzar, empieza en la v. Para retroceder, empieza en el 5. | Pulsa `f=` desde la v. El cursor llega al igual.<br>Pulsa `F=` desde el 5. El cursor llega al igual anterior.<br>Pulsa `t=` desde la v. Quedas en el espacio anterior al igual.<br>Pulsa `T=` desde el 5. Quedas en el espacio posterior al igual. |
+| `<A-j>` / `<A-k>` | Normal / visual | Mueve la línea o selección hacia abajo o hacia arriba. | Usa cuatro líneas A, B, C y D. En Normal, pon el cursor en B. En Visual, puedes seleccionar B y C con V j. | Pulsa `Alt+j` sobre B. B queda debajo de C. Con la selección, B y C bajan juntas.<br>Pulsa `Alt+k` en el estado inicial. B queda arriba de A. La selección también puede subir como bloque. |
+| `>` / `<` | Visual | Aumenta o reduce la sangría y conserva la selección. | En un archivo de prueba, usa V sobre una línea con texto para seleccionar la línea completa. | Pulsa `>`. La línea gana un nivel de sangría y sigue seleccionada.<br>Pulsa `<` después de indentar. Quita ese nivel y conserva la selección. |
+| `<leader>u` / `<leader>U` | Visual | Convierte la selección a minúsculas o a mayúsculas. | En un archivo de prueba, pon el cursor al inicio de HoLa y pulsa viw para seleccionar la palabra. | Pulsa `Espacio u`. Queda hola.<br>Selecciona HoLa y pulsa `Espacio U`. Queda HOLA. |
+| `gbc` / `gb` | Normal para gbc / visual para gb | Alterna un comentario de bloque mediante los delimitadores del lenguaje. | En un archivo Kotlin, escribe val a = 1. Deja el cursor en esa línea o selecciona con V para el segundo ejemplo. | En Normal, pulsa `gbc`. El código queda entre /* y */.<br>Con la línea seleccionada en Visual, pulsa `gb`. La selección se comenta como bloque. |
+| `gcO` / `gco` / `gcA` | Normal | Abre un comentario encima, debajo o al final de la línea. | En Normal, coloca el cursor en val a = 1 dentro de un archivo Kotlin de prueba. Vuelve al texto inicial para cada ejemplo. | Pulsa `gcO`, escribe Avance y pulsa Esc. Aparece // Avance encima.<br>Pulsa `gco` y escribe Avance. Aparece un comentario debajo.<br>Pulsa `gcA` y escribe Avance. El comentario queda al final de la declaración. |
+| `ys` / `ds` / `cs` | Normal | Añade, elimina o cambia delimitadores con vim-surround. Completa el operador con su objeto. | Usa Normal en un archivo de prueba. Para añadir, pon el cursor en cualquier letra de hola. Para quitar o cambiar, ponlo dentro de (hola). | Pulsa `ysiw)` sobre hola. Queda (hola). iw es la palabra bajo el cursor.<br>Pulsa `ds)` dentro de (hola). Queda hola.<br>Pulsa `cs)]` dentro de (hola). Queda [hola]. |
+| `S` | Visual | Rodea la selección con el delimitador que elijas. | Coloca el cursor en la h de hola y pulsa viw. Debe verse la palabra seleccionada en Visual. | Pulsa `S)` en Visual. Queda (hola). |
 
 ## Buscar archivos, texto y símbolos
 
-**Usa** Telescope y project.nvim. Necesitas ripgrep para buscar texto y un
-LSP que devuelva símbolos para buscar clases y funciones.
-En Normal, `Espacio f` muestra `w` (Find project word) y `s` (File symbols).
-`Espacio f c` busca comandos por nombre.
-**Prueba** Desde la raíz de un repo, abre un archivo con Espacio f f. Busca
-una función del archivo con Espacio f s. Selecciónala con Enter y vuelve
-a la línea anterior con Ctrl+o.
+**Usa** Telescope. Abre archivos con `Espacio f f`, busca texto con
+`Espacio f g` y busca la palabra bajo el cursor con `Espacio f w`.
+Con el LSP activo, `Espacio f s` muestra las declaraciones del archivo.
+**Prueba** Guarda este archivo como PracticaBusqueda.kt en un repositorio
+desechable con ripgrep disponible. En Normal, pon el cursor en la p de
+`porcentaje` y pulsa `Espacio f w`. Deben aparecer dos filas.
+
+```kotlin
+fun mostrarAvance() {
+    val porcentaje = 25
+    val porcentajeTotal = 100
+    println(porcentaje)
+    println("Porcentaje")
+}
+```
 
 | Teclas | Modo | Qué hace | Antes de pulsar | Ejemplos y resultado |
 | --- | --- | --- | --- | --- |
 | `<leader>ff` / `<leader>.` | Normal | Busca archivos por nombre. Son dos atajos para el mismo selector. | Inicia nvim . desde un repo que tenga README.md y vuelve a Normal si ya estás editando. | Pulsa `Espacio f f`, escribe README y pulsa Enter sobre el resultado. Se abre README.md.<br>Pulsa `Espacio punto` y elige README.md. Se abre el mismo selector de archivos. |
 | `<leader>fg` | Normal | Busca texto en los archivos del proyecto mientras escribes. | Abre un proyecto con ripgrep instalado. Para probar, guarda una línea que contenga pruebaNeon en un archivo. | En Normal, pulsa `Espacio f g` y teclea pruebaNeon. Enter abre la línea encontrada. |
-| `<leader>fw` / `:ProjectGrepWord` | Editor | Busca la palabra completa bajo el cursor respetando mayúsculas. | En Normal, pon el cursor sobre usuario en un archivo guardado de un proyecto. Necesitas ripgrep. | Pulsa `Espacio f w`. Se listan coincidencias de usuario como palabra completa en el repo.<br>Deja el cursor sobre usuario y ejecuta `:ProjectGrepWord`. Se abre la misma búsqueda. |
-| `<leader>fs` / `:DocumentSymbols` | Editor | Filtra clases, métodos y funciones del archivo actual. | Abre un archivo Kotlin del proyecto que declare sumar. Espera a que se adjunte kotlin_lsp y vuelve a Normal. | Pulsa `Espacio f s`, escribe sumar y pulsa Enter. Saltas a su declaración.<br>Ejecuta `:DocumentSymbols` en el mismo archivo. Obtienes la lista de símbolos de ese archivo. |
-| `<leader>ps` | Normal | Busca símbolos de todo el workspace del LSP. | Abre código de un proyecto con un LSP que informe símbolos de workspace. Ten un nombre de clase o de función para buscar. | Desde Normal, pulsa `Espacio p s` y escribe sumar. Selecciona la declaración correspondiente y pulsa Enter para abrirla. |
+| `<leader>fw` / `:ProjectGrepWord` | Editor | Busca la palabra completa bajo el cursor desde la raíz del repositorio. Distingue mayúsculas. | Guarda PracticaBusqueda.kt y pon el cursor en la p de porcentaje en la segunda línea. Usa Normal con ripgrep disponible. | Pulsa `Espacio f w`. Verás la declaración y println(porcentaje). El nombre porcentajeTotal y el texto Porcentaje quedan fuera de la búsqueda.<br>Desde esa misma p, ejecuta `:ProjectGrepWord`. Aparecen las mismas dos filas. |
+| `<C-n>` / `<C-p>` | Telescope | Baja o sube en los resultados mientras escribes. | Usa Espacio f w sobre porcentaje y deja el foco en el selector con sus dos filas. | Pulsa `Ctrl+n`. La selección baja una fila.<br>Pulsa `Ctrl+p`. La selección vuelve a la fila anterior. |
+| `Enter` / `<C-c>` | Telescope | Abre el resultado seleccionado o cancela el selector. | Abre Telescope con Espacio f f y deja el foco en el campo de búsqueda. Selecciona README.md. | Pulsa `Enter`. Abres README.md en el editor.<br>Abre otra vez el selector y pulsa `Ctrl+c`. El selector se cierra y conservas el archivo abierto. |
+| `<leader>fs` / `:DocumentSymbols` | Editor | Filtra clases, métodos y funciones del archivo actual. | Abre PracticaBusqueda.kt dentro de un proyecto Kotlin con kotlin_lsp adjunto. En Normal, pon el cursor al final del archivo. | Pulsa `Espacio f s`, escribe mostrarAvance y pulsa Enter sobre la función. Vas a su declaración en la primera línea.<br>Ejecuta `:DocumentSymbols` en ese archivo. Se abre el mismo selector. |
 | `<leader>fo` / `<leader>fb` | Normal | Lista archivos recientes o búferes abiertos. | Primero visita README.md y vuelve a abrir otro archivo. Mantén dos búferes. Usa Normal. | Pulsa `Espacio f o` y busca README.md. Aparece en la lista de recientes.<br>Pulsa `Espacio f b` con los dos archivos abiertos. Elige uno para traer su búfer a la vista. |
 | `<leader>fh` / `<leader>fc` / `<leader>fk` | Normal | Busca temas de ayuda, comandos Ex o mapeos instalados. | En cualquier archivo, vuelve a Normal. Escribe el filtro después de que abra Telescope. | Pulsa `Espacio f h` y busca motion. Enter abre el tema de ayuda.<br>Pulsa `Espacio f c` y busca LspStatus. Enter permite usar el comando encontrado.<br>Pulsa `Espacio f k` y busca Go to right split. Encuentras el mapeo de esa acción. |
 | `<leader>fp` | Normal | Cambia a un proyecto reciente registrado por project.nvim. | Abre archivos en dos repos distintos para que project.nvim los registre. Vuelve a Normal. | Pulsa `Espacio f p`, escribe el nombre del otro repo y pulsa Enter. Telescope pasa a sus archivos. |
-| `<C-n>` / `<C-p>` | Telescope | Baja o sube en los resultados mientras escribes. | Dentro de Telescope, deja el foco en el campo de búsqueda. El filtro debe tener al menos tres resultados. | Pulsa `Ctrl+n`. La selección baja una fila.<br>Pulsa `Ctrl+p`. La selección vuelve a la fila anterior. |
-| `Enter` / `<C-c>` | Telescope | Abre el resultado seleccionado o cancela el selector. | Abre Telescope con Espacio f f y deja el foco en el campo de búsqueda. Selecciona README.md. | Pulsa `Enter`. Abres README.md en el editor.<br>Abre otra vez el selector y pulsa `Ctrl+c`. El selector se cierra y conservas el archivo abierto. |
+| `<leader>ps` | Normal | Busca declaraciones del workspace. Si el cliente no ofrece esa consulta, abre la búsqueda de texto literal del proyecto. | Abre un archivo de un proyecto indexado por su LSP y quédate en Normal. Usa un nombre de clase o función. | Pulsa `Espacio p s` y escribe mostrarAvance. Si el LSP lista la declaración, elígela con Enter. Si estás en el selector de texto, Enter abre la coincidencia seleccionada. |
+| `Enter` / `<C-g>` | Símbolos del proyecto | Abre el símbolo seleccionado o pasa a buscar la consulta como texto literal. | Abre Espacio p s desde un archivo con LSP que admita símbolos del workspace. Escribe porcentaje y deja el foco en el selector. Necesitas ripgrep para buscar texto. | Si la lista está vacía, pulsa `Enter` y aparecen coincidencias de texto. Con un símbolo seleccionado, Enter abre su declaración.<br>Pulsa `Ctrl+g` y se abre la búsqueda de texto con porcentaje ya escrito. |
 | `<C-q>` | Telescope | Envía resultados a quickfix para revisarlos después. | En Telescope, busca un texto con varios resultados. Mantén el foco en el selector. | Pulsa `Ctrl+q`. Los resultados pasan a quickfix. Abre un resultado desde esa lista para revisar el archivo. |
 | `<leader>sr` / `:GrugFar` | Normal / visual | Abre el reemplazo por proyecto. Examina el resultado antes de aplicar cambios. | Trabaja en un repo desechable con una palabra antigua en un archivo. Guarda el archivo. Vuelve a Normal o selecciona antigua con v i w. | Pulsa `Espacio s r`. Escribe antigua en búsqueda y nueva en reemplazo. Revisa las coincidencias antes de aplicar.<br>Ejecuta `:GrugFar`. Introduce los mismos valores para ver la vista previa por proyecto. |
+
+## Marcadores, búferes y ventanas
+
+**Usa** Bufferline para ver los archivos abiertos arriba y Harpoon para
+marcar los frecuentes. Una pestaña de Vim guarda una disposición de ventanas.
+Desde Neo-tree, `t` abre una pestaña de Vim. Cámbiala con `gt` o `gT`.
+**Prueba** Abre dos archivos con `Espacio f f`. Ambos aparecen arriba.
+Pulsa `Shift+H` en Normal para regresar al archivo anterior o
+`Shift+L` para avanzar. Usa `Ctrl+q` para cerrar el archivo activo.
+
+| Teclas | Modo | Qué hace | Antes de pulsar | Ejemplos y resultado |
+| --- | --- | --- | --- | --- |
+| `<S-l>` / `<S-h>` | Normal | Alterna rápido al siguiente búfer o al anterior. | Abre al menos dos búferes de archivo y deja el foco en el editor en Normal. | Pulsa `Shift+L`. Pasas al búfer siguiente.<br>Pulsa `Shift+H`. Pasas al búfer anterior. |
+| `<leader>bn` / `<leader>bp` | Normal | Pasa al búfer siguiente o anterior. | Abre dos archivos y comprueba que los dos aparecen en Bufferline. Enfoca uno en Normal. | Pulsa `Espacio b n`. El foco pasa al búfer siguiente en la barra.<br>Pulsa `Espacio b p`. Regresas al búfer anterior. |
+| `<leader>bd` / `<C-q>` | Normal | Cierra el búfer sin forzar el descarte de cambios. | Abre dos archivos de prueba y guarda el que quieras cerrar. Deja el foco en ese archivo, en Normal. | Pulsa `Espacio b d`. El archivo activo se cierra como búfer.<br>En el archivo guardado, pulsa `Ctrl+q`. Se cierra el búfer. Prueba con cambios sin guardar para confirmar que se protegen. |
+| `gt` / `gT` | Normal | Cambia a la disposición de ventanas siguiente o anterior. | Abre dos pestañas de Vim. Desde Neo-tree, pulsa t sobre otro archivo y vuelve a Normal en el editor. | Con la primera pestaña activa, pulsa `gt`. Vas a la segunda.<br>Desde la segunda, pulsa `gT`. Vuelves a la primera. |
+| `<leader>ma` / `<leader>mh` | Normal | Añade el archivo a Harpoon o abre el menú de marcadores. | Abre un archivo que quieras tener a mano, como src/Calculadora.kt. Quédate en Normal con el foco en él. | Pulsa `Espacio m a`. El archivo se añade a la lista de Harpoon.<br>Pulsa `Espacio m h`. Aparece el menú con src/Calculadora.kt. |
+| `<leader>1` / `<leader>2` / `<leader>3` | Normal | Abre el marcador asignado a ese número. | En un proyecto sin marcadores previos, abre nueve archivos de prueba numerados de 1.txt a 9.txt y añádelos en ese orden con Espacio m a. Comprueba el orden en el menú de Harpoon. Vuelve al editor en Normal. | Pulsa `Espacio 1`. Abres el marcador 1, por ejemplo 1.txt.<br>Pulsa `Espacio 2`. Abres el marcador 2.<br>Pulsa `Espacio 3`. Abres el marcador 3. |
+| `<leader>4` / `<leader>5` / `<leader>6` | Normal | Abre el marcador asignado a ese número. | En un proyecto sin marcadores previos, abre nueve archivos de prueba numerados de 1.txt a 9.txt y añádelos en ese orden con Espacio m a. Comprueba el orden en el menú de Harpoon. Vuelve al editor en Normal. | Pulsa `Espacio 4`. Abres el marcador 4.<br>Pulsa `Espacio 5`. Abres el marcador 5.<br>Pulsa `Espacio 6`. Abres el marcador 6. |
+| `<leader>7` / `<leader>8` / `<leader>9` | Normal | Abre el marcador asignado a ese número. | En un proyecto sin marcadores previos, abre nueve archivos de prueba numerados de 1.txt a 9.txt y añádelos en ese orden con Espacio m a. Comprueba el orden en el menú de Harpoon. Vuelve al editor en Normal. | Pulsa `Espacio 7`. Abres el marcador 7.<br>Pulsa `Espacio 8`. Abres el marcador 8.<br>Pulsa `Espacio 9`. Abres el marcador 9. |
+| `<leader>mp` / `<leader>mn` | Normal | Pasa al marcador anterior o al siguiente. | Añade tres archivos al menú de Harpoon. Pulsa Espacio 2 para abrir el segundo y deja el foco en ese archivo en Normal. | Pulsa `Espacio m p`. Pasas al primer marcador.<br>Desde el segundo marcador, pulsa `Espacio m n`. Pasas al tercero. |
+| `<leader>bl` / `<leader>bh` | Normal | Cierra búferes a la derecha o a la izquierda. | Abre tres archivos de prueba guardados. Selecciona el que está en medio de la barra de búferes. | Pulsa `Espacio b l`. Se cierra el búfer de la derecha.<br>Restablece los tres y pulsa `Espacio b h` en el central. Se cierra el de la izquierda. |
+| `<leader>bP` / `<leader>bt` | Normal | Elige un búfer por letra o alterna su fijación. | Abre dos archivos y deja uno enfocado en Normal. Ambos deben verse en la barra de búferes. | Pulsa `Espacio b P` y elige la letra que aparece sobre el otro archivo. Cambias a ese búfer.<br>Pulsa `Espacio b t` en el archivo activo. Se fija o desfija su posición en la barra. |
+| `<leader>to` | Normal | Cierra los otros búferes. | Abre varios archivos de prueba y guarda todos. Enfoca el archivo que quieras conservar en Normal. | Pulsa `Espacio t o`. Queda abierto el archivo activo y se cierran los demás búferes. |
 
 ## Explorar carpetas
 
@@ -80,31 +145,6 @@ en el listado y revisa la operación que propone al guardar.
 | `:Oil` | Línea de comandos | Abre la carpeta del archivo en una ventana normal. | Abre src/Calculadora.kt y vuelve a Normal. Teclea el comando desde el editor. | Ejecuta `:Oil`. La ventana normal pasa a mostrar el listado de src. |
 | `Enter` / `-` / `g?` | Oil | Abre la entrada, sube al directorio padre o muestra la ayuda de Oil. | Abre Oil y deja el foco en su listado. Para el primer ejemplo apunta a un archivo. Para subir, empieza en una subcarpeta. | Pulsa `Enter` sobre Calculadora.kt. Se abre ese archivo.<br>Desde la carpeta src, pulsa `guion`. El listado sube al directorio padre.<br>Pulsa `g?`. Oil muestra sus acciones y teclas. |
 | `:w` | Oil | Guarda los cambios del listado como operaciones de archivos. Revisa la vista previa. | Abre Oil en una carpeta de prueba con un archivo notas.txt. Edita el nombre de la entrada a borrador.txt en el listado y pulsa Esc. | Ejecuta `:w`. Lee el cambio de nombre y confírmalo. La entrada queda como borrador.txt en el directorio. |
-
-## Edición y búsqueda dentro del archivo
-
-**Usa** las acciones nativas y vim-surround en un archivo de práctica.
-**Prueba** Escribe dos líneas con la misma palabra. Busca con /, recorre
-con n y N, y limpia el resaltado con Espacio dos veces. Envuelve una palabra
-con `ysiw)` y elimina los paréntesis con `ds)`.
-
-| Teclas | Modo | Qué hace | Antes de pulsar | Ejemplos y resultado |
-| --- | --- | --- | --- | --- |
-| `/` / `?` | Normal | Busca hacia delante o hacia atrás dentro del archivo. | En Normal, escribe varias líneas que contengan la palabra mesa. Elige una posición entre dos coincidencias. | Teclea `/mesa` y pulsa Enter. Vas a la siguiente coincidencia hacia abajo.<br>Teclea `?mesa` y pulsa Enter. Vas a la coincidencia anterior hacia arriba. |
-| `n` / `N` | Normal | Repite la búsqueda en el mismo sentido o en el contrario y centra la vista. | En Normal, busca con /mesa y Enter en un archivo con tres coincidencias. Deja una coincidencia bajo el cursor. | Pulsa `n`. Salta a la coincidencia en el sentido de la búsqueda.<br>Pulsa `N`. Salta en el sentido contrario. |
-| `*` / `#` | Normal | Busca la palabra completa bajo el cursor hacia delante o hacia atrás. | En Normal, coloca el cursor sobre mesa en un archivo con mesa, mesas y otra mesa en distintas líneas. | Pulsa `*`. Salta hacia delante a otra mesa como palabra completa.<br>Pulsa `#`. Salta hacia atrás a otra mesa como palabra completa. |
-| `g*` / `g#` | Normal | Busca el texto bajo el cursor aunque forme parte de otra palabra. | En Normal, coloca el cursor sobre mesa. Incluye mesas como coincidencia más cercana en cada dirección. | Pulsa `g*`. Puede saltar hacia delante a mesa dentro de mesas.<br>Pulsa `g#`. Puede saltar hacia atrás a mesa dentro de mesas. |
-| `<leader><leader>` | Normal | Quita el resaltado de la búsqueda. | Haz /mesa y Enter en un archivo que la contenga. Quédate en Normal con las coincidencias coloreadas. | Pulsa `Espacio Espacio`. El color desaparece. Puedes pulsar n para recuperar la búsqueda. |
-| `d` / `c` / `y` | Normal | Espera un movimiento para borrar, cambiar o copiar. Prueba dw, ciw y yy. | En Normal, usa una línea de prueba como hola mundo. Pon el cursor en la h y restaura el texto entre ejemplos. | Pulsa `dw`. Se borra hola y queda mundo.<br>Pulsa `ciw`, escribe adiós y pulsa Esc. Queda adiós mundo.<br>Pulsa `yy`. La línea entra en el registro y p la duplica debajo. |
-| `p` / `P` | Normal | Pega después o antes del cursor. | En Normal, pon el cursor en b de abc. Pulsa yl para copiar ese carácter. Restablece abc entre intentos. | Pulsa `p` sobre b. Queda abbc con la copia después del cursor.<br>Pulsa `P` sobre c. Se inserta la b antes de c y queda abbc. |
-| `u` / `<C-r>` / `.` | Normal | Deshace, rehace o repite el último cambio. | En Normal, escribe abc en un archivo de práctica y borra la a con x. | Pulsa `u`. Regresa abc.<br>Después de deshacer con u, pulsa `Ctrl+r`. Vuelve a quedar bc.<br>Después de borrar la a con x, pulsa `punto` sobre la b. Queda c. |
-| `<A-j>` / `<A-k>` | Normal / visual | Mueve la línea o selección hacia abajo o hacia arriba. | Usa cuatro líneas A, B, C y D. En Normal, pon el cursor en B. En Visual, puedes seleccionar B y C con V j. | Pulsa `Alt+j` sobre B. B queda debajo de C. Con la selección, B y C bajan juntas.<br>Pulsa `Alt+k` en el estado inicial. B queda arriba de A. La selección también puede subir como bloque. |
-| `>` / `<` | Visual | Aumenta o reduce la sangría y conserva la selección. | En un archivo de prueba, usa V sobre una línea con texto para seleccionar la línea completa. | Pulsa `>`. La línea gana un nivel de sangría y sigue seleccionada.<br>Pulsa `<` después de indentar. Quita ese nivel y conserva la selección. |
-| `<leader>u` / `<leader>U` | Visual | Convierte la selección a minúsculas o a mayúsculas. | En un archivo de prueba, pon el cursor al inicio de HoLa y pulsa viw para seleccionar la palabra. | Pulsa `Espacio u`. Queda hola.<br>Selecciona HoLa y pulsa `Espacio U`. Queda HOLA. |
-| `gcc` | Normal | Comenta una línea. Repite el atajo para descomentarla. | Abre un archivo Kotlin con la línea val a = 1. Pon el cursor sobre val y pulsa Esc. | Pulsa `gcc`. Aparece // al principio de la línea. |
-| `gc` | Visual | Comenta las líneas seleccionadas. | Escribe val a = 1 y val b = 2 en dos líneas. En la primera, pulsa V y j para seleccionar ambas. | Pulsa `gc`. Las dos líneas quedan comentadas. |
-| `ys` / `ds` / `cs` | Normal | Añade, elimina o cambia delimitadores con vim-surround. Completa el operador con su objeto. | Usa Normal en un archivo de prueba. Para añadir, pon el cursor en cualquier letra de hola. Para quitar o cambiar, ponlo dentro de (hola). | Pulsa `ysiw)` sobre hola. Queda (hola). iw es la palabra bajo el cursor.<br>Pulsa `ds)` dentro de (hola). Queda hola.<br>Pulsa `cs)]` dentro de (hola). Queda [hola]. |
-| `S` | Visual | Rodea la selección con el delimitador que elijas. | Coloca el cursor en la h de hola y pulsa viw. Debe verse la palabra seleccionada en Visual. | Pulsa `S)` en Visual. Queda (hola). |
 
 ## Definiciones y edición semántica
 
@@ -130,55 +170,6 @@ Ctrl+o para volver. Kotlin, Swift y Java pueden necesitar indexación.
 | `<C-j>` / `<C-k>` | Insertar / selección | Expande un fragmento LuaSnip y avanza o retrocede entre sus campos. | Entra en Insertar con un fragmento LuaSnip que tenga campos editables, como una función completada a partir de un snippet. | Pulsa `Ctrl+j` desde el campo del nombre. Pasas al campo siguiente.<br>Desde el segundo campo, pulsa `Ctrl+k`. Vuelves al primero. |
 | `<C-b>` / `<C-f>` / `<C-e>` | Autocompletado | Desplaza la descripción hacia arriba o abajo, o cierra el menú. | Abre la lista de autocompletado en Insertar y selecciona una sugerencia que muestre documentación larga. | Pulsa `Ctrl+b`. La documentación sube cuatro líneas.<br>Pulsa `Ctrl+f`. La documentación baja cuatro líneas.<br>Pulsa `Ctrl+e`. Se cierra el menú y conservas el texto que ya escribiste. |
 
-## Kotlin y Android
-
-**Usa** un archivo `Practica.kt` para Flash y Tree-sitter. En un proyecto
-Android, abre un `.kt` del módulo y espera a que `:LspStatus` muestre
-`kotlin_lsp` para buscar símbolos o definiciones.
-**Prueba** En Normal, pon el cursor sobre la `s` de `sumar(2, 3, 4)`.
-Pulsa `gd` para ir a `fun sumar` en un proyecto indexado y `Ctrl+o`
-para volver a la llamada. Debajo del código están los pasos de Flash,
-Tagbar y los objetos de texto sobre este mismo ejemplo.
-
-```kotlin
-class Calculadora {
-    fun sumar(a: Int, b: Int, c: Int): Int {
-        return a + b + c
-    }
-
-    fun ejecutar() {
-        val total = sumar(2, 3, 4)
-        if (total > 0) {
-            println(total)
-        }
-        for (numero in 1..2) {
-            println(numero)
-        }
-    }
-}
-
-class Pantalla
-```
-
-| Teclas | Modo | Qué hace | Antes de pulsar | Ejemplos y resultado |
-| --- | --- | --- | --- | --- |
-| `s` | Normal / visual / operador | Flash pone etiquetas junto al texto que buscas. | En la muestra Kotlin, vuelve a Normal con Esc y deja visibles la llamada a sumar y el bloque if. Pon el cursor en val total. | Pulsa `s`, escribe println y pulsa la letra que aparece junto al println del if. El cursor salta a esa llamada. |
-| `S` | Normal / operador | Flash selecciona una región sintáctica a partir del cursor. | En la muestra Kotlin, pulsa Esc y pon el cursor sobre el 3 de sumar(2, 3, 4). Necesitas el parser Kotlin. | Pulsa `S` mayúscula desde Normal. Pulsa la etiqueta que marca sumar(2, 3, 4) entero. Queda seleccionada la llamada. Pulsa Esc para salir. |
-| `r` | Operador | Flash aplica el operador pendiente en un punto remoto. | En Normal, pon el cursor en val total. Deja a la vista el bloque for y la palabra numero que aparece dentro de println(numero). | Pulsa `yr`, escribe numero y pulsa la etiqueta de numero dentro de println. Teclea iw. El cursor vuelve a val total y el registro guarda numero. Compruébalo con :reg. |
-| `R` | Visual / operador | Flash busca texto y ofrece las expresiones que contienen cada coincidencia. | En la muestra Kotlin, pon el cursor en val total. Pulsa v para entrar en Visual. Necesitas el parser Kotlin. | Pulsa `R` mayúscula, escribe println y elige la etiqueta del println(total) completo. Pulsa y y consulta :reg para comprobar que copiaste la llamada. |
-| `<leader>tb` | Normal | Abre o cierra el panel de símbolos Tagbar. | Instala Universal Ctags. Abre Practica.kt, guárdalo y vuelve a Normal. | Pulsa `Espacio t b`. Aparecen Calculadora, sumar y ejecutar. Repite para cerrar. Si Ctags no está disponible, pulsa `Espacio f s` cuando kotlin_lsp esté activo. |
-| `af` / `if` | Visual / operador | Selecciona la declaración o el cuerpo de una función Kotlin. | Pon el cursor en return dentro de fun sumar. Pulsa v para entrar en Visual. | Pulsa `af`. Se selecciona desde fun sumar hasta su llave final.<br>Vuelve a return, pulsa v y luego `if`. Se selecciona el cuerpo delimitado por las llaves. |
-| `ac` / `ic` | Visual / operador | Selecciona la clase o su cuerpo. | En la muestra Kotlin, deja el cursor dentro de ejecutar y pulsa v. | Pulsa `ac`. Se selecciona class Calculadora con toda su declaración.<br>Vuelve a ejecutar, pulsa v y luego `ic`. Se selecciona el cuerpo de Calculadora con sus llaves. |
-| `daf` / `dac` | Normal | Borra una función o una clase completa. | Usa una copia desechable de Practica.kt. Empieza en Normal y usa u para deshacer entre ejemplos. | Sobre return, pulsa `daf`. Se borra fun sumar y fun ejecutar queda en el archivo.<br>Sobre val total, pulsa `dac`. Se borra Calculadora y class Pantalla queda en el archivo. |
-| `aa` / `ia` | Visual / operador | Selecciona un argumento incluyendo un separador o solo el valor. | En la llamada sumar(2, 3, 4), deja el cursor justo en el 3. Pulsa v para entrar en Visual. | Pulsa `aa`. Se selecciona la coma anterior y el 3.<br>Pulsa Esc, vuelve a colocar el cursor en 3, pulsa v y después `ia`. Se selecciona únicamente el 3. |
-| `ai` / `ii` | Visual / operador | Selecciona un condicional completo o la rama bajo el cursor. | Pon el cursor en println(total), dentro de if (total > 0). Pulsa v. | Pulsa `ai`. Se selecciona desde if hasta su llave final.<br>Vuelve a println(total), pulsa v y luego `ii`. Se selecciona el bloque delimitado por llaves. |
-| `al` / `il` | Visual / operador | Selecciona un bucle o su cuerpo. | Pon el cursor en println(numero), dentro del for. Pulsa v. | Pulsa `al`. Se selecciona for (numero in 1..2) con su cuerpo.<br>Vuelve a println(numero), pulsa v y luego `il`. Se selecciona el bloque delimitado por llaves. |
-| `]f` / `[f` | Normal / visual / operador | Salta al comienzo de la función siguiente o anterior. | En Normal, sitúate en la línea en blanco entre fun sumar y fun ejecutar. | Pulsa `]f`. El cursor llega a fun ejecutar.<br>Vuelve a la línea en blanco y pulsa `[f`. El cursor llega a fun sumar. |
-| `]c` / `[c` | Normal / visual / operador | Salta al comienzo de la clase siguiente o anterior. | En Normal, sitúate en la línea vacía antes de class Pantalla. En una ventana diff, estas teclas recorren cambios. | Pulsa `]c`. El cursor llega a class Pantalla.<br>Desde la misma línea vacía, pulsa `[c`. El cursor llega a class Calculadora. |
-| `]a` / `[a` | Normal / visual / operador | Recorre argumentos de una llamada. | En Normal, coloca el cursor en el 3 de sumar(2, 3, 4). | Pulsa `]a`. Llegas al 4.<br>Vuelve al 3 y pulsa `[a`. Llegas al 2. |
-| `]F` / `[F` | Normal / visual / operador | Salta al final de la función siguiente o anterior. | En Normal, pon el cursor en la línea en blanco entre fun sumar y fun ejecutar. | Pulsa `]F`. Llegas a la llave de cierre de ejecutar.<br>Vuelve a la línea en blanco y pulsa `[F`. Llegas a la llave de cierre de sumar. |
-| `<leader>sa` / `<leader>sA` | Normal | Intercambia un argumento con el siguiente o con el anterior. | Usa una copia de Practica.kt. Pon el cursor justo en el 3 de sumar(2, 3, 4), en Normal. | Pulsa `Espacio s a`. Queda sumar(2, 4, 3).<br>Pulsa u, vuelve al 3 y pulsa `Espacio s A` con A mayúscula. Queda sumar(3, 2, 4). |
-
 ## Diagnósticos y tareas pendientes
 
 **Usa** Trouble, todo-comments y el diagnóstico de Neovim. Un proyecto válido
@@ -193,32 +184,11 @@ para comprobar el servidor. Abre Espacio x d y salta a la línea del error.
 | `<leader>xs` / `:LspStatus` | Editor | Muestra clientes del búfer y si anuncian soporte para definiciones. | Abre código en un proyecto con LSP y espera a que el servidor termine de adjuntarse. Vuelve a Normal. | Pulsa `Espacio x s`. La notificación lista los servidores de ese archivo.<br>Ejecuta `:LspStatus`. Ves la misma información del búfer. |
 | `:LspStatus!` / `:checkhealth vim.lsp` | Línea de comandos | Revisa servidores de toda la sesión o el informe de salud del LSP. | Abre, por ejemplo, un Kotlin de Gradle y un JSON para iniciar sus LSP. Luego abre la línea de comandos de Neovim. | Ejecuta `:LspStatus!`. Aparecen los servidores activos de toda la sesión.<br>Ejecuta `:checkhealth vim.lsp`. Se abre un informe del estado de LSP. |
 | `<leader>xl` / `<leader>xq` | Normal | Abre la lista de ubicaciones de la ventana o la lista quickfix. | Llena una lista con una búsqueda. Usa :lvim /mesa/ % para la lista local o :vimgrep /mesa/ % para quickfix, con un archivo guardado que contenga mesa. | Pulsa `Espacio x l` en la ventana que ejecutó :lvim. Aparecen sus ubicaciones.<br>Pulsa `Espacio x q` después de :vimgrep. Aparecen las coincidencias globales en quickfix. |
+| `]q` / `[q` / `:cclose` | Editor / quickfix | Avanza o retrocede por quickfix y cierra su ventana. | Guarda un archivo de prueba con dos líneas que digan mesa. Ejecuta :vimgrep /mesa/ % y :copen. | Pulsa `]q` desde el editor tras entrar a la primera coincidencia. Vas a la segunda.<br>Pulsa `[q`. Vuelves a la primera.<br>Ejecuta `:cclose`. Se cierra la ventana de quickfix. |
+| `:Noice history` / `q` | Mensajes de Noice | Abre el historial de mensajes o cierra el panel que tiene el foco. | Genera un aviso de prueba con :echoerr "Prueba de mensajes". Para cerrar un aviso largo mientras sigues en el editor, enfoca primero el panel inferior con Ctrl+w y luego j. | Ejecuta `:Noice history`. Puedes leer los mensajes anteriores.<br>Con el historial o panel enfocado, pulsa `q`. Regresas al editor. |
 | `<leader>xt` | Normal | Lista comentarios TODO y similares en Trouble. | En un proyecto de prueba, escribe un comentario como // TODO: ordenar en un archivo Kotlin y guárdalo. | Pulsa `Espacio x t` en Normal. Aparece el comentario en la vista de TODOs. Elige la fila para saltar a él. |
 | `<leader>xn` / `<leader>xp` | Normal | Va al siguiente diagnóstico o al anterior. | Abre un archivo de práctica con dos diagnósticos activos. Quédate en Normal en una línea entre ellos. | Pulsa `Espacio x n`. Vas al diagnóstico de abajo.<br>Desde la línea central, pulsa `Espacio x p`. Vas al diagnóstico de arriba. |
 | `]t` / `[t` | Normal | Salta al TODO siguiente o al anterior. | Abre un archivo de prueba con dos comentarios TODO reconocibles. Sitúate entre ellos en Normal. | Pulsa `]t`. Saltas al TODO siguiente.<br>Desde entre los dos, pulsa `[t`. Saltas al TODO anterior. |
-
-## Marcadores, búferes y ventanas
-
-**Usa** Bufferline para ver los archivos abiertos arriba y Harpoon para
-marcar los frecuentes. Una pestaña de Vim guarda una disposición de ventanas.
-Desde Neo-tree, `t` abre una pestaña de Vim. Cámbiala con `gt` o `gT`.
-**Prueba** Abre dos archivos con `Espacio f f`. Ambos aparecen arriba.
-Pulsa `Shift+H` en Normal para regresar al archivo anterior o
-`Shift+L` para avanzar. Usa `Ctrl+q` para cerrar el archivo activo.
-
-| Teclas | Modo | Qué hace | Antes de pulsar | Ejemplos y resultado |
-| --- | --- | --- | --- | --- |
-| `<leader>ma` / `<leader>mh` | Normal | Añade el archivo a Harpoon o abre el menú de marcadores. | Abre un archivo que quieras tener a mano, como src/Calculadora.kt. Quédate en Normal con el foco en él. | Pulsa `Espacio m a`. El archivo se añade a la lista de Harpoon.<br>Pulsa `Espacio m h`. Aparece el menú con src/Calculadora.kt. |
-| `<leader>1` / `<leader>2` / `<leader>3` | Normal | Abre el marcador asignado a ese número. | En un proyecto sin marcadores previos, abre nueve archivos de prueba numerados de 1.txt a 9.txt y añádelos en ese orden con Espacio m a. Comprueba el orden en el menú de Harpoon. Vuelve al editor en Normal. | Pulsa `Espacio 1`. Abres el marcador 1, por ejemplo 1.txt.<br>Pulsa `Espacio 2`. Abres el marcador 2.<br>Pulsa `Espacio 3`. Abres el marcador 3. |
-| `<leader>4` / `<leader>5` / `<leader>6` | Normal | Abre el marcador asignado a ese número. | En un proyecto sin marcadores previos, abre nueve archivos de prueba numerados de 1.txt a 9.txt y añádelos en ese orden con Espacio m a. Comprueba el orden en el menú de Harpoon. Vuelve al editor en Normal. | Pulsa `Espacio 4`. Abres el marcador 4.<br>Pulsa `Espacio 5`. Abres el marcador 5.<br>Pulsa `Espacio 6`. Abres el marcador 6. |
-| `<leader>7` / `<leader>8` / `<leader>9` | Normal | Abre el marcador asignado a ese número. | En un proyecto sin marcadores previos, abre nueve archivos de prueba numerados de 1.txt a 9.txt y añádelos en ese orden con Espacio m a. Comprueba el orden en el menú de Harpoon. Vuelve al editor en Normal. | Pulsa `Espacio 7`. Abres el marcador 7.<br>Pulsa `Espacio 8`. Abres el marcador 8.<br>Pulsa `Espacio 9`. Abres el marcador 9. |
-| `<leader>mp` / `<leader>mn` | Normal | Pasa al marcador anterior o al siguiente. | Añade tres archivos al menú de Harpoon. Pulsa Espacio 2 para abrir el segundo y deja el foco en ese archivo en Normal. | Pulsa `Espacio m p`. Pasas al primer marcador.<br>Desde el segundo marcador, pulsa `Espacio m n`. Pasas al tercero. |
-| `<leader>bn` / `<leader>bp` | Normal | Pasa al búfer siguiente o anterior. | Abre dos archivos y comprueba que los dos aparecen en Bufferline. Enfoca uno en Normal. | Pulsa `Espacio b n`. El foco pasa al búfer siguiente en la barra.<br>Pulsa `Espacio b p`. Regresas al búfer anterior. |
-| `<S-l>` / `<S-h>` | Normal | Alterna rápido al siguiente búfer o al anterior. | Abre al menos dos búferes de archivo y deja el foco en el editor en Normal. | Pulsa `Shift+L`. Pasas al búfer siguiente.<br>Pulsa `Shift+H`. Pasas al búfer anterior. |
-| `<leader>bd` / `<C-q>` | Normal | Cierra el búfer sin forzar el descarte de cambios. | Abre dos archivos de prueba y guarda el que quieras cerrar. Deja el foco en ese archivo, en Normal. | Pulsa `Espacio b d`. El archivo activo se cierra como búfer.<br>En el archivo guardado, pulsa `Ctrl+q`. Se cierra el búfer. Prueba con cambios sin guardar para confirmar que se protegen. |
-| `<leader>bl` / `<leader>bh` | Normal | Cierra búferes a la derecha o a la izquierda. | Abre tres archivos de prueba guardados. Selecciona el que está en medio de la barra de búferes. | Pulsa `Espacio b l`. Se cierra el búfer de la derecha.<br>Restablece los tres y pulsa `Espacio b h` en el central. Se cierra el de la izquierda. |
-| `<leader>bP` / `<leader>bt` | Normal | Elige un búfer por letra o alterna su fijación. | Abre dos archivos y deja uno enfocado en Normal. Ambos deben verse en la barra de búferes. | Pulsa `Espacio b P` y elige la letra que aparece sobre el otro archivo. Cambias a ese búfer.<br>Pulsa `Espacio b t` en el archivo activo. Se fija o desfija su posición en la barra. |
-| `<leader>to` | Normal | Cierra los otros búferes. | Abre varios archivos de prueba y guarda todos. Enfoca el archivo que quieras conservar en Normal. | Pulsa `Espacio t o`. Queda abierto el archivo activo y se cierran los demás búferes. |
 
 ## Git y diferencias
 
@@ -286,42 +256,6 @@ los terminales con Espacio t a y comprueba que el mismo shell sigue vivo.
 | `i` | Normal de terminal | Vuelve a escribir en el proceso del panel. | Enfoca un panel que contenga un shell que siga vivo. Sal a Normal con jj. El cursor debe seguir dentro del panel. | Pulsa `i` y escribe pwd. El shell vuelve a recibir tu entrada y muestra el directorio al pulsar Enter. |
 | `<leader>rs` | Normal | Detiene el trabajo actual o selecciona uno. Úsalo cuando quieras terminar el proceso. | Abre un terminal de prueba con un proceso que puedas terminar. Pasa a Normal en el panel o en el editor. | Pulsa `Espacio r s`. Si aparece el selector, elige el proceso de prueba con Enter. El trabajo termina. |
 
-## Acciones dentro de Neo-tree
-
-**Usa** estas teclas con el foco en el árbol. Para modificar archivos usa
-una carpeta desechable.
-**Prueba** Previsualiza un archivo con P, entra a la vista con Espacio f e
-y recupera el editor con Espacio w e desde el árbol.
-
-| Teclas | Modo | Qué hace | Antes de pulsar | Ejemplos y resultado |
-| --- | --- | --- | --- | --- |
-| `P` / `<leader>fe` | Neo-tree | Alterna la vista previa o la enfoca una vez abierta. | En Neo-tree, selecciona un archivo de texto como README.md. Deja el foco en el árbol. | Pulsa `P`. Se abre la vista previa del archivo. Repite para alternarla.<br>Con la vista previa abierta, vuelve al árbol y pulsa `Espacio f e`. El foco pasa a la vista previa. |
-| `h` / `C` / `z` | Neo-tree | Pliega el nodo actual o, con z, todos los nodos. | En Neo-tree, expande varias carpetas. Para plegar una sola, deja el cursor sobre su fila expandida. | Pulsa `h` sobre src. Se ocultan sus hijos.<br>Abre src otra vez y pulsa `C` sobre la carpeta. Se vuelve a plegar.<br>Con varias carpetas abiertas, pulsa `z`. Se pliegan todos los nodos. |
-| `o` / `s` / `S` / `t` | Neo-tree | Abre la entrada en el editor, división vertical, horizontal o pestaña. | Enfoca Neo-tree y selecciona README.md o cualquier archivo de texto de prueba. | Pulsa `o`. Se abre README.md en el editor.<br>Desde la fila, pulsa `s`. El archivo abre en una división vertical.<br>Pulsa `S` desde la fila. El archivo abre en una división horizontal.<br>Pulsa `t` desde la fila. El archivo abre en una pestaña nueva. |
-| `w` / `i` | Neo-tree | Elige la ventana para abrir o inspecciona los detalles del archivo. | Abre dos ventanas de código. En Neo-tree, selecciona un archivo distinto del que ya está abierto. | Pulsa `w` y elige la letra de una de las ventanas. El archivo abre en la ventana elegida.<br>Sobre README.md, pulsa `i`. Se muestran detalles como ruta y tamaño. |
-| `a` / `A` / `r` / `d` | Neo-tree | Añade archivo o carpeta, renombra o elimina la entrada. | Enfoca Neo-tree dentro de una carpeta desechable. Para renombrar o eliminar, selecciona el archivo de prueba. | Pulsa `a`, escribe notas.txt y confirma. Aparece el archivo nuevo.<br>Pulsa `A`, escribe borradores y confirma. Se crea la carpeta.<br>Sobre notas.txt, pulsa `r` y escribe copia.txt. La entrada se renombra.<br>Sobre copia.txt, pulsa `d` y confirma. La entrada se elimina. |
-| `y` / `x` / `p` | Neo-tree | Copia, corta o pega la entrada desde el portapapeles del árbol. | Usa Neo-tree en un directorio de prueba con notas.txt y subcarpetas origen y destino. Enfoca una fila real. | Pulsa `y` sobre notas.txt. Queda preparado para copiarse.<br>Pulsa `x` sobre notas.txt. Queda preparado para moverse.<br>Abre la carpeta destino, apunta a su fila y pulsa `p`. Se copia o mueve la entrada según lo que preparaste. |
-| `c` / `m` | Neo-tree | Copia o mueve la entrada a la ruta que indiques. | En Neo-tree, pon el cursor en un archivo desechable que esté guardado en disco. | Pulsa `c` y da la ruta para una copia con nombre copia.txt. Se crea la copia.<br>Pulsa `m` y escribe el destino de copia.txt. El archivo se mueve allí. |
-| `<` / `>` / `R` | Neo-tree | Cambia de fuente en el árbol o refresca el listado. | Enfoca Neo-tree y usa un árbol con varias fuentes habilitadas. Para refrescar, crea un archivo desde otra terminal. | Pulsa `<`. Neo-tree cambia a la fuente anterior disponible.<br>Pulsa `>`. Neo-tree cambia a la fuente siguiente disponible.<br>Pulsa `R` tras crear el archivo. Aparece la nueva entrada en el listado. |
-| `Retroceso` / `.` | Neo-tree | Sube al directorio padre o fija la raíz en el directorio elegido. | Enfoca la fuente filesystem de Neo-tree. Empieza en src o selecciona una carpeta hija. | Si src es la raíz actual, pulsa `Retroceso`. La raíz pasa al directorio padre.<br>Pon el cursor sobre la carpeta docs y pulsa `punto`. Docs se convierte en la raíz del árbol. |
-| `q` / `Esc` | Neo-tree | Cierra el árbol o cancela la acción que esté abierta. | Deja el foco en Neo-tree. Para probar Esc, abre una acción cancelable como la vista previa. | Pulsa `q`. Se cierra la ventana del árbol.<br>Con la vista previa abierta desde el árbol, pulsa `Esc` en el árbol. Se cancela la acción de vista previa. |
-
-## Acciones dentro de Oil
-
-**Usa** estos mapas desde una vista de Oil abierta. Las teclas operan
-sobre la entrada bajo el cursor.
-**Prueba** Previsualiza con Ctrl+p. Pulsa g seguido de un punto para alternar los archivos ocultos.
-Teclea g? para consultar el menú del panel.
-
-| Teclas | Modo | Qué hace | Antes de pulsar | Ejemplos y resultado |
-| --- | --- | --- | --- | --- |
-| `<leader>ov` / `<leader>oh` / `<C-t>` | Oil | Abre la entrada en división vertical, horizontal o pestaña. | Enfoca Oil, preferiblemente en ventana normal con :Oil. Selecciona una entrada que sea un archivo. | Pulsa `Espacio o v`. La entrada se abre en una división vertical.<br>Pulsa `sh` desde Oil. La entrada se abre en una división horizontal.<br>Pulsa `Ctrl+t` desde Oil. La entrada se abre en una pestaña nueva. |
-| `<C-p>` / `<C-c>` | Oil | Previsualiza la entrada o cierra Oil. | Abre Oil y deja el foco en la fila de un archivo, como README.md. | Pulsa `Ctrl+p`. Aparece una vista previa sin abrir la entrada como búfer principal.<br>Con el foco en el listado, pulsa `Ctrl+c`. Se cierra Oil. |
-| `gr` / `_` | Oil | Refresca el listado o abre el directorio de trabajo actual. | Enfoca Oil en un directorio de prueba. Para refrescar, crea un archivo desde otra terminal. Para ir a cwd, abre un directorio distinto de cwd. | Pulsa `gr`. Aparece el archivo recién creado.<br>Pulsa `guion bajo`. Oil muestra el directorio de trabajo actual de Neovim. |
-| `~` / `<Char-96>` | Oil | Cambia el directorio de trabajo de la pestaña o el global, respectivamente. Si el acento grave es una tecla muerta en tu distribución, púlsala y después Espacio. | Abre Oil dentro de un subdirectorio, como src. El cambio usa el directorio que muestra Oil. | Pulsa `~`. :pwd muestra src como directorio de la pestaña.<br>Pulsa la tecla de `acento grave`. :pwd imprime el directorio configurado por la acción global. |
-| `gs` / `gx` | Oil | Cambia el criterio de orden o abre el archivo con una aplicación externa. | Enfoca Oil en un directorio de prueba. Para abrir externamente, selecciona un archivo con aplicación asociada. | Pulsa `gs`. Aparece la configuración para cambiar el orden del listado.<br>Pulsa `gx` sobre una imagen de prueba. Se abre con la aplicación asociada. |
-| `g.` / `g\` | Oil | Muestra u oculta archivos ocultos, o alterna la vista de papelera si está disponible. | En un directorio de prueba, crea .oculto y abre Oil. Para ver la papelera necesitas un entorno que la admita. | Pulsa `g seguido de punto`. Aparece .oculto en el listado. Repite para ocultarlo.<br>Pulsa `g seguido de barra inversa`. Oil alterna a la vista de papelera si tu instalación la admite. |
-
 ## Divisiones y enfoque
 
 **Usa** las ventanas nativas, WinShift, ufo.nvim, Zen Mode y Undotree.
@@ -344,25 +278,54 @@ con Ctrl+h o Ctrl+l. Pulsa Espacio s o y comprueba que queda una ventana.
 | `<leader>zz` / `:ZenMode` | Editor | Alterna una vista centrada para enfocarte en el archivo. | Enfoca un archivo de texto normal. Cierra los menús flotantes antes de entrar en modo enfoque. | Pulsa `Espacio z z`. El código queda centrado en la pantalla.<br>Ejecuta `:ZenMode`. La vista de enfoque alterna. Repite para salir si hace falta. |
 | `<leader>u` | Normal | Abre el árbol de cambios. Usa esta ficha desde Normal. | Abre un archivo de prueba. Haz dos cambios de texto y vuelve a Normal, sin selección. | Pulsa `Espacio u`. Se abre Undotree con las ramas del historial. Selecciona un estado para inspeccionarlo. |
 
-## Cambios por bloque y conflictos Git
+## Kotlin y Android
 
-**Usa** Gitsigns para bloques de cambios y git-conflict para marcadores
-de una fusión.
-**Prueba** Cambia dos líneas separadas en un archivo versionado.
-Salta entre ellas y previsualiza cada bloque. Para probar la resolución,
-usa una copia con un conflicto de ejemplo.
+**Usa** un archivo `Practica.kt` para Flash y Tree-sitter. En un proyecto
+Android, abre un `.kt` del módulo y espera a que `:LspStatus` muestre
+`kotlin_lsp` para buscar símbolos o definiciones.
+**Prueba** En Normal, pon el cursor sobre la `s` de `sumar(2, 3, 4)`.
+Pulsa `gd` para ir a `fun sumar` en un proyecto indexado y `Ctrl+o`
+para volver a la llamada. Debajo del código están los pasos de Flash,
+Tagbar y los objetos de texto sobre este mismo ejemplo.
+
+```kotlin
+class Calculadora {
+    fun sumar(a: Int, b: Int, c: Int): Int {
+        return a + b + c
+    }
+
+    fun ejecutar() {
+        val total = sumar(2, 3, 4)
+        if (total > 0) {
+            println(total)
+        }
+        for (numero in 1..2) {
+            println(numero)
+        }
+    }
+}
+
+class Pantalla
+```
 
 | Teclas | Modo | Qué hace | Antes de pulsar | Ejemplos y resultado |
 | --- | --- | --- | --- | --- |
-| `<leader>gnn` / `<leader>gnp` | Normal | Salta al bloque de cambios siguiente o anterior. | En un archivo Git, guarda dos cambios separados por más de seis líneas. Espera a que Gitsigns los marque. | Pon el cursor antes de los cambios y pulsa `Espacio g n n`. Saltas al bloque siguiente.<br>Desde debajo del último bloque, pulsa `Espacio g n p`. Saltas al bloque anterior. |
-| `]c` / `[c` | Diff nativo | Salta a la diferencia siguiente o anterior en la ventana diff. | Abre dos versiones en ventanas diff, por ejemplo con nvim -d a.txt b.txt. Pon el foco en una de ellas, en Normal. | Desde arriba del cambio, pulsa `]c`. El cursor salta a la siguiente diferencia.<br>Desde debajo del cambio, pulsa `[c`. El cursor vuelve a la diferencia anterior. |
-| `<leader>gsa` / `<leader>gsu` | Normal | Ejecuta la acción de preparar o alternar el bloque actual de Gitsigns. | En un repo desechable, guarda un cambio en un archivo versionado. Pon el cursor en la línea marcada por Gitsigns. | Pulsa `Espacio g s a`. Git muestra el bloque en los cambios preparados.<br>Sobre el bloque, pulsa `Espacio g s u`. Llama la misma acción de Gitsigns para preparar o deshacer la preparación. |
-| `<leader>gsp` | Normal | Muestra las líneas del bloque antes y después. | Modifica y guarda una línea en un archivo Git. En Normal, coloca el cursor sobre una línea de ese bloque. | Pulsa `Espacio g s p`. Aparece una vista previa del bloque con la versión anterior y la modificada. |
-| `<leader>gsr` / `<leader>gsb` | Normal | Revierte el bloque o los cambios del búfer. Pruébalo en una copia. | Usa un repo de prueba. Guarda dos bloques de cambios no preparados en un archivo y coloca el cursor dentro de uno. | Pulsa `Espacio g s r`. Se restaura el bloque del cursor. El otro bloque sigue modificado.<br>Restaura la prueba y pulsa `Espacio g s b`. Se restauran los cambios del búfer. |
-| `ih` | Visual / operador | Selecciona el bloque de cambios como objeto de texto. | En un archivo versionado, guarda una modificación y deja el cursor en una de las líneas marcadas por Gitsigns. | Pulsa `vih` desde Normal. Queda seleccionado el bloque de cambios completo. |
-| `]x` / `[x` | Normal | Va al conflicto siguiente o anterior. | En un repo de prueba con un conflicto sin resolver, abre el archivo con dos bloques marcados. Quédate en Normal. | Desde arriba, pulsa `]x`. Saltas al siguiente marcador de conflicto.<br>Desde más abajo, pulsa `[x`. Saltas al marcador anterior. |
-| `<leader>gco` / `<leader>gct` | Normal | Conserva la versión local o la entrante del conflicto actual. | En un repo de prueba con un conflicto, pon el cursor dentro del bloque delimitado por los marcadores Git. Repite desde una copia del conflicto. | Pulsa `Espacio g c o`. Queda la parte local del bloque.<br>Pulsa `Espacio g c t`. Queda la parte entrante del bloque. |
-| `<leader>gcb` / `<leader>gcn` | Normal | Conserva ambas versiones o elimina las dos partes en conflicto. | Usa un archivo desechable con un conflicto Git detectado. Coloca el cursor dentro del bloque y restaura el conflicto entre ejemplos. | Pulsa `Espacio g c b`. Quedan las dos partes sin los marcadores.<br>Pulsa `Espacio g c n`. Las dos partes de ese bloque se eliminan. |
+| `s` | Normal / visual / operador | Flash pone etiquetas junto al texto que buscas. | En la muestra Kotlin, vuelve a Normal con Esc y deja visibles la llamada a sumar y el bloque if. Pon el cursor en val total. | Pulsa `s`, escribe println y pulsa la letra que aparece junto al println del if. El cursor salta a esa llamada. |
+| `S` | Normal / operador | Flash selecciona una región sintáctica a partir del cursor. | En la muestra Kotlin, pulsa Esc y pon el cursor sobre el 3 de sumar(2, 3, 4). Necesitas el parser Kotlin. | Pulsa `S` mayúscula desde Normal. Pulsa la etiqueta que marca sumar(2, 3, 4) entero. Queda seleccionada la llamada. Pulsa Esc para salir. |
+| `r` | Operador | Flash aplica el operador pendiente en un punto remoto. | En Normal, pon el cursor en val total. Deja a la vista el bloque for y la palabra numero que aparece dentro de println(numero). | Pulsa `yr`, escribe numero y pulsa la etiqueta de numero dentro de println. Teclea iw. El cursor vuelve a val total y el registro guarda numero. Compruébalo con :reg. |
+| `R` | Visual / operador | Flash busca texto y ofrece las expresiones que contienen cada coincidencia. | En la muestra Kotlin, pon el cursor en val total. Pulsa v para entrar en Visual. Necesitas el parser Kotlin. | Pulsa `R` mayúscula, escribe println y elige la etiqueta del println(total) completo. Pulsa y y consulta :reg para comprobar que copiaste la llamada. |
+| `<leader>tb` | Normal | Abre o cierra el panel de símbolos Tagbar. | Instala Universal Ctags. Abre Practica.kt, guárdalo y vuelve a Normal. | Pulsa `Espacio t b`. Aparecen Calculadora, sumar y ejecutar. Repite para cerrar. Si Ctags no está disponible, pulsa `Espacio f s` cuando kotlin_lsp esté activo. |
+| `af` / `if` | Visual / operador | Selecciona la declaración o el cuerpo de una función Kotlin. | Pon el cursor en return dentro de fun sumar. Pulsa v para entrar en Visual. | Pulsa `af`. Se selecciona desde fun sumar hasta su llave final.<br>Vuelve a return, pulsa v y luego `if`. Se selecciona el cuerpo delimitado por las llaves. |
+| `ac` / `ic` | Visual / operador | Selecciona la clase o su cuerpo. | En la muestra Kotlin, deja el cursor dentro de ejecutar y pulsa v. | Pulsa `ac`. Se selecciona class Calculadora con toda su declaración.<br>Vuelve a ejecutar, pulsa v y luego `ic`. Se selecciona el cuerpo de Calculadora con sus llaves. |
+| `daf` / `dac` | Normal | Borra una función o una clase completa. | Usa una copia desechable de Practica.kt. Empieza en Normal y usa u para deshacer entre ejemplos. | Sobre return, pulsa `daf`. Se borra fun sumar y fun ejecutar queda en el archivo.<br>Sobre val total, pulsa `dac`. Se borra Calculadora y class Pantalla queda en el archivo. |
+| `aa` / `ia` | Visual / operador | Selecciona un argumento incluyendo un separador o solo el valor. | En la llamada sumar(2, 3, 4), deja el cursor justo en el 3. Pulsa v para entrar en Visual. | Pulsa `aa`. Se selecciona la coma anterior y el 3.<br>Pulsa Esc, vuelve a colocar el cursor en 3, pulsa v y después `ia`. Se selecciona únicamente el 3. |
+| `ai` / `ii` | Visual / operador | Selecciona un condicional completo o la rama bajo el cursor. | Pon el cursor en println(total), dentro de if (total > 0). Pulsa v. | Pulsa `ai`. Se selecciona desde if hasta su llave final.<br>Vuelve a println(total), pulsa v y luego `ii`. Se selecciona el bloque delimitado por llaves. |
+| `al` / `il` | Visual / operador | Selecciona un bucle o su cuerpo. | Pon el cursor en println(numero), dentro del for. Pulsa v. | Pulsa `al`. Se selecciona for (numero in 1..2) con su cuerpo.<br>Vuelve a println(numero), pulsa v y luego `il`. Se selecciona el bloque delimitado por llaves. |
+| `]f` / `[f` | Normal / visual / operador | Salta al comienzo de la función siguiente o anterior. | En Normal, sitúate en la línea en blanco entre fun sumar y fun ejecutar. | Pulsa `]f`. El cursor llega a fun ejecutar.<br>Vuelve a la línea en blanco y pulsa `[f`. El cursor llega a fun sumar. |
+| `]c` / `[c` | Normal / visual / operador | Salta al comienzo de la clase siguiente o anterior. | En Normal, sitúate en la línea vacía antes de class Pantalla. En una ventana diff, estas teclas recorren cambios. | Pulsa `]c`. El cursor llega a class Pantalla.<br>Desde la misma línea vacía, pulsa `[c`. El cursor llega a class Calculadora. |
+| `]a` / `[a` | Normal / visual / operador | Recorre argumentos de una llamada. | En Normal, coloca el cursor en el 3 de sumar(2, 3, 4). | Pulsa `]a`. Llegas al 4.<br>Vuelve al 3 y pulsa `[a`. Llegas al 2. |
+| `]F` / `[F` | Normal / visual / operador | Salta al final de la función siguiente o anterior. | En Normal, pon el cursor en la línea en blanco entre fun sumar y fun ejecutar. | Pulsa `]F`. Llegas a la llave de cierre de ejecutar.<br>Vuelve a la línea en blanco y pulsa `[F`. Llegas a la llave de cierre de sumar. |
+| `<leader>sa` / `<leader>sA` | Normal | Intercambia un argumento con el siguiente o con el anterior. | Usa una copia de Practica.kt. Pon el cursor justo en el 3 de sumar(2, 3, 4), en Normal. | Pulsa `Espacio s a`. Queda sumar(2, 4, 3).<br>Pulsa u, vuelve al 3 y pulsa `Espacio s A` con A mayúscula. Queda sumar(3, 2, 4). |
 
 ## Tareas, ejecución y pruebas
 
@@ -400,6 +363,64 @@ copia para poder inspeccionar el resultado.
 | `<leader>cf` / `<leader>co` | Normal / visual | Solicita una corrección o una optimización. | Usa una copia de código. Selecciona en Visual el fragmento que quieres enviar a CopilotChat. | Selecciona una función con un error y pulsa `Espacio c f`. El chat propone una corrección.<br>Selecciona un bucle de prueba y pulsa `Espacio c o`. Aparecen sugerencias de optimización. |
 | `<leader>ct` | Normal / visual | Pide sugerencias de pruebas para el código. | Abre un archivo de prueba con una función sencilla que tenga entradas y resultados conocidos. Selecciónala en Visual. | Pulsa `Espacio c t` sobre sumar. CopilotChat propone pruebas como comprobar que sumar(2, 3) devuelve 5. |
 | `<Tab>` | Insertar / Copilot | Acepta la sugerencia de Copilot si está visible. | Abre un archivo con Copilot activado. Entra en Insertar y escribe hasta que aparezca una sugerencia gris. | Pulsa `Tab` mientras se ve la sugerencia. El texto gris aceptado queda escrito en el archivo. |
+| `<A-Right>` / `<C-A-Right>` | Insertar / Copilot | Acepta una palabra o una línea de la sugerencia. | Entra en Insertar en un archivo de prueba con Copilot autenticado. Espera una sugerencia gris con varias palabras o líneas. | Pulsa `Alt+flecha derecha`. Se incorpora la primera palabra sugerida.<br>Con una sugerencia visible, pulsa `Ctrl+Alt+flecha derecha`. Se incorpora su primera línea. |
+| `<A-]>` / `<A-[>` | Insertar / Copilot | Pasa a la sugerencia siguiente o anterior. | Sigue en Insertar con una sugerencia gris en un archivo de prueba. El proveedor debe ofrecer alternativas. | Pulsa `Alt+]`. Se muestra la siguiente sugerencia cuando esté disponible.<br>Pulsa `Alt+[`. Regresas a la anterior. |
+
+## Acciones dentro de Neo-tree
+
+**Usa** estas teclas con el foco en el árbol. Para modificar archivos usa
+una carpeta desechable.
+**Prueba** Previsualiza un archivo con P, entra a la vista con Espacio f e
+y recupera el editor con Espacio w e desde el árbol.
+
+| Teclas | Modo | Qué hace | Antes de pulsar | Ejemplos y resultado |
+| --- | --- | --- | --- | --- |
+| `P` / `<leader>fe` | Neo-tree | Alterna la vista previa o la enfoca una vez abierta. | En Neo-tree, selecciona un archivo de texto como README.md. Deja el foco en el árbol. | Pulsa `P`. Se abre la vista previa del archivo. Repite para alternarla.<br>Con la vista previa abierta, vuelve al árbol y pulsa `Espacio f e`. El foco pasa a la vista previa. |
+| `h` / `C` / `z` | Neo-tree | Pliega el nodo actual o, con z, todos los nodos. | En Neo-tree, expande varias carpetas. Para plegar una sola, deja el cursor sobre su fila expandida. | Pulsa `h` sobre src. Se ocultan sus hijos.<br>Abre src otra vez y pulsa `C` sobre la carpeta. Se vuelve a plegar.<br>Con varias carpetas abiertas, pulsa `z`. Se pliegan todos los nodos. |
+| `o` / `s` / `S` / `t` | Neo-tree | Abre la entrada en el editor, división vertical, horizontal o pestaña. | Enfoca Neo-tree y selecciona README.md o cualquier archivo de texto de prueba. | Pulsa `o`. Se abre README.md en el editor.<br>Desde la fila, pulsa `s`. El archivo abre en una división vertical.<br>Pulsa `S` desde la fila. El archivo abre en una división horizontal.<br>Pulsa `t` desde la fila. El archivo abre en una pestaña nueva. |
+| `w` / `i` | Neo-tree | Elige la ventana para abrir o inspecciona los detalles del archivo. | Abre dos ventanas de código. En Neo-tree, selecciona un archivo distinto del que ya está abierto. | Pulsa `w` y elige la letra de una de las ventanas. El archivo abre en la ventana elegida.<br>Sobre README.md, pulsa `i`. Se muestran detalles como ruta y tamaño. |
+| `a` / `A` / `r` / `d` | Neo-tree | Añade archivo o carpeta, renombra o elimina la entrada. | Enfoca Neo-tree dentro de una carpeta desechable. Para renombrar o eliminar, selecciona el archivo de prueba. | Pulsa `a`, escribe notas.txt y confirma. Aparece el archivo nuevo.<br>Pulsa `A`, escribe borradores y confirma. Se crea la carpeta.<br>Sobre notas.txt, pulsa `r` y escribe copia.txt. La entrada se renombra.<br>Sobre copia.txt, pulsa `d` y confirma. La entrada se elimina. |
+| `y` / `x` / `p` | Neo-tree | Copia, corta o pega la entrada desde el portapapeles del árbol. | Usa Neo-tree en un directorio de prueba con notas.txt y subcarpetas origen y destino. Enfoca una fila real. | Pulsa `y` sobre notas.txt. Queda preparado para copiarse.<br>Pulsa `x` sobre notas.txt. Queda preparado para moverse.<br>Abre la carpeta destino, apunta a su fila y pulsa `p`. Se copia o mueve la entrada según lo que preparaste. |
+| `c` / `m` | Neo-tree | Copia o mueve la entrada a la ruta que indiques. | En Neo-tree, pon el cursor en un archivo desechable que esté guardado en disco. | Pulsa `c` y da la ruta para una copia con nombre copia.txt. Se crea la copia.<br>Pulsa `m` y escribe el destino de copia.txt. El archivo se mueve allí. |
+| `<` / `>` / `R` | Neo-tree | Cambia de fuente en el árbol o refresca el listado. | Enfoca Neo-tree y usa un árbol con varias fuentes habilitadas. Para refrescar, crea un archivo desde otra terminal. | Pulsa `<`. Neo-tree cambia a la fuente anterior disponible.<br>Pulsa `>`. Neo-tree cambia a la fuente siguiente disponible.<br>Pulsa `R` tras crear el archivo. Aparece la nueva entrada en el listado. |
+| `Retroceso` / `.` | Neo-tree | Sube al directorio padre o fija la raíz en el directorio elegido. | Enfoca la fuente filesystem de Neo-tree. Empieza en src o selecciona una carpeta hija. | Si src es la raíz actual, pulsa `Retroceso`. La raíz pasa al directorio padre.<br>Pon el cursor sobre la carpeta docs y pulsa `punto`. Docs se convierte en la raíz del árbol. |
+| `q` / `Esc` | Neo-tree | Cierra el árbol o cancela la acción que esté abierta. | Deja el foco en Neo-tree. Para probar Esc, abre una acción cancelable como la vista previa. | Pulsa `q`. Se cierra la ventana del árbol.<br>Con la vista previa abierta desde el árbol, pulsa `Esc` en el árbol. Se cancela la acción de vista previa. |
+
+## Acciones dentro de Oil
+
+**Usa** estos mapas desde una vista de Oil abierta. Las teclas operan
+sobre la entrada bajo el cursor.
+**Prueba** Previsualiza con Ctrl+p. Pulsa g seguido de un punto para alternar los archivos ocultos.
+Teclea g? para consultar el menú del panel.
+
+| Teclas | Modo | Qué hace | Antes de pulsar | Ejemplos y resultado |
+| --- | --- | --- | --- | --- |
+| `<leader>ov` / `<leader>oh` / `<C-t>` | Oil | Abre la entrada en división vertical, horizontal o pestaña. | Enfoca Oil, preferiblemente en ventana normal con :Oil. Selecciona una entrada que sea un archivo. | Pulsa `Espacio o v`. La entrada se abre en una división vertical.<br>Pulsa `sh` desde Oil. La entrada se abre en una división horizontal.<br>Pulsa `Ctrl+t` desde Oil. La entrada se abre en una pestaña nueva. |
+| `<C-p>` / `<C-c>` | Oil | Previsualiza la entrada o cierra Oil. | Abre Oil y deja el foco en la fila de un archivo, como README.md. | Pulsa `Ctrl+p`. Aparece una vista previa sin abrir la entrada como búfer principal.<br>Con el foco en el listado, pulsa `Ctrl+c`. Se cierra Oil. |
+| `gr` / `_` | Oil | Refresca el listado o abre el directorio de trabajo actual. | Enfoca Oil en un directorio de prueba. Para refrescar, crea un archivo desde otra terminal. Para ir a cwd, abre un directorio distinto de cwd. | Pulsa `gr`. Aparece el archivo recién creado.<br>Pulsa `guion bajo`. Oil muestra el directorio de trabajo actual de Neovim. |
+| `~` / `<Char-96>` | Oil | Cambia el directorio de trabajo de la pestaña o el global, respectivamente. Si el acento grave es una tecla muerta en tu distribución, púlsala y después Espacio. | Abre Oil dentro de un subdirectorio, como src. El cambio usa el directorio que muestra Oil. | Pulsa `~`. :pwd muestra src como directorio de la pestaña.<br>Pulsa la tecla de `acento grave`. :pwd imprime el directorio configurado por la acción global. |
+| `gs` / `gx` | Oil | Cambia el criterio de orden o abre el archivo con una aplicación externa. | Enfoca Oil en un directorio de prueba. Para abrir externamente, selecciona un archivo con aplicación asociada. | Pulsa `gs`. Aparece la configuración para cambiar el orden del listado.<br>Pulsa `gx` sobre una imagen de prueba. Se abre con la aplicación asociada. |
+| `g.` / `g\` | Oil | Muestra u oculta archivos ocultos, o alterna la vista de papelera si está disponible. | En un directorio de prueba, crea .oculto y abre Oil. Para ver la papelera necesitas un entorno que la admita. | Pulsa `g seguido de punto`. Aparece .oculto en el listado. Repite para ocultarlo.<br>Pulsa `g seguido de barra inversa`. Oil alterna a la vista de papelera si tu instalación la admite. |
+
+## Cambios por bloque y conflictos Git
+
+**Usa** Gitsigns para bloques de cambios y git-conflict para marcadores
+de una fusión.
+**Prueba** Cambia dos líneas separadas en un archivo versionado.
+Salta entre ellas y previsualiza cada bloque. Para probar la resolución,
+usa una copia con un conflicto de ejemplo.
+
+| Teclas | Modo | Qué hace | Antes de pulsar | Ejemplos y resultado |
+| --- | --- | --- | --- | --- |
+| `<leader>gnn` / `<leader>gnp` | Normal | Salta al bloque de cambios siguiente o anterior. | En un archivo Git, guarda dos cambios separados por más de seis líneas. Espera a que Gitsigns los marque. | Pon el cursor antes de los cambios y pulsa `Espacio g n n`. Saltas al bloque siguiente.<br>Desde debajo del último bloque, pulsa `Espacio g n p`. Saltas al bloque anterior. |
+| `]c` / `[c` | Diff nativo | Salta a la diferencia siguiente o anterior en la ventana diff. | Abre dos versiones en ventanas diff, por ejemplo con nvim -d a.txt b.txt. Pon el foco en una de ellas, en Normal. | Desde arriba del cambio, pulsa `]c`. El cursor salta a la siguiente diferencia.<br>Desde debajo del cambio, pulsa `[c`. El cursor vuelve a la diferencia anterior. |
+| `<leader>gsa` / `<leader>gsu` | Normal | Ejecuta la acción de preparar o alternar el bloque actual de Gitsigns. | En un repo desechable, guarda un cambio en un archivo versionado. Pon el cursor en la línea marcada por Gitsigns. | Pulsa `Espacio g s a`. Git muestra el bloque en los cambios preparados.<br>Sobre el bloque, pulsa `Espacio g s u`. Llama la misma acción de Gitsigns para preparar o deshacer la preparación. |
+| `<leader>gsp` | Normal | Muestra las líneas del bloque antes y después. | Modifica y guarda una línea en un archivo Git. En Normal, coloca el cursor sobre una línea de ese bloque. | Pulsa `Espacio g s p`. Aparece una vista previa del bloque con la versión anterior y la modificada. |
+| `<leader>gsr` / `<leader>gsb` | Normal | Revierte el bloque o los cambios del búfer. Pruébalo en una copia. | Usa un repo de prueba. Guarda dos bloques de cambios no preparados en un archivo y coloca el cursor dentro de uno. | Pulsa `Espacio g s r`. Se restaura el bloque del cursor. El otro bloque sigue modificado.<br>Restaura la prueba y pulsa `Espacio g s b`. Se restauran los cambios del búfer. |
+| `ih` | Visual / operador | Selecciona el bloque de cambios como objeto de texto. | En un archivo versionado, guarda una modificación y deja el cursor en una de las líneas marcadas por Gitsigns. | Pulsa `vih` desde Normal. Queda seleccionado el bloque de cambios completo. |
+| `]x` / `[x` | Normal | Va al conflicto siguiente o anterior. | En un repo de prueba con un conflicto sin resolver, abre el archivo con dos bloques marcados. Quédate en Normal. | Desde arriba, pulsa `]x`. Saltas al siguiente marcador de conflicto.<br>Desde más abajo, pulsa `[x`. Saltas al marcador anterior. |
+| `<leader>gco` / `<leader>gct` | Normal | Conserva la versión local o la entrante del conflicto actual. | En un repo de prueba con un conflicto, pon el cursor dentro del bloque delimitado por los marcadores Git. Repite desde una copia del conflicto. | Pulsa `Espacio g c o`. Queda la parte local del bloque.<br>Pulsa `Espacio g c t`. Queda la parte entrante del bloque. |
+| `<leader>gcb` / `<leader>gcn` | Normal | Conserva ambas versiones o elimina las dos partes en conflicto. | Usa un archivo desechable con un conflicto Git detectado. Coloca el cursor dentro del bloque y restaura el conflicto entre ejemplos. | Pulsa `Espacio g c b`. Quedan las dos partes sin los marcadores.<br>Pulsa `Espacio g c n`. Las dos partes de ese bloque se eliminan. |
 
 ## Flutter con el teclado
 
@@ -489,6 +510,7 @@ SwaggerPreview. Comprueba la vista generada antes de volver al editor.
 | `:TSInstall java` | Línea de comandos | Instala explícitamente el parser de Java si faltara. | Necesitas red, tree-sitter y el compilador de tu sistema. Abre la línea de comandos de Neovim. | Ejecuta `:TSInstall java`. Espera el resultado de instalación y abre un .java para comprobar el resaltado. |
 | `:checkhealth which-key` | Línea de comandos | Revisa la configuración y posibles solapamientos del menú de teclas. | En Neovim, vuelve a Normal. Abre el archivo o búfer donde quieras revisar los mapeos activos. | Ejecuta `:checkhealth which-key`. Se abre el informe del plugin con la comprobación de mapas superpuestos y duplicados. |
 | `:map` / `:tmap` | Línea de comandos | Lista los mapas generales o los de modo Terminal. | Abre Neovim y navega al contexto que quieras investigar. En un terminal integrado, sal a Normal con jj antes de abrir la línea de comandos. | Ejecuta `:map`. Aparecen los mapeos de los modos de edición comunes.<br>Ejecuta `:tmap` tras abrir un terminal. Ves los mapeos de modo Terminal, como jj. |
+| `:help index` | Línea de comandos | Abre el índice completo de teclas nativas de Neovim, organizado por modo. | Enfoca el editor en Normal y abre la línea de comandos con dos puntos. | Ejecuta `:help index` y busca normal-index con /. Llegas a la lista de teclas de Normal con enlaces a cada tema. |
 
 ## Componentes instalados
 

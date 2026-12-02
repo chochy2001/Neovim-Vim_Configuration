@@ -10,6 +10,14 @@ vim.schedule(function()
         for _, name in ipairs({ "telescope.nvim", "vim-fugitive" }) do
             assert(not plugins[name]._.loaded, name .. " loaded before its first use")
         end
+        local module = "verify-lazy-reload-fixture"
+        local path = vim.fs.joinpath(vim.fn.stdpath("config"), "lua", module .. ".lua")
+        assert(#vim.loader.find(module) == 0)
+        vim.fn.writefile({ "return { added_after_startup = true }" }, path)
+        assert(#vim.loader.find(module) == 0, "The fixture did not reproduce the stale index")
+        vim.api.nvim_exec_autocmds("User", { pattern = "LazyReload", modeline = false })
+        assert(require(module).added_after_startup, "Spec reload did not refresh the Lua index")
+        vim.fn.delete(path)
         assert(
             vim.wait(2000, function()
                 return require("which-key.config").loaded
@@ -43,6 +51,15 @@ vim.schedule(function()
             "Space l has the wrong label"
         )
         check_find_menu()
+        local router = require("noice.message.router")
+        local dismiss = router.dismiss
+        local dismissed = false
+        router.dismiss = function()
+            dismissed = true
+        end
+        vim.api.nvim_feedkeys(vim.keycode("<leader>xm"), "mx", false)
+        router.dismiss = dismiss
+        assert(dismissed, "Dismiss messages did not call Noice")
 
         for _, mode_keys in ipairs({
             {

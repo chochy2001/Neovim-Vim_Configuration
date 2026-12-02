@@ -69,7 +69,7 @@ operator. Use `daf` or `dac` to delete the whole function or class.
 | `<leader>fc` | Normal | Commands |
 | `<leader>fk` | Normal | Keymaps |
 | `<leader>fp` | Normal | Projects |
-| `<leader>ps` | Normal | Workspace symbols (LSP) |
+| `<leader>ps` | Normal | Workspace symbols (LSP), with literal project text search when no workspace-symbol client is available |
 | `<leader>.` | Normal | Quick find files |
 | `<leader>sr` | Normal/Visual | Search and replace (grug-far) |
 
@@ -207,6 +207,7 @@ operator. Use `daf` or `dac` to delete the whole function or class.
 | `<leader>xs` | Normal | LSP clients for the current buffer |
 | `<leader>xl` | Normal | Location list |
 | `<leader>xq` | Normal | Quickfix list |
+| `<leader>xm` | Normal | Dismiss visible Noice error panels and notifications |
 | `<leader>xt` | Normal | TODOs in trouble |
 | `<leader>xn` | Normal | Next error/diagnostic |
 | `<leader>xp` | Normal | Previous error/diagnostic |
@@ -481,6 +482,8 @@ These only work on the CAPDESIS dashboard (`nvim` with no file):
 | `:LspStatus!` | List all LSP clients in this session |
 | `:ProjectGrepWord` | Search the repository for the whole word under the cursor |
 | `:DocumentSymbols` | Find symbols in the current file using the LSP |
+| `:Noice dismiss` | Dismiss visible message panels and notifications |
+| `:Noice history` | Read the full message history, then press q to close it |
 | `:CheckFormatters` | List available formatters |
 | `:CopilotChat` | Open AI chat |
 | `:GrugFar` | Advanced find/replace |

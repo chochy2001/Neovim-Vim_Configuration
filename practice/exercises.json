@@ -1,7 +1,7 @@
 {
   "version": "0.1.0",
   "neovim_version": "0.12.6",
-  "built_at": "2026-12-02T01:37:33Z",
+  "built_at": "2026-12-02T16:27:30Z",
   "lessons": [
     {
       "id": "lesson-1",
@@ -1948,7 +1948,7 @@
         {
           "key": "<leader>ps",
           "mode": "Normal",
-          "desc": "Workspace symbols (LSP)"
+          "desc": "Workspace symbols (LSP), with literal project text search when no workspace-symbol client is available"
         },
         {
           "key": "<leader>.",
@@ -2334,6 +2334,11 @@
           "key": "<leader>xq",
           "mode": "Normal",
           "desc": "Quickfix list"
+        },
+        {
+          "key": "<leader>xm",
+          "mode": "Normal",
+          "desc": "Dismiss visible Noice error panels and notifications"
         },
         {
           "key": "<leader>xt",

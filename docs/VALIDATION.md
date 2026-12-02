@@ -172,7 +172,21 @@ de calentamiento. La mediana del tiempo que `gd` mantuvo ocupado el editor
 bajó de 9,22 a 1,24 ms. La llegada a la definición pasó de 9,22 a 9,58 ms.
 La lectura del archivo ahora se completa en segundo plano.
 
-`:ProjectGrepWord` busca una palabra completa desde la raíz Git del archivo.
+`:ProjectGrepWord` busca una palabra completa desde la raíz del repositorio.
+La prueba de arranque añade un módulo después de construir el índice de Lua
+y comprueba que `User LazyReload` lo actualiza. En terminal, `Espacio f w`
+encontró `porcentaje` en dos líneas de un archivo Kotlin de prueba y excluyó
+`Porcentaje` y `porcentajeTotal`.
+
+`Espacio p s` abre la declaración seleccionada y conserva el texto y la
+raíz del repositorio al pasar a búsqueda literal. Se probaron ambas rutas
+en terminal con un cliente LSP de prueba. En KioscoAlmacen, `kotlin_lsp`
+respondió con una lista vacía al solicitar símbolos del proyecto.
+La prueba de conexión y consulta de símbolos del archivo recibió respuesta.
+En terminal, `Espacio x m` cerró el panel de un error largo y
+`:Noice history` recuperó el mensaje. La suite comprobó 274 combinaciones
+de atajo y modo de `WORKFLOW.md`, incluidos los mapas de Neo-tree y Oil.
+
 `:LspStatus` distingue los clientes del búfer activo de los de la sesión
 completa, accesibles con `:LspStatus!`. La prueba de ejecución de JavaScript
 ejecuta Node sin abrir un cliente LSP para el archivo temporal.

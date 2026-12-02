@@ -35,6 +35,49 @@ local function document_symbols()
     require("telescope.builtin").lsp_document_symbols()
 end
 
+local function project_symbols()
+    local builtin = require("telescope.builtin")
+    local cwd = require("project-root").current()
+    local function search_text(query)
+        builtin.live_grep({
+            cwd = cwd,
+            default_text = query,
+            prompt_title = "Project text",
+            additional_args = { "--fixed-strings" },
+        })
+    end
+
+    if #vim.lsp.get_clients({ bufnr = 0, method = "workspace/symbol" }) == 0 then
+        if has_ripgrep() then
+            search_text()
+        end
+        return
+    end
+    local actions = require("telescope.actions")
+    local state = require("telescope.actions.state")
+    builtin.lsp_dynamic_workspace_symbols({
+        prompt_title = "Project symbols (Ctrl+g: text)",
+        attach_mappings = function(_, map)
+            local function open_text(prompt)
+                if has_ripgrep() then
+                    local query = state.get_current_line()
+                    actions.close(prompt)
+                    search_text(query)
+                end
+            end
+            map({ "i", "n" }, "<C-g>", open_text)
+            map({ "i", "n" }, "<CR>", function(prompt)
+                if state.get_selected_entry() then
+                    actions.select_default(prompt)
+                elseif state.get_current_line() ~= "" then
+                    open_text(prompt)
+                end
+            end)
+            return true
+        end,
+    })
+end
+
 return {
     -- NOTE: telescope-file-browser.nvim was removed: the extension was
     -- never loaded (neo-tree + oil already cover file browsing).
@@ -74,7 +117,7 @@ return {
             { "<leader>fh", desc = "Find Help" },
             { "<leader>fc", desc = "Find Commands" },
             { "<leader>fk", desc = "Find Keymaps" },
-            { "<leader>ps", desc = "Find Project Symbols" },
+            { "<leader>ps", project_symbols, desc = "Find Project Symbols" },
             { "<leader>.", desc = "Quick Find Files" },
         },
         config = function()
@@ -155,18 +198,6 @@ return {
             vim.keymap.set("n", "<leader>fh", builtin.help_tags, { desc = "Find Help" })
             vim.keymap.set("n", "<leader>fc", builtin.commands, { desc = "Find Commands" })
             vim.keymap.set("n", "<leader>fk", builtin.keymaps, { desc = "Find Keymaps" })
-
-            -- Project/Symbol search - synced with .ideavimrc
-            vim.keymap.set("n", "<leader>ps", function()
-                if #vim.lsp.get_clients({ bufnr = 0, method = "workspace/symbol" }) == 0 then
-                    vim.notify(
-                        "No LSP workspace symbols in this buffer. Use <leader>fg for text search.",
-                        vim.log.levels.INFO
-                    )
-                    return
-                end
-                builtin.lsp_dynamic_workspace_symbols()
-            end, { desc = "Find Project Symbols" })
 
             -- REMOVED: <leader><leader> conflicts with clear search highlight from .ideavimrc
             -- REMOVED: <leader>fd unnecessary duplicate
