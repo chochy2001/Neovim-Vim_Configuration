@@ -365,8 +365,9 @@ Prefijos (Espacio y una letra):
 | Prefijo | Familia |
 |---------|---------|
 | `f` | buscar (Telescope) |
+| `p` | proyecto y explorador |
 | `g` | git |
-| `b` | buffers (y Back si esperas) |
+| `b` | búferes |
 | `w` | ventanas |
 | `x` | errores |
 | `m` | harpoon |

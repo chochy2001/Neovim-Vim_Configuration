@@ -2255,7 +2255,7 @@ window.DECK = {
      "heading": "Iconos como recuadros y otros problemas",
      "bullets": [
       "Iconos como recuadros: la fuente del terminal no es una Nerd Font. Configura JetBrainsMono NFM.",
-      "El atajo no responde: espera 300 ms (timeoutlen). :Telescope keymaps busca el atajo.",
+      "Pulsa Espacio en modo Normal para ver los grupos. :Telescope keymaps busca los atajos activos.",
       "E37 al salir: hay cambios sin guardar. Usa :wq para guardar o :q! para descartar.",
       "El LSP esta mudo para Dart: Flutter en PATH. No dupliques dartls con :LspRestartDart."
      ],
