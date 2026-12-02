@@ -28,6 +28,43 @@ vim.notify = function(msg, level, opts)
 end
 local config = require("lazy.core.config")
 local native_validate = vim.validate
+test("Tagbar gives a fallback when the ctags version probe has no result", function()
+    local bin = vim.fn.exepath(vim.v.progpath)
+    assert(bin ~= "", "Cannot find this Neovim executable for the ctags probe fixture")
+    local previous_bin = vim.g.tagbar_ctags_bin
+    local system, previous_notify = vim.system, vim.notify
+    local attempts, message = 0, nil
+    vim.g.tagbar_ctags_bin = bin
+    vim.system = function(args, ...)
+        if args[1] == bin and args[2] == "--version" then
+            attempts = attempts + 1
+            return { wait = function() end }
+        end
+        return system(args, ...)
+    end
+    vim.notify = function(msg, level, opts)
+        if level == vim.log.levels.INFO then
+            message = msg
+        end
+        previous_notify(msg, level, opts)
+    end
+    local error_count = #errors
+    local ok, err = pcall(vim.api.nvim_feedkeys, vim.keycode("<leader>tb"), "mx", false)
+    local drained = false
+    vim.schedule(function()
+        drained = true
+    end)
+    local completed = vim.wait(1000, function()
+        return drained
+    end)
+    vim.g.tagbar_ctags_bin = previous_bin
+    vim.system, vim.notify = system, previous_notify
+    assert(ok, err)
+    assert(completed, "Scheduled plugin notifications did not run")
+    eq(1, attempts)
+    eq(error_count, #errors)
+    assert(message and message:find("<leader>fs", 1, true), "Missing the LSP symbols fallback")
+end)
 test("all configured plugins load", function()
     local names = vim.tbl_keys(config.plugins)
     table.sort(names)

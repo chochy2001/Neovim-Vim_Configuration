@@ -20,8 +20,10 @@ local function tagbar_ctags()
     for _, candidate in ipairs(candidates) do
         local bin = vim.fn.exepath(candidate)
         if bin ~= "" then
-            local result = vim.system({ bin, "--version" }, { text = true }):wait(1000)
-            if result.code == 0 and result.stdout then
+            local ok, result = pcall(function()
+                return vim.system({ bin, "--version" }, { text = true }):wait(1000)
+            end)
+            if ok and result and result.code == 0 and result.stdout then
                 if result.stdout:find("Universal Ctags", 1, true) then
                     return bin, true
                 elseif result.stdout:find("Exuberant Ctags", 1, true) then
