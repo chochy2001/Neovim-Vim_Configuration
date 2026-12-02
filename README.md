@@ -52,7 +52,7 @@ La página de GitHub Pages es una muestra: incluye las **lecciones 1-2** de prá
 | Necesitas | Documento |
 |---|---|
 | 📘 Aprender Vim | [COURSE.md](COURSE.md) / [COURSE.pdf](COURSE.pdf) |
-| ⌨️ Consultar atajos | [PDF con teclas grandes](ATAJOS.pdf), [guía en texto](docs/ATAJOS.md), [WORKFLOW.md](WORKFLOW.md) |
+| ⌨️ Consultar atajos | [PDF con teclas grandes y ejemplos](ATAJOS.pdf), [guía en texto](docs/ATAJOS.md), [WORKFLOW.md](WORKFLOW.md) |
 | 🤖 Trabajar con agentes y herdr | [WORKFLOW.md, AI Assistants](WORKFLOW.md#ai-assistants-terminal-clis-your-subscriptions-no-api-keys) |
 | 🎬 Grabar el curso | [UDEMY.md](UDEMY.md) |
 | 🔧 Entender el código | [.config/nvim/README.md](.config/nvim/README.md) |

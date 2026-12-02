@@ -38,6 +38,8 @@ class Card:
     keys: str
     mode: str
     action: str
+    before: str = ""
+    examples: tuple[str, ...] = ()
 
     @property
     def label(self):
@@ -73,8 +75,9 @@ def read_sections():
             if not row.startswith("| "):
                 continue
             cells = [cell.strip() for cell in row[1:-1].split("|")]
-            if len(cells) == 3:
-                cards.append(Card(*cells))
+            if len(cells) == 5:
+                keys, mode, action, before, examples = cells
+                cards.append(Card(keys, mode, action, before, tuple(s.strip() for s in examples.split("<br>"))))
             else:
                 keys, action = cells
                 cards.append(Card(keys, "", action))
@@ -125,7 +128,15 @@ def validate_content(sections):
     catalog = set()
     for section in sections:
         for card in section.cards:
-            for key in re.findall(KEY_PATTERN, card.keys):
+            keys = re.findall(KEY_PATTERN, card.keys)
+            if card.mode:
+                assert card.before, f"Falta contexto: {card.keys}"
+                assert keys and len(card.examples) == len(keys) and all(
+                    re.search(KEY_PATTERN, example) for example in card.examples
+                ), (
+                    f"Se requiere un ejemplo por comando: {card.keys}"
+                )
+            for key in keys:
                 key = canonical(key)
                 if not card.mode:
                     assert key not in catalog, f"Plugin duplicado: {key}"
@@ -142,8 +153,14 @@ def validate_content(sections):
     assert catalog == plugins, f"Índice de plugins desactualizado: {sorted(catalog ^ plugins)}"
 
 
-def text_height(text, width, size=12, leading=16, color=INK):
-    markup = html.escape(text.replace("`", ""))
+def text_height(text, width, size=12, leading=16, color=INK, label=""):
+    parts = re.split(KEY_PATTERN, text)
+    markup = "".join(
+        f'<font name="Courier-Bold">{html.escape(part)}</font>' if i % 2 else html.escape(part)
+        for i, part in enumerate(parts)
+    )
+    if label:
+        markup = f'<b>{html.escape(label)}</b> {markup}'
     style = ParagraphStyle(
         name="guide", fontName="Helvetica", fontSize=size, leading=leading, textColor=color
     )
@@ -181,13 +198,20 @@ def wrap_label(label, font, size, width, keep_chords=False):
 def card_layout(card):
     font, size = ("Courier-Bold", 22) if card.mode else ("Courier-Bold", 13)
     lines = wrap_label(card.label, font, size, WIDTH - 24, keep_chords=bool(card.mode))
-    body, body_h = text_height(card.action, WIDTH - 24)
+    width = WIDTH - 24
+    paragraphs = [text_height(card.action, width)[0]]
+    if card.mode:
+        paragraphs.append(text_height(card.before, width, label="Antes.")[0])
+        for i, example in enumerate(card.examples):
+            label = "" if i else ("Ejemplos." if len(card.examples) > 1 else "Ejemplo.")
+            paragraphs.append(text_height(example, width, label=label)[0])
+    body_h = sum(paragraph.height for paragraph in paragraphs) + 4 * (len(paragraphs) - 1)
     height = 20 + (size + 3) * len(lines) + (14 if card.mode else 0) + body_h
-    return lines, font, size, body, height
+    return lines, font, size, paragraphs, height
 
 
 def draw_card(pdf, card, y):
-    lines, font, size, body, height = card_layout(card)
+    lines, font, size, paragraphs, height = card_layout(card)
     x = MARGIN + 12
     pdf.setFillColor(PALE if card.mode else WHITE)
     pdf.setStrokeColor(LINE)
@@ -204,8 +228,10 @@ def draw_card(pdf, card, y):
         pdf.setFont("Helvetica-Bold", 10)
         pdf.drawString(x, y - 13, card.mode.upper())
         y -= 14
-    body.drawOn(pdf, x, y - body.height - 4)
-    return y - body.height - 13
+    for paragraph in paragraphs:
+        y -= paragraph.height + 4
+        paragraph.drawOn(pdf, x, y)
+    return y - 9
 
 
 def start_page(pdf):
@@ -266,7 +292,7 @@ def draw_cover(pdf, sections):
     pdf.drawString(MARGIN, PAGE_H - 129, "Neovim con")
     pdf.drawString(MARGIN, PAGE_H - 185, "el teclado")
     draw_paragraph(
-        pdf, "Comandos grandes, contexto y una prueba para cada flujo.",
+        pdf, "Comandos grandes, contexto y un ejemplo para cada tecla.",
         MARGIN, PAGE_H - 218, WIDTH, size=15, leading=20, color=WHITE
     )
     pdf.setFillColor(ACCENT)
@@ -330,11 +356,15 @@ def check_pdf():
     assert len(reader.outline) == len(sections), "Índice del PDF incompleto"
     text = " ".join(" ".join(page.extract_text().split()) for page in reader.pages)
     assert "\ufffd" not in text
+    count = 0
     for section in sections:
         assert section.title in text, f"Falta sección del PDF: {section.title}"
         for card in section.cards:
             assert card.label in text, f"Falta ficha del PDF: {card.label}"
-    print(f"PASS shortcuts PDF ({len(reader.pages)} pages, {len(sections)} sections)")
+            for detail in (card.before, *card.examples) if card.mode else ():
+                assert " ".join(detail.replace("`", "").split()) in text, f"Falta detalle del PDF: {detail}"
+            count += len(card.examples)
+    print(f"PASS shortcuts PDF ({len(reader.pages)} pages, {len(sections)} sections, {count} examples)")
 
 
 def page_layout(path):
