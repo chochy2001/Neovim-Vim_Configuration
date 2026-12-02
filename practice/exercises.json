@@ -1,7 +1,7 @@
 {
   "version": "0.1.0",
   "neovim_version": "0.12.6",
-  "built_at": "2026-12-02T16:27:30Z",
+  "built_at": "2026-12-02T16:47:33Z",
   "lessons": [
     {
       "id": "lesson-1",
@@ -2423,7 +2423,7 @@
         {
           "key": "<leader>tm",
           "mode": "Normal",
-          "desc": "Markdown: rendered (headings, tables, code) / raw"
+          "desc": "Toggle rendered Markdown (headings, tables, code) inside a Markdown or Copilot Chat buffer"
         },
         {
           "key": "jj",

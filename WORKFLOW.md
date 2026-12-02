@@ -232,7 +232,7 @@ operator. Use `daf` or `dac` to delete the whole function or class.
 | `<leader>tp` | Normal | Python REPL |
 | `<leader>tu` | Normal | System monitor (htop/tasklist) |
 | `<leader>tF` | Normal | Open a terminal with Flutter CLI help |
-| `<leader>tm` | Normal | Markdown: rendered (headings, tables, code) / raw |
+| `<leader>tm` | Normal | Toggle rendered Markdown (headings, tables, code) inside a Markdown or Copilot Chat buffer |
 | `jj` | Terminal | Exit terminal mode |
 | `<C-\><C-n>` | Terminal | Exit terminal mode with Neovim's native sequence |
 

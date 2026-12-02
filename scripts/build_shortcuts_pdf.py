@@ -145,6 +145,15 @@ def validate_content(sections):
                 ), (
                     f"Se requiere un ejemplo por comando: {card.keys}"
                 )
+                for key, example in zip(keys, card.examples):
+                    literals = re.findall(KEY_PATTERN, example)
+                    if canonical(key).startswith("<leader>"):
+                        label = readable_key(key)
+                        assert label in literals, f"El ejemplo debe mostrar `{label}`: {example}"
+                    elif key.startswith(":"):
+                        assert any(value == key or value.startswith(f"{key} ") for value in literals), (
+                            f"El ejemplo debe mostrar `{key}`: {example}"
+                        )
             for key in keys:
                 key = canonical(key)
                 if not card.mode:

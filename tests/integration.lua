@@ -144,7 +144,7 @@ test("class text objects preserve native diff motions in diff windows", function
     vim.api.nvim_set_current_tabpage(previous)
     assert(ok, tostring(err))
 end)
-test("project word search starts at the current file's nearest repository root", function()
+test("project word and text search use the current file's nearest repository root", function()
     local dir = vim.fn.tempname()
     vim.fn.mkdir(dir .. "/.git", "p")
     vim.fn.mkdir(dir .. "/nested/.hg", "p")
@@ -154,11 +154,14 @@ test("project word search starts at the current file's nearest repository root",
     vim.api.nvim_buf_set_name(buf, dir .. "/nested/src/source.txt")
     vim.api.nvim_buf_set_lines(buf, 0, -1, false, { "searchTarget" })
     local builtin = require("telescope.builtin")
-    local grep = builtin.grep_string
+    local grep, live_grep = builtin.grep_string, builtin.live_grep
     local executable = vim.fn.executable
-    local args
+    local args, live_args
     builtin.grep_string = function(opts)
         args = opts
+    end
+    builtin.live_grep = function(opts)
+        live_args = opts
     end
     vim.fn.executable = function(exe)
         return exe == "rg" and 1 or executable(exe)
@@ -170,16 +173,20 @@ test("project word search starts at the current file's nearest repository root",
         args = nil
         vim.api.nvim_feedkeys(vim.keycode("<leader>fw"), "mx", false)
         eq(command_args, args)
+        vim.api.nvim_feedkeys(vim.keycode("<leader>fg"), "mx", false)
     end)
-    builtin.grep_string = grep
+    builtin.grep_string, builtin.live_grep = grep, live_grep
     vim.fn.executable = executable
     local expected_root = vim.uv.fs_realpath(dir .. "/nested")
     local actual_root = args and vim.uv.fs_realpath(args.cwd)
+    local live_root = live_args and vim.uv.fs_realpath(live_args.cwd)
     vim.api.nvim_buf_delete(buf, { force = true })
     vim.fn.delete(dir, "rf")
     assert(ok, tostring(err))
     assert(expected_root, "could not resolve the fixture directory")
     eq(expected_root, actual_root)
+    assert(live_args, "Space f g did not open live grep")
+    eq(expected_root, live_root)
     eq("searchTarget", args.search)
     eq("-w", args.word_match)
     eq({ "--case-sensitive" }, args.additional_args)
