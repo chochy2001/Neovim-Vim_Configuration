@@ -7,9 +7,11 @@ vim.schedule(function()
             vim.api.nvim_exec_autocmds("User", { pattern = "VeryLazy", modeline = false })
         end
         local plugins = require("lazy.core.config").plugins
-        for _, name in ipairs({ "telescope.nvim", "vim-fugitive" }) do
+        for _, name in ipairs({ "telescope.nvim", "vim-fugitive", "copilot.vim" }) do
             assert(not plugins[name]._.loaded, name .. " loaded before its first use")
         end
+        local copilot_version = vim.api.nvim_exec2("Copilot version", { output = true }).output
+        assert(copilot_version:find("copilot.vim ", 1, true), ":Copilot did not run before InsertEnter")
         local module = "verify-lazy-reload-fixture"
         local path = vim.fs.joinpath(vim.fn.stdpath("config"), "lua", module .. ".lua")
         assert(#vim.loader.find(module) == 0)

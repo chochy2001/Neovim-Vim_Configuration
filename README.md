@@ -177,8 +177,13 @@ por ejemplo `Search project text`. `Enter` muestra la tecla y el modo.
 Dashboard: `f` archivo, `g` grep, `r` recientes, `e` explorador, `a` IA,
 `m` Mason, `l` Lazy, `q` salir.
 
-Completado: `Ctrl-Space`; selecciona una entrada antes de Enter. LuaSnip:
-`Ctrl-j` avanza/expande, `Ctrl-k` retrocede. Copilot requiere autenticación.
+Pulsa `Ctrl+Espacio` para abrir el menú de completado y elige una entrada con
+`Enter`. En LuaSnip, `Ctrl+j` expande o avanza y `Ctrl+k` retrocede.
+
+La primera vez, ejecuta `:Copilot setup` en modo Normal y autoriza la cuenta
+de GitHub que tiene tu suscripción. En un archivo de código, ejecuta
+`:Copilot status` para consultar el estado. En Insertar, pulsa `Tab` cuando
+aparezca una sugerencia en gris. `Espacio c c` abre el chat.
 
 Terminales: `<leader>tv` derecha, `<leader>th` abajo, `2<leader>tv` una segunda
 terminal; `jj` vuelve a modo Normal y `Ctrl-h/j/k/l` cambia de ventana como en tmux.

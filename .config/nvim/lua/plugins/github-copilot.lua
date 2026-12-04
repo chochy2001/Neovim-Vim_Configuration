@@ -5,6 +5,7 @@ return {
     {
         "github/copilot.vim",
         event = "InsertEnter",
+        cmd = "Copilot",
 
         -- Use 'init' to configure global variables BEFORE the plugin loads
         init = function()
